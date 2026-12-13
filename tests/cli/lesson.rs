@@ -53,7 +53,7 @@ fn choice_restarts_with_the_same_options_and_completes_on_a_nonmatching_choice()
         .write_stdin(format!("\nwords\n0\n3\n{wrong_number}\n{right_number}\n"))
         .assert()
         .success()
-        .stdout(predicate::str::contains("Choose 1–2").count(5))
+        .stdout(predicate::str::contains("Choose 1-2").count(5))
         .stdout(predicate::str::contains("Review 1/1: vocabulary"))
         .stdout(predicate::str::contains(
             "Your choice differs from the reference.",
@@ -383,6 +383,13 @@ fn practice_never_changes_daily_state_and_can_repeat() {
             .success()
             .stdout(predicate::str::contains("Practice complete."));
     }
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["lesson", "--practice"])
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Practice ended."));
     assert!(!dir.join("lessons.json").exists());
     assert!(!dir.join("daily-state.json").exists());
     assert!(!dir.join("history.jsonl").exists());

@@ -9,7 +9,7 @@ Milestones describe completed project increments, not promises about exact featu
 | v0.2 | Content library: browsing, search, filters, saved entries, history |
 | v0.3 | Corpus and data foundation: validation, imports, statistics, quality reports; tagging begins |
 | v0.4 | Vocabulary and personal collection with local persistence |
-| v0.5 | Interactive daily lessons: read, translation recall, featured vocabulary, and multiple choice, with status, restart, and practice |
+| v0.5 | Interactive daily lessons: eight activities, themed sessions, personal decks, answer coaching, adaptive repaso, streaks, and lesson status |
 | v0.6 | Review sessions and learning history |
 | v0.7 | Spanish linguistic analysis |
 | v0.8 | Content representation and discovery |

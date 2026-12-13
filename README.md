@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.21. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
+> Status: v0.5.22. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -28,31 +28,56 @@ uv run --project python python -m dicho_data regenerate               # regenera
 uv run --project python python -m dicho_data stats                    # corpus statistics
 ```
 
-When stdin and stdout are terminals, `dicho` opens today's lesson. A new lesson mixes a read activity, a recognition game (choice or vocabulary), and a recall activity, showing progress such as `Activity 2/3`. Use `--mode` for one focused activity instead. In read mode it shows one Spanish entry, its English translation, and featured vocabulary. Press Enter to finish an activity or type `q` to leave the lesson. An interrupted lesson resumes at the next activity, and activities missed in the main pass are replayed once under `Repaso`, using a different game where one fits. `dicho lesson --status` also shows the consecutive-day streak. After completion, bare `dicho` shows rotating encounters that avoid the last ten seen items. Progress is tracked locally in `lessons.json` under the data directory, per UTC date and content source. `dicho lesson` runs the lesson explicitly and accepts piped input.
+The default command adapts to the terminal: an interactive lesson when stdin and stdout are terminals, or one entry when output is redirected. See [Lessons](#lessons) for the workflow.
 
-Start in recall mode with `dicho lesson --mode recall`. Read the English prompt, write the Spanish entry, and compare your answer with the reference. The comparison ignores case, accents, punctuation, and spacing; different wording can still be valid. Read is the default for a new lesson. Bare `dicho` in a terminal and `dicho lesson` both restart unfinished lessons in their saved mode. Choose a mode before starting; it cannot be changed while that lesson is in progress.
+## Lessons
 
-Start with `dicho lesson --mode vocabulary` to see the featured term in its Spanish entry and try its English meaning. The curated gloss is revealed after your answer. The lesson leaves your personal vocabulary unchanged.
+A daily lesson is a short session tied to one curated entry. Completion is tracked in `lessons.json` under the data directory, per UTC date and content source.
 
-Start with `dicho lesson --mode choice` to choose the English translation of the Spanish entry. Pick a number to see the reference and finish the lesson. Option order stays the same when restarting with unchanged content. If the collection has no distinct alternative, the lesson falls back to read mode.
+### Modes
 
-In recall and cloze, type `?` for a hint. Accent-only differences are pointed out, near misses get a spelling note, and hinted answers are counted in the closing summary.
+| Mode | Activity |
+| --- | --- |
+| `read` | Show the entry, its translation, and featured vocabulary. |
+| `recall` | Prompt in one language and write the other. |
+| `vocabulary` | Ask for the English meaning of the featured term. |
+| `choice` | Pick the matching translation from up to three options. |
+| `cloze` | Fill the missing word in a sentence, with hints. |
+| `matching` | Pair Spanish entries with shuffled English translations. |
+| `order` | Rebuild a sentence from shuffled, numbered words. |
+| `guess` | Reveal a hidden word letter by letter. |
 
-Start with `dicho lesson --mode guess` to reveal a hidden featured word letter by letter, with its English meaning as the clue. Enter a letter or the whole word; six wrong guesses end the round.
+### Themes
 
-Start with `dicho lesson --mode order` to rebuild a Spanish sentence from its shuffled words. Enter the displayed word numbers in the order you choose; incomplete sequences reprompt, and the reference is revealed at the end.
+| Theme | Activity mix |
+| --- | --- |
+| `daily` | Read, a recognition game, and a production game. Harder entries add one more production activity. |
+| `words` | Vocabulary, matching, and guess. |
+| `writing` | Cloze, recall, and order. |
+| `reading` | Read, choice, and order. |
 
-Start with `dicho lesson --mode matching` to match Spanish entries with shuffled English translations. Each round uses up to four distinct pairs, starting with today's entry, and tracks mistakes.
+### Starting and steering
 
-Start with `dicho lesson --mode cloze` to see a Spanish sentence with the featured word hidden and its English translation as context. Type the missing word; answers ignore case, accents, and spacing. Use `?` for progressive hints.
+- `dicho` in a terminal starts or resumes today's lesson. `dicho lesson` also accepts piped input.
+- `--mode <mode>` focuses one activity. `--theme <theme>` changes the mix for a new session.
+- `--entry <id>` practises one entry; `--from saved|vocab` draws a new lesson from personal material. Empty decks explain how to fill them.
+- `--direction es-en|en-es|mixed` sets the prompt language for recall and cloze. The default is English to Spanish; `mixed` alternates by date and entry.
+- `--status` reports the saved state without changing it. `--restart` starts over, optionally with another mode or theme. `--practice` runs without touching daily progress.
+- `lesson_mode` in the config file sets the default mode for new lessons. An explicit flag wins, and an unfinished lesson keeps its saved mode.
 
-Check today's state with `dicho lesson --status`; it reports not started, in progress with the saved mode, or complete without changing anything, including which activities are done, next, or pending. To abandon an unfinished lesson and choose a different mode, run `dicho lesson --restart --mode <mode>`.
+### While a lesson runs
 
-Try a lesson without affecting today's progress with `dicho lesson --practice [--mode <mode>]`. Practice never completes, rotates, or records the daily lesson. Set `lesson_mode` in the config file to choose the default mode for new lessons; an explicit `--mode` wins, and an unfinished lesson keeps its saved mode.
+- Enter finishes a read activity and `q` quits. In recall and cloze, `?` gives a hint.
+- Answers ignore case, accents, punctuation, and spacing. Accent-only differences, near misses, and hinted answers are called out.
+- An interrupted lesson resumes at the next activity. Missed activities are replayed once under `Repaso` with a different game where one fits.
+- `dicho lesson --status` also shows the consecutive-day streak. After completion, bare `dicho` shows rotating encounters that avoid the last ten seen items.
+- With redirected input or output, bare `dicho` never prompts: the first encounter on a UTC date shows the deterministic daily entry, and later encounters rotate.
 
-Choose where a new lesson draws from with `--entry <id>` or `--from saved|vocab`. An unfinished lesson takes precedence; combine the deck with `--restart` to start over. Empty decks explain how to fill them. `--direction es-en|en-es|mixed` changes the prompt language for recall and cloze: `es-en` shows Spanish and asks for English, `en-es` shows English and asks for Spanish, and `mixed` alternates by UTC date and entry. `--theme daily|words|writing|reading` chooses the activity mix for a new session; `--mode` focuses a single activity instead.
+## Configuration and state
 
-With redirected input or output, bare `dicho` runs without a prompt: the first encounter on a UTC date shows the deterministic daily entry, and later encounters rotate. The daily entry changes at 00:00 UTC. Provenance such as source, licence, and tags appears in `show` and structured views. The config file at `~/.config/dicho/config.json` can set `color` to `auto`, `always`, or `never`, and can set a default `source` path. `DICHO_CONFIG_DIR` and `XDG_CONFIG_HOME` override the config location. In `auto`, redirected output is plain. `NO_COLOR` and `TERM=dumb` always disable styling.
+The config file at `~/.config/dicho/config.json` can set `color` (`auto`, `always`, or `never`), a default `source` path, and `lesson_mode`. `DICHO_CONFIG_DIR` and `XDG_CONFIG_HOME` override its location. In `auto`, redirected output is plain; `NO_COLOR` and `TERM=dumb` always disable styling.
+
+Saved entries, personal vocabulary, daily rotation, and lesson progress live in versioned local files under the XDG data directory; history is append-only. Daily rotation and lessons are tracked separately for each content source. Set `DICHO_DATA_DIR` to choose a different data location. Daily encounters are recorded once per UTC date.
 
 ## Commands
 
@@ -106,7 +131,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho vocab save <id>` | Mark a vocabulary item as saved |
 | `dicho vocab unsave <id>` | Remove the saved flag |
 
-The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, and `--max-difficulty`. `history` accepts `--limit`. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, and `--entry`, and prints items in term order. Saved entries, personal vocabulary, and daily rotation live in versioned local files under the XDG data directory; history is append-only. Daily rotation is tracked separately for each content source. Set `DICHO_DATA_DIR` to choose a different data location. Daily encounters are recorded once per UTC date.
+The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, and `--max-difficulty`. `history` accepts `--limit`. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, and `--entry`, and prints items in term order.
 
 Search is case insensitive and ignores Spanish accents, so `abarca` finds `abarca` in either form. Punctuation is ignored too. Matching is by whole word by default. Add `--substring` to match inside words. Vocabulary search matches inside words instead.
 

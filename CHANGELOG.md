@@ -275,4 +275,10 @@
 - Give harder entries an extra production activity and review misses with a different game.
 - Show the consecutive-day lesson streak in `dicho lesson --status`.
 
+## v0.5.22: v0.5 lessons guide
+
+- Group the lesson workflow in the README: modes, themes, steering, running, and configuration.
+- Use consistent punctuation in command confirmations and clarify an incomplete Repaso.
+- Add a one-line message when practice ends early, and close the v0.5 roadmap entry.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

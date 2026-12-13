@@ -203,6 +203,7 @@ fn repeated_vocab_add_merges_associations_and_notes() {
         .expect("update should print an identifier")
         .strip_prefix("Updated ")
         .expect("update output should start with Updated")
+        .trim_end_matches('.')
         .to_owned();
     assert_eq!(id_after, id);
 
