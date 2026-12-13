@@ -145,6 +145,29 @@ fn vocab_saved_flag_filters_items() {
 }
 
 #[test]
+fn vocab_search_matches_list_search() {
+    let dir = temp_data_dir("vocab-search-equivalence");
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["vocab", "add", "hola", "--meaning", "hello"])
+        .assert()
+        .success();
+    let search = dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["vocab", "search", "hol"])
+        .output()
+        .expect("command should run");
+    let list = dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["vocab", "list", "--search", "hol"])
+        .output()
+        .expect("command should run");
+    assert!(search.status.success());
+    assert_eq!(search.stdout, list.stdout);
+    fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
 fn vocab_add_rejects_an_unknown_entry() {
     let dir = temp_data_dir("vocab-unknown-entry");
     dicho()

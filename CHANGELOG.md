@@ -299,4 +299,10 @@
 - Accept a gloss answer that matches whole words of the reference.
 - Report replay results accurately in the closing summary.
 
+## v0.5.26: Streamlined command surface
+
+- Hide the `repeat` alias while keeping it working, and share one implementation for vocabulary search and listing.
+- Group lesson flags under Start and Today's lesson in help.
+- Filter learning history with `history --kind`.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

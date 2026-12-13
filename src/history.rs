@@ -3,12 +3,13 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 
 use crate::daily;
 use crate::storage::{Store, lock_state};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "snake_case")]
 pub enum EventKind {
     Daily,
@@ -97,13 +98,16 @@ pub fn record_daily_if_new(date: &str, id: &str) -> Result<bool> {
     Ok(true)
 }
 
-pub fn recent(limit: usize) -> Result<Vec<Event>> {
+pub fn recent(limit: usize, kind: Option<EventKind>) -> Result<Vec<Event>> {
     let path = path()?;
     if !path.exists() {
         return Ok(Vec::new());
     }
     let _lock = lock_state(&path)?;
-    let events = read_events(&path)?;
+    let events: Vec<Event> = read_events(&path)?
+        .into_iter()
+        .filter(|event| kind.is_none_or(|kind| event.kind == kind))
+        .collect();
     let start = events.len().saturating_sub(limit);
     Ok(events[start..].to_vec())
 }

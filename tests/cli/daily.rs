@@ -40,7 +40,7 @@ fn daily_selection_is_stable_across_runs() {
 }
 
 #[test]
-fn repeat_shows_todays_entry() {
+fn hidden_repeat_alias_shows_todays_entry() {
     let dir = temp_data_dir("repeat-alias");
     let daily = dicho()
         .env("DICHO_DATA_DIR", &dir)

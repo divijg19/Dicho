@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.25. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
+> Status: v0.5.26. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -95,7 +95,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho daily` | Show today's entry without a prompt |
 | `dicho random` | Show a random entry other than today's when another is available |
 
-`dicho repeat` is an alias for `dicho daily`.
+`dicho repeat` remains as a compatibility alias for `dicho daily` and is hidden from help.
 
 ### Discovery
 
@@ -123,7 +123,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | --- | --- |
 | `dicho vocab add <term> --meaning <text>` | Add a personal vocabulary item |
 | `dicho vocab list` | List personal vocabulary |
-| `dicho vocab search <query>` | Search personal vocabulary |
+| `dicho vocab search <query>` | Search personal vocabulary (shorthand for `vocab list --search`) |
 | `dicho vocab show <id>` | Show one vocabulary item |
 | `dicho vocab edit <id>` | Edit a vocabulary item |
 | `dicho vocab clean` | Remove stale curated entry references |
@@ -131,7 +131,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho vocab save <id>` | Mark a vocabulary item as saved |
 | `dicho vocab unsave <id>` | Remove the saved flag |
 
-The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, and `--max-difficulty`. `history` accepts `--limit`. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, and `--entry`, and prints items in term order.
+The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, and `--max-difficulty`. `history` accepts `--limit` and `--kind daily|lesson|save|unsave`. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, and `--entry`, and prints items in term order.
 
 Search is case insensitive and ignores Spanish accents, so `abarca` finds `abarca` in either form. Punctuation is ignored too. Matching is by whole word by default. Add `--substring` to match inside words. Vocabulary search matches inside words instead.
 
