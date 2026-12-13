@@ -17,7 +17,7 @@ fn version_flag_reports_package_version() {
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::contains("dicho 0.5.25"));
+        .stdout(predicate::str::contains("dicho 0.5.26"));
 }
 
 #[test]
@@ -31,7 +31,7 @@ fn help_flag_describes_the_project() {
         .stdout(predicate::str::contains(
             "Show today's entry without a prompt",
         ))
-        .stdout(predicate::str::contains("[alias: repeat]"))
+        .stdout(predicate::str::contains("repeat").not())
         .stdout(predicate::str::contains(
             "Bare invocations with redirected input or output",
         ))

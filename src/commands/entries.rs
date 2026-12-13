@@ -160,11 +160,15 @@ pub(super) fn unsave(id: &str, terminal: &mut io::Terminal) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn show_history(limit: usize, terminal: &mut io::Terminal) -> Result<()> {
+pub(super) fn show_history(
+    limit: usize,
+    kind: Option<history::EventKind>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
     if limit == 0 {
         return Err(anyhow!("history limit must be at least 1"));
     }
-    let events = history::recent(limit)?;
+    let events = history::recent(limit, kind)?;
     if events.is_empty() {
         terminal.line("No history yet.")
     } else {

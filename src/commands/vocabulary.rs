@@ -70,38 +70,13 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
             search,
             saved,
             entry,
-        } => {
-            let mut shown: Vec<&vocab::VocabItem> = items.iter().collect();
-            if let Some(query) = search {
-                shown.retain(|item| vocab::matches(item, &query));
-            }
-            if saved {
-                shown.retain(|item| item.saved);
-            }
-            if let Some(entry) = entry {
-                shown.retain(|item| item.entry_ids.iter().any(|id| id == &entry));
-            }
-            shown.sort_by_key(|item| vocab::sort_key(item));
-            if shown.is_empty() {
-                terminal.line("No vocabulary items.")?;
-            } else {
-                print_lines(terminal, shown.into_iter().map(vocab::line))?;
-            }
-        }
+        } => list(&items, search, saved, entry, terminal)?,
+        // `vocab search <query>` is shorthand for `vocab list --search <query>`.
         VocabCommand::Search { query } => {
             if query.trim().is_empty() {
                 bail!("vocabulary search query must not be empty");
             }
-            let mut found: Vec<&vocab::VocabItem> = items
-                .iter()
-                .filter(|item| vocab::matches(item, &query))
-                .collect();
-            found.sort_by_key(|item| vocab::sort_key(item));
-            if found.is_empty() {
-                terminal.line("No vocabulary items.")?;
-            } else {
-                print_lines(terminal, found.into_iter().map(vocab::line))?;
-            }
+            list(&items, Some(query), false, None, terminal)?;
         }
         VocabCommand::Show { id } => {
             let item = items
@@ -219,5 +194,32 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
         }
     }
 
+    Ok(())
+}
+
+/// Print vocabulary items filtered by text, saved flag, or linked entry.
+fn list(
+    items: &[vocab::VocabItem],
+    search: Option<String>,
+    saved: bool,
+    entry: Option<String>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
+    let mut shown: Vec<&vocab::VocabItem> = items.iter().collect();
+    if let Some(query) = search {
+        shown.retain(|item| vocab::matches(item, &query));
+    }
+    if saved {
+        shown.retain(|item| item.saved);
+    }
+    if let Some(entry) = entry {
+        shown.retain(|item| item.entry_ids.iter().any(|id| id == &entry));
+    }
+    shown.sort_by_key(|item| vocab::sort_key(item));
+    if shown.is_empty() {
+        terminal.line("No vocabulary items.")?;
+    } else {
+        print_lines(terminal, shown.into_iter().map(vocab::line))?;
+    }
     Ok(())
 }

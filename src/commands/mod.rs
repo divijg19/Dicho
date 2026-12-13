@@ -95,7 +95,7 @@ pub fn run(
             vocabulary::run(command, &entries, terminal)
         }
         Some(Command::Config) => show_config(terminal),
-        Some(Command::History { limit }) => entries::show_history(limit, terminal),
+        Some(Command::History { limit, kind }) => entries::show_history(limit, kind, terminal),
         Some(Command::Unsave { id }) => entries::unsave(&id, terminal),
         Some(command) => entries::run(command, &load()?, terminal),
     }

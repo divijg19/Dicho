@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
 
+use crate::history::EventKind;
 use crate::lesson_state::{LessonMode, LessonTheme};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
@@ -169,41 +170,47 @@ pub struct Filters {
 pub enum Command {
     /// Start or restart today's lesson
     Lesson {
-        /// Choose the mode when starting a new lesson
+        /// Focus one activity instead of the theme mix
+        #[arg(long, value_enum, help_heading = "Start")]
+        mode: Option<LessonMode>,
+        /// Activity mix for a mixed session
+        #[arg(long, value_enum, help_heading = "Start")]
+        theme: Option<LessonTheme>,
+        /// Practise one entry
+        #[arg(
+            long,
+            value_name = "ID",
+            conflicts_with = "from",
+            help_heading = "Start"
+        )]
+        entry: Option<String>,
+        /// Draw a new lesson from personal material (saved or vocab)
+        #[arg(long, value_enum, conflicts_with = "entry", help_heading = "Start")]
+        from: Option<Deck>,
+        /// Prompt language for recall and cloze
         #[arg(
             long,
             value_enum,
-            long_help = "Choose the mode when starting a new lesson.\n\n\
-Daily theme: read (default), choice, recall, cloze\n\
-Words theme: vocabulary, matching, guess\n\
-Writing theme: cloze, recall, order\n\
-Reading theme: read, choice, order"
+            default_value_t = Direction::EnEs,
+            help_heading = "Start"
         )]
-        mode: Option<LessonMode>,
+        direction: Direction,
         /// Show today's lesson state without changing it
-        #[arg(long, conflicts_with_all = ["mode", "restart", "practice"])]
+        #[arg(
+            long,
+            conflicts_with_all = ["mode", "restart", "practice"],
+            help_heading = "Today's lesson"
+        )]
         status: bool,
         /// Discard today's lesson and start again
-        #[arg(long, conflicts_with = "practice")]
+        #[arg(long, conflicts_with = "practice", help_heading = "Today's lesson")]
         restart: bool,
         /// Try the lesson without affecting today's progress
-        #[arg(long)]
+        #[arg(long, help_heading = "Today's lesson")]
         practice: bool,
-        /// Practise one entry
-        #[arg(long, value_name = "ID", conflicts_with = "from")]
-        entry: Option<String>,
-        /// Draw a new lesson from personal material (saved or vocab)
-        #[arg(long, value_enum, conflicts_with = "entry")]
-        from: Option<Deck>,
-        /// Prompt language for recall and cloze
-        #[arg(long, value_enum, default_value_t = Direction::EnEs)]
-        direction: Direction,
-        /// Activity mix for a mixed session
-        #[arg(long, value_enum)]
-        theme: Option<LessonTheme>,
     },
     /// Show today's entry without a prompt
-    #[command(visible_alias = "repeat")]
+    #[command(alias = "repeat")]
     Daily,
     /// Show a random entry
     Random,
@@ -242,13 +249,16 @@ Reading theme: read, choice, order"
         /// Stable entry identifier
         id: String,
     },
-    /// List saved entries
+    /// List entries saved with 'dicho save'
     Saved,
     /// Show recent learning events
     History {
         /// Maximum number of events to show
         #[arg(long, default_value_t = 10)]
         limit: usize,
+        /// Only events of this kind
+        #[arg(long, value_enum)]
+        kind: Option<EventKind>,
     },
     /// Show resolved paths and settings
     Config,

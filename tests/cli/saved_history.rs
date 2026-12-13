@@ -160,6 +160,41 @@ fn repeated_unsave_records_one_event() {
 }
 
 #[test]
+fn history_can_filter_by_event_kind() {
+    let dir = temp_data_dir("history-kind");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    command().args(["save", "refran-001"]).assert().success();
+    command()
+        .args(["lesson", "--mode", "read"])
+        .write_stdin("\n")
+        .assert()
+        .success();
+
+    command()
+        .args(["history", "--kind", "save"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("  save  refran-001"))
+        .stdout(predicate::str::contains("  lesson  ").not());
+    command()
+        .args(["history", "--kind", "lesson"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("  lesson  "))
+        .stdout(predicate::str::contains("  save  ").not());
+    command()
+        .args(["history", "--kind", "unsave"])
+        .assert()
+        .success()
+        .stdout("No history yet.\n");
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn concurrent_daily_invocations_record_one_history_event() {
     let dir = temp_data_dir("history-concurrent");
     let config = dir.join("config");
