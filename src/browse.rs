@@ -11,7 +11,7 @@ pub fn browse_lines(entries: &[Entry]) -> Vec<String> {
                 .map(|value| format!("{value:.2}"))
                 .unwrap_or_else(|| "n/a".to_owned());
             format!(
-                "{}  {}  [{}]  d={difficulty}",
+                "{}  {}  [{}]  difficulty {difficulty}",
                 entry.id,
                 entry.es,
                 entry.category.as_str()
@@ -25,10 +25,7 @@ pub fn category_lines(entries: &[Entry]) -> Vec<String> {
     for entry in entries {
         *counts.entry(entry.category.as_str()).or_insert(0) += 1;
     }
-    counts
-        .into_iter()
-        .map(|(name, count)| format!("{name}  {count}"))
-        .collect()
+    count_lines(counts)
 }
 
 pub fn tag_lines(entries: &[Entry]) -> Vec<String> {
@@ -38,9 +35,22 @@ pub fn tag_lines(entries: &[Entry]) -> Vec<String> {
             *counts.entry(tag.as_str()).or_insert(0) += 1;
         }
     }
+    count_lines(counts)
+}
+
+/// One aligned `name  count entries` line per key.
+fn count_lines(counts: BTreeMap<&str, usize>) -> Vec<String> {
+    let width = counts
+        .keys()
+        .map(|name| name.chars().count())
+        .max()
+        .unwrap_or(0);
     counts
         .into_iter()
-        .map(|(name, count)| format!("{name}  {count}"))
+        .map(|(name, count)| {
+            let noun = if count == 1 { "entry" } else { "entries" };
+            format!("{name:<width$}  {count} {noun}")
+        })
         .collect()
 }
 
@@ -64,19 +74,24 @@ mod tests {
     fn category_counts_are_sorted() {
         let lines = category_lines(&entries());
         assert_eq!(lines.len(), 7);
-        assert!(lines[0].starts_with("expression  2"));
-        assert!(lines[1].starts_with("graded_material  2"));
+        assert!(lines[0].starts_with("expression "));
+        assert!(lines[0].ends_with("2 entries"));
+        assert!(lines[1].starts_with("graded_material "));
         assert!(
             lines
                 .last()
                 .expect("categories")
-                .starts_with("useful_sentence  2")
+                .starts_with("useful_sentence ")
         );
     }
 
     #[test]
     fn tag_counts_include_known_tags() {
         let lines = tag_lines(&entries());
-        assert!(lines.iter().any(|line| line.starts_with("optimism  2")));
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.starts_with("optimism ") && line.ends_with("2 entries"))
+        );
     }
 }
