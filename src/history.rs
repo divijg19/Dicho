@@ -12,6 +12,7 @@ use crate::storage::{Store, lock_state};
 #[serde(rename_all = "snake_case")]
 pub enum EventKind {
     Daily,
+    Lesson,
     Save,
     Unsave,
 }
@@ -20,6 +21,7 @@ impl EventKind {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Daily => "daily",
+            Self::Lesson => "lesson",
             Self::Save => "save",
             Self::Unsave => "unsave",
         }
@@ -120,6 +122,7 @@ mod tests {
     #[test]
     fn event_kind_names_are_stable() {
         assert_eq!(EventKind::Daily.as_str(), "daily");
+        assert_eq!(EventKind::Lesson.as_str(), "lesson");
         assert_eq!(EventKind::Save.as_str(), "save");
         assert_eq!(EventKind::Unsave.as_str(), "unsave");
     }

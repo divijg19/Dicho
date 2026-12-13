@@ -70,9 +70,9 @@ impl LessonTheme {
     }
 }
 
-fn lesson_label(lesson: &Lesson) -> String {
+fn conflict_label(lesson: &Lesson) -> String {
     if lesson.mode == LessonMode::Mixed {
-        format!("{} theme", lesson.theme.name())
+        format!("the {} theme", lesson.theme.name())
     } else {
         format!("{} mode", lesson.mode.name())
     }
@@ -255,7 +255,7 @@ impl LessonStore {
                 {
                     bail!(
                         "Today's lesson is already in {}. Run 'dicho lesson --restart --mode {}' to change it.",
-                        lesson_label(lesson),
+                        conflict_label(lesson),
                         requested.name()
                     );
                 }
@@ -264,8 +264,8 @@ impl LessonStore {
                     && requested != lesson.theme
                 {
                     bail!(
-                        "Today's lesson is already in the {} theme. Run 'dicho lesson --restart --theme {}' to change it.",
-                        lesson.theme.name(),
+                        "Today's lesson is already in {}. Run 'dicho lesson --restart --theme {}' to change it.",
+                        conflict_label(lesson),
                         requested.name()
                     );
                 }

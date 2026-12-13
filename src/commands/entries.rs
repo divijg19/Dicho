@@ -55,7 +55,11 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
         }
         Command::Browse { filters } => {
             let found = filter::apply(entries, &filters)?;
-            print_lines(terminal, browse::browse_lines(&found))?;
+            if found.is_empty() {
+                terminal.line("No entries match.")?;
+            } else {
+                print_lines(terminal, browse::browse_lines(&found))?;
+            }
         }
         Command::Show { id } => {
             let entry = find_entry(entries, &id)?;
@@ -98,7 +102,11 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
                 .map(|(_, entry)| entry.clone())
                 .collect();
             let found = filter::apply(&found, &filters)?;
-            print_lines(terminal, browse::browse_lines(&found))?;
+            if found.is_empty() {
+                terminal.line("No entries match.")?;
+            } else {
+                print_lines(terminal, browse::browse_lines(&found))?;
+            }
         }
         Command::Save { id } => {
             find_entry(entries, &id)?;

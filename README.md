@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.22. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
+> Status: v0.5.23. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -77,7 +77,7 @@ A daily lesson is a short session tied to one curated entry. Completion is track
 
 The config file at `~/.config/dicho/config.json` can set `color` (`auto`, `always`, or `never`), a default `source` path, and `lesson_mode`. `DICHO_CONFIG_DIR` and `XDG_CONFIG_HOME` override its location. In `auto`, redirected output is plain; `NO_COLOR` and `TERM=dumb` always disable styling.
 
-Saved entries, personal vocabulary, daily rotation, and lesson progress live in versioned local files under the XDG data directory; history is append-only. Daily rotation and lessons are tracked separately for each content source. Set `DICHO_DATA_DIR` to choose a different data location. Daily encounters are recorded once per UTC date.
+Saved entries, personal vocabulary, daily rotation, and lesson progress live in versioned local files under the XDG data directory; history is append-only and records daily encounters, lesson completions, and saved-entry changes. Daily rotation and lessons are tracked separately for each content source. Set `DICHO_DATA_DIR` to choose a different data location. Daily encounters are recorded once per UTC date.
 
 ## Commands
 

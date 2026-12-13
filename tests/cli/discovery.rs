@@ -56,7 +56,7 @@ fn whole_word_search_excludes_substrings_unless_requested() {
         .args(["search", "clav"])
         .assert()
         .success()
-        .stdout(predicate::str::is_empty());
+        .stdout(predicate::str::contains("No entries match."));
     dicho()
         .args(["search", "clav", "--substring"])
         .assert()
@@ -77,13 +77,12 @@ fn category_filter_ignores_case() {
 }
 
 #[test]
-fn search_with_no_matches_is_empty() {
-    let output = dicho()
+fn search_with_no_matches_says_so() {
+    dicho()
         .args(["search", "notpresent"])
-        .output()
-        .expect("command should run");
-    assert!(output.status.success());
-    assert!(output.stdout.is_empty());
+        .assert()
+        .success()
+        .stdout("No entries match.\n");
 }
 
 #[test]
@@ -132,6 +131,15 @@ fn browse_filters_by_difficulty() {
 }
 
 #[test]
+fn filters_with_no_matches_say_so() {
+    dicho()
+        .args(["browse", "--tag", "zzzz"])
+        .assert()
+        .success()
+        .stdout("No entries match.\n");
+}
+
+#[test]
 fn invalid_filter_is_rejected() {
     dicho()
         .args(["browse", "--category", "unknown"])
@@ -160,7 +168,7 @@ fn search_accepts_filters() {
         .args(["search", "abarca", "--category", "saying"])
         .assert()
         .success()
-        .stdout(predicate::str::is_empty());
+        .stdout(predicate::str::contains("No entries match."));
 }
 
 #[test]
