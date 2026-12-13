@@ -78,6 +78,19 @@ impl SearchIndex {
     }
 }
 
+/// Whether every word of `phrase` appears consecutively in `text`.
+pub fn contains_words(text: &str, phrase: &str) -> bool {
+    let text = fold(text);
+    let phrase = fold(phrase);
+    let haystack: Vec<&str> = words(&text).collect();
+    let needle: Vec<&str> = words(&phrase).collect();
+    !needle.is_empty()
+        && needle.len() <= haystack.len()
+        && haystack
+            .windows(needle.len())
+            .any(|window| window == needle)
+}
+
 /// A folded query with whole word matching by default.
 pub struct Query {
     terms: Vec<String>,
@@ -142,6 +155,21 @@ mod tests {
         let index = SearchIndex::new(&collection);
         let query = Query::parse(decomposed, false);
         assert!(index.matches(position(&collection, "refran-010"), &query));
+    }
+
+    #[test]
+    fn contains_words_requires_whole_consecutive_words() {
+        assert!(contains_words("worry, from preocuparse", "worry"));
+        assert!(contains_words(
+            "worry, from preocuparse",
+            "from preocuparse"
+        ));
+        assert!(!contains_words("worry, from preocuparse", "wor"));
+        assert!(!contains_words(
+            "worry, from preocuparse",
+            "preocuparse worry"
+        ));
+        assert!(!contains_words("worry", ""));
     }
 
     #[test]

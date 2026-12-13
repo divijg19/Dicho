@@ -28,7 +28,7 @@ pub(super) fn choice(
         .iter()
         .any(|option| option.translation_status == TranslationStatus::Draft)
     {
-        terminal.line("  Options include draft translations awaiting review.")?;
+        draft_notice(terminal, entry)?;
     }
     terminal.blank()?;
 

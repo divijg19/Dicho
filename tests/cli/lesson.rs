@@ -60,9 +60,7 @@ fn choice_restarts_with_the_same_options_and_completes_on_a_nonmatching_choice()
         ))
         .stdout(predicate::str::contains(format!("Reference: {reference}")))
         .stdout(predicate::str::contains("Repaso"))
-        .stdout(predicate::str::contains(
-            "1 missed activity was replayed once.",
-        ))
+        .stdout(predicate::str::contains("1 missed activity was replayed."))
         .stdout(predicate::str::contains("Lesson complete."));
     lesson().assert().success().stdout(predicate::str::contains(
         "Today's lesson is already complete.",
@@ -181,14 +179,14 @@ fn recall_resumes_the_saved_mode_and_reveals_reference_only_after_an_answer() {
 
     let answer = "Different wording.";
     lesson()
-        .write_stdin(format!("{answer}\nCustom phrase.\n"))
+        .write_stdin(format!("{answer}\nphrase\n"))
         .assert()
         .success()
         .stdout(predicate::str::contains("Other wording may also be valid."))
         .stdout(predicate::str::contains("Reference: Custom phrase."))
         .stdout(predicate::str::contains("Repaso"))
         .stdout(predicate::str::contains(
-            "1 missed activity was replayed once.",
+            "1 missed activity was replayed, all correctly.",
         ))
         .stdout(predicate::str::contains("Lesson complete."));
     assert!(!fs::read_to_string(path).unwrap().contains(answer));

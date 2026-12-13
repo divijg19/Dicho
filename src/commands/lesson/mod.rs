@@ -6,6 +6,7 @@ use crate::cli::Direction;
 #[cfg(test)]
 use crate::content;
 use crate::content::{Entry, TranslationStatus};
+use crate::display::draft_notice;
 use crate::io::Terminal;
 use crate::lesson_state::{Lesson, LessonMode, LessonStore, LessonTheme, Outcome, session_plan};
 use crate::{daily, display, history, id, search, storage};
@@ -75,6 +76,7 @@ fn run_session(
         theme,
     } = options;
     let date = daily::today()?;
+    terminal.reset_draft_notice();
     if practice {
         let entry = daily::daily(pool, &date);
         let plan = plan_for(
@@ -122,16 +124,18 @@ fn run_session(
     let plan = lesson.plan();
     while lesson.position() < plan.len() {
         let index = lesson.position();
-        show_activity(index, plan.len(), terminal)?;
-        match play(
+        let outcome = run_activity(
             plan[index],
+            index,
+            plan.len(),
             entry,
             entries,
             pool,
             &date,
             direction,
             terminal,
-        )? {
+        )?;
+        match outcome {
             Some(outcome) => {
                 lesson = store.record(&lesson, outcome)?;
                 terminal.blank()?;
@@ -140,6 +144,7 @@ fn run_session(
         }
     }
 
+    let mut replayed = Vec::new();
     let missed = lesson.missed();
     if !lesson.replayed() && !missed.is_empty() {
         terminal.heading("Repaso")?;
@@ -148,8 +153,9 @@ fn run_session(
             let review = repaso(*activity);
             terminal.line(&format!("Review {}/{}", index + 1, missed.len()))?;
             terminal.blank()?;
-            if play(review, entry, entries, pool, &date, direction, terminal)?.is_none() {
-                return incomplete(&lesson, &plan, terminal);
+            match play(review, entry, entries, pool, &date, direction, terminal)? {
+                Some(outcome) => replayed.push(outcome),
+                None => return incomplete(&lesson, &plan, terminal),
             }
             terminal.blank()?;
         }
@@ -158,8 +164,27 @@ fn run_session(
 
     store.complete(&lesson)?;
     history::append(history::EventKind::Lesson, &lesson.entry_id)?;
-    terminal.line(&summary(&lesson, &plan))?;
+    terminal.line(&summary(&lesson, &plan, &replayed))?;
     Ok(())
+}
+
+/// Run one activity with its progress in the heading.
+#[allow(clippy::too_many_arguments)]
+fn run_activity(
+    activity: LessonMode,
+    index: usize,
+    total: usize,
+    entry: &Entry,
+    entries: &[Entry],
+    pool: &[Entry],
+    date: &str,
+    direction: Direction,
+    terminal: &mut Terminal,
+) -> Result<Option<Outcome>> {
+    terminal.set_progress(Some((index, total)));
+    let outcome = play(activity, entry, entries, pool, date, direction, terminal);
+    terminal.set_progress(None);
+    outcome
 }
 
 /// A different activity for reviewing a missed one.
@@ -199,8 +224,19 @@ fn run_practice(
     terminal: &mut Terminal,
 ) -> Result<usize> {
     for (index, activity) in plan.iter().enumerate() {
-        show_activity(index, plan.len(), terminal)?;
-        if play(*activity, entry, entries, pool, date, direction, terminal)?.is_none() {
+        if run_activity(
+            *activity,
+            index,
+            plan.len(),
+            entry,
+            entries,
+            pool,
+            date,
+            direction,
+            terminal,
+        )?
+        .is_none()
+        {
             return Ok(index);
         }
         terminal.blank()?;
@@ -211,13 +247,6 @@ fn run_practice(
 fn begin_activity(terminal: &mut Terminal, heading: &str) -> Result<()> {
     terminal.heading(heading)?;
     terminal.blank()
-}
-
-fn draft_notice(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
-    if entry.translation_status == TranslationStatus::Draft {
-        terminal.line("  Translation status: draft, awaiting review")?;
-    }
-    Ok(())
 }
 
 fn reveal(terminal: &mut Terminal, reference: &str) -> Result<()> {
@@ -294,14 +323,6 @@ fn read_fallback(entry: &Entry, terminal: &mut Terminal, reason: &str) -> Result
     read::read(entry, terminal)
 }
 
-fn show_activity(index: usize, total: usize, terminal: &mut Terminal) -> Result<()> {
-    if total > 1 {
-        terminal.line(&format!("Activity {}/{}", index + 1, total))?;
-        terminal.blank()?;
-    }
-    Ok(())
-}
-
 fn incomplete(lesson: &Lesson, plan: &[LessonMode], terminal: &mut Terminal) -> Result<()> {
     if lesson.position() == plan.len() && !lesson.missed().is_empty() && !lesson.replayed() {
         return terminal
@@ -314,33 +335,44 @@ fn incomplete(lesson: &Lesson, plan: &[LessonMode], terminal: &mut Terminal) -> 
     ))
 }
 
-fn summary(lesson: &Lesson, plan: &[LessonMode]) -> String {
-    let correct = lesson
-        .outcomes()
-        .iter()
-        .filter(|outcome| **outcome == Outcome::Correct)
-        .count();
-    let assisted = lesson
-        .outcomes()
-        .iter()
-        .filter(|outcome| **outcome == Outcome::Assisted)
-        .count();
-    let missed = lesson.missed().len();
+fn summary(lesson: &Lesson, plan: &[LessonMode], replayed: &[Outcome]) -> String {
+    let count = |wanted: Outcome| {
+        lesson
+            .outcomes()
+            .iter()
+            .filter(|outcome| **outcome == wanted)
+            .count()
+    };
     let mut text = format!(
         "Lesson complete. {}/{} activities finished.",
         plan.len(),
         plan.len()
     );
-    if missed > 0 {
-        let noun = if missed == 1 {
+    if replayed.is_empty() {
+        let correct = count(Outcome::Correct);
+        if correct > 0 {
+            text.push_str(&format!(" {correct} answered correctly."));
+        }
+    } else {
+        let correct = replayed
+            .iter()
+            .filter(|outcome| **outcome == Outcome::Correct)
+            .count();
+        let noun = if replayed.len() == 1 {
             "missed activity was"
         } else {
             "missed activities were"
         };
-        text.push_str(&format!(" {missed} {noun} replayed once."));
-    } else if correct > 0 {
-        text.push_str(&format!(" {correct} answered correctly."));
+        text.push_str(&format!(" {} {noun} replayed", replayed.len()));
+        if correct == replayed.len() {
+            text.push_str(", all correctly.");
+        } else if correct > 0 {
+            text.push_str(&format!(", {correct} correctly."));
+        } else {
+            text.push('.');
+        }
     }
+    let assisted = count(Outcome::Assisted);
     if assisted > 0 {
         text.push_str(&format!(" {assisted} answered with hints."));
     }

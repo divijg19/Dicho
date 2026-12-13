@@ -41,6 +41,16 @@ pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Res
 
     if entry.translation_status == crate::content::TranslationStatus::Draft {
         terminal.blank()?;
+    }
+    draft_notice(terminal, entry)?;
+    Ok(())
+}
+
+/// Show the draft notice at most once per session.
+pub fn draft_notice(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
+    if entry.translation_status == crate::content::TranslationStatus::Draft
+        && terminal.note_draft_once()
+    {
         terminal.line("  Translation status: draft, awaiting review")?;
     }
     Ok(())
