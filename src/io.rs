@@ -99,6 +99,10 @@ pub struct Terminal {
     styled: bool,
     redraw: bool,
     page: Option<Vec<u8>>,
+    /// Activity progress prefixed to headings, as (finished, total).
+    progress: Option<(usize, usize)>,
+    /// Whether the draft notice was already shown on this page.
+    draft_noted: bool,
 }
 
 impl Terminal {
@@ -122,6 +126,8 @@ impl Terminal {
             ),
             redraw: terminal && !dumb,
             page: None,
+            progress: None,
+            draft_noted: false,
         }
     }
 
@@ -137,6 +143,8 @@ impl Terminal {
             styled: false,
             redraw: false,
             page: None,
+            progress: None,
+            draft_noted: false,
         };
         (terminal, buffer)
     }
@@ -144,6 +152,21 @@ impl Terminal {
     /// Whether this terminal can replace its own output.
     pub fn can_redraw(&self) -> bool {
         self.redraw
+    }
+
+    /// Prefix headings with activity progress until cleared.
+    pub fn set_progress(&mut self, progress: Option<(usize, usize)>) {
+        self.progress = progress;
+    }
+
+    /// Allow the draft notice to appear again.
+    pub fn reset_draft_notice(&mut self) {
+        self.draft_noted = false;
+    }
+
+    /// Claim the draft notice, returning true only the first time per page.
+    pub fn note_draft_once(&mut self) -> bool {
+        !std::mem::replace(&mut self.draft_noted, true)
     }
 
     /// Start buffering output into a page.
@@ -213,10 +236,14 @@ impl Terminal {
     }
 
     pub fn heading(&mut self, text: &str) -> Result<()> {
+        let text = match self.progress {
+            Some((index, total)) => format!("Activity {}/{}: {text}", index + 1, total),
+            None => text.to_owned(),
+        };
         if self.styled {
             self.write_line(&format!("{BOLD_CYAN}{text}{RESET}"))
         } else {
-            self.write_line(text)
+            self.write_line(&text)
         }
     }
 
@@ -277,6 +304,8 @@ mod tests {
             styled,
             redraw,
             page: None,
+            progress: None,
+            draft_noted: false,
         };
         (terminal, buffer)
     }
@@ -313,6 +342,28 @@ mod tests {
         assert!(buffer.text().is_empty());
         terminal.end_page().expect("end page");
         assert_eq!(buffer.text(), "\x1b[H\x1b[2Jsummary\n");
+    }
+
+    #[test]
+    fn heading_includes_activity_progress() {
+        let (mut terminal, buffer) = Terminal::scripted(&[]);
+        terminal.set_progress(Some((1, 3)));
+        terminal.heading("Daily Spanish choice").expect("heading");
+        terminal.set_progress(None);
+        terminal.heading("Repaso").expect("heading");
+        assert_eq!(
+            buffer.text(),
+            "Activity 2/3: Daily Spanish choice\nRepaso\n"
+        );
+    }
+
+    #[test]
+    fn draft_notice_is_claimed_once_per_page() {
+        let (mut terminal, _) = Terminal::scripted(&[]);
+        assert!(terminal.note_draft_once());
+        assert!(!terminal.note_draft_once());
+        terminal.reset_draft_notice();
+        assert!(terminal.note_draft_once());
     }
 
     #[test]

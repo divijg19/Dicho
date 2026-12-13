@@ -25,14 +25,45 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
     else {
         return Ok(None);
     };
-    let outcome = answer_feedback(terminal, &answer, &featured.meaning)?;
+    let outcome = gloss_feedback(terminal, &answer, &featured.meaning)?;
     reveal(terminal, &featured.meaning)?;
     Ok(Some(outcome))
+}
+
+/// Compare a gloss answer, accepting an exact match or whole words from the
+/// reference before falling back to the usual spelling coaching.
+fn gloss_feedback(terminal: &mut Terminal, answer: &str, gloss: &str) -> Result<Outcome> {
+    if search::same_words(answer, gloss) {
+        terminal.line("Your answer matches the reference.")?;
+        return Ok(Outcome::Correct);
+    }
+    if search::contains_words(gloss, answer) {
+        terminal.line("Your answer matches part of the reference.")?;
+        return Ok(Outcome::Correct);
+    }
+    answer_feedback(terminal, answer, gloss)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn vocabulary_accepts_part_of_the_reference_gloss() {
+        let mut entry = content::load().expect("embedded content").remove(0);
+        entry.vocabulary = vec![crate::content::Vocabulary {
+            term: "phrase".to_owned(),
+            meaning: "short group of words".to_owned(),
+        }];
+        let (mut terminal, output) = Terminal::scripted(&["group of words"]);
+        assert_eq!(
+            vocabulary(&entry, &mut terminal).expect("vocabulary lesson"),
+            Some(Outcome::Correct)
+        );
+        let output = output.text();
+        assert!(output.contains("Your answer matches part of the reference."));
+        assert!(output.contains("Reference: short group of words"));
+    }
 
     #[test]
     fn vocabulary_without_a_featured_term_falls_back_to_read() {

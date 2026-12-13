@@ -293,4 +293,10 @@
 - Buffer lesson output into pages and replace the screen at each prompt in a terminal.
 - Keep piped and scripted output appended exactly as before.
 
+## v0.5.25: Unified lesson feedback
+
+- Show one heading per activity, with progress in it, and one draft notice per session.
+- Accept a gloss answer that matches whole words of the reference.
+- Report replay results accurately in the closing summary.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
