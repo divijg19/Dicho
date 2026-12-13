@@ -25,6 +25,7 @@ fn added_id(output: &[u8]) -> String {
         .expect("add should print an identifier")
         .strip_prefix("Added ")
         .expect("add output should start with Added")
+        .trim_end_matches('.')
         .to_owned()
 }
 

@@ -32,7 +32,7 @@ pub(super) fn choice(
     }
     terminal.blank()?;
 
-    let prompt = format!("Choose 1–{} (q to quit):", options.len());
+    let prompt = format!("Choose 1-{} (q to quit):", options.len());
     while let Some(answer) = terminal.prompt(&prompt)? {
         terminal.blank()?;
         let Ok(number) = answer.parse::<usize>() else {
@@ -115,7 +115,7 @@ mod tests {
         assert!(output.contains("Second alternative."));
         assert!(!output.contains("THE   REFERENCE."));
         assert!(!output.contains("Unused alternative."));
-        assert!(output.contains("Choose 1–3"));
+        assert!(output.contains("Choose 1-3"));
         assert!(!output.contains("Reference:"));
 
         let number = output

@@ -110,7 +110,7 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
                 ids.push(id.clone());
                 store.save(&ids)?;
                 history::append(history::EventKind::Save, &id)?;
-                terminal.line(&format!("Saved {id}"))?;
+                terminal.line(&format!("Saved {id}."))?;
             }
         }
         Command::Saved => {
@@ -145,7 +145,7 @@ pub(super) fn unsave(id: &str, terminal: &mut io::Terminal) -> Result<()> {
         ids.remove(position);
         store.save(&ids)?;
         history::append(history::EventKind::Unsave, id)?;
-        terminal.line(&format!("Removed {id}"))?;
+        terminal.line(&format!("Removed {id}."))?;
     } else {
         terminal.line(&format!("No saved entry with id '{id}'."))?;
     }

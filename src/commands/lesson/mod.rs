@@ -67,6 +67,8 @@ pub(super) fn run(
         )?;
         if run_practice(&plan, entry, entries, pool, &date, direction, terminal)? == plan.len() {
             terminal.line("Practice complete.")?;
+        } else {
+            terminal.line("Practice ended.")?;
         }
         return Ok(());
     }
@@ -286,6 +288,10 @@ fn show_activity(index: usize, total: usize, terminal: &mut Terminal) -> Result<
 }
 
 fn incomplete(lesson: &Lesson, plan: &[LessonMode], terminal: &mut Terminal) -> Result<()> {
+    if lesson.position() == plan.len() && !lesson.missed().is_empty() && !lesson.replayed() {
+        return terminal
+            .line("Lesson left incomplete during Repaso. Run 'dicho lesson' to continue.");
+    }
     terminal.line(&format!(
         "Lesson left incomplete. {}/{} activities finished. Run 'dicho lesson' to resume.",
         lesson.position(),

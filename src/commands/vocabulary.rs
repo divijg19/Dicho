@@ -55,7 +55,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                 if changed {
                     let id = item.id.clone();
                     store.save(&items)?;
-                    terminal.line(&format!("Updated {id}"))?;
+                    terminal.line(&format!("Updated {id}."))?;
                 } else {
                     terminal.line(&format!("Already have {}", item.id))?;
                 }
@@ -63,7 +63,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                 let id = item.id.clone();
                 items.push(item);
                 store.save(&items)?;
-                terminal.line(&format!("Added {id}"))?;
+                terminal.line(&format!("Added {id}."))?;
             }
         }
         VocabCommand::List {
@@ -165,7 +165,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                 .entry_ids
                 .retain(|entry_id| !remove_entries.contains(entry_id));
             store.save(&items)?;
-            terminal.line(&format!("Updated {id}"))?;
+            terminal.line(&format!("Updated {id}."))?;
         }
         VocabCommand::Clean => {
             let before: usize = items.iter().map(|item| item.entry_ids.len()).sum();
@@ -189,7 +189,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                 .ok_or_else(|| anyhow!("no vocabulary item with id '{id}'"))?;
             items.remove(position);
             store.save(&items)?;
-            terminal.line(&format!("Removed {id}"))?;
+            terminal.line(&format!("Removed {id}."))?;
         }
         VocabCommand::Save { id } => {
             let position = items
@@ -201,7 +201,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
             } else {
                 items[position].saved = true;
                 store.save(&items)?;
-                terminal.line(&format!("Saved {id}"))?;
+                terminal.line(&format!("Saved {id}."))?;
             }
         }
         VocabCommand::Unsave { id } => {
@@ -212,7 +212,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
             if items[position].saved {
                 items[position].saved = false;
                 store.save(&items)?;
-                terminal.line(&format!("Unsaved {id}"))?;
+                terminal.line(&format!("Unsaved {id}."))?;
             } else {
                 terminal.line(&format!("Not saved: {id}."))?;
             }
