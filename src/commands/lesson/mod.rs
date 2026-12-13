@@ -8,7 +8,7 @@ use crate::content;
 use crate::content::{Entry, TranslationStatus};
 use crate::io::Terminal;
 use crate::lesson_state::{Lesson, LessonMode, LessonStore, LessonTheme, Outcome, session_plan};
-use crate::{daily, display, id, search, storage};
+use crate::{daily, display, history, id, search, storage};
 
 use super::entries;
 
@@ -127,12 +127,7 @@ pub(super) fn run(
         terminal.blank()?;
         for (index, activity) in missed.iter().enumerate() {
             let review = repaso(*activity);
-            terminal.line(&format!(
-                "Review {}/{}: {}",
-                index + 1,
-                missed.len(),
-                review.name()
-            ))?;
+            terminal.line(&format!("Review {}/{}", index + 1, missed.len()))?;
             terminal.blank()?;
             if play(review, entry, entries, pool, &date, direction, terminal)?.is_none() {
                 return incomplete(&lesson, &plan, terminal);
@@ -143,6 +138,7 @@ pub(super) fn run(
     }
 
     store.complete(&lesson)?;
+    history::append(history::EventKind::Lesson, &lesson.entry_id)?;
     terminal.line(&summary(&lesson, &plan))?;
     Ok(())
 }
@@ -344,9 +340,7 @@ fn play(
     match mode {
         LessonMode::Read => Ok(read::read(entry, terminal)?.then_some(Outcome::Done)),
         LessonMode::Recall => recall::recall(entry, date, direction, terminal),
-        LessonMode::Vocabulary => {
-            Ok(vocabulary::vocabulary(entry, terminal)?.then_some(Outcome::Done))
-        }
+        LessonMode::Vocabulary => vocabulary::vocabulary(entry, terminal),
         LessonMode::Choice => choice::choice(entry, entries, date, terminal),
         LessonMode::Cloze => cloze::cloze(entry, date, direction, terminal),
         LessonMode::Matching => matching::matching(entry, pool, date, terminal),
@@ -359,6 +353,8 @@ fn play(
 pub(super) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<()> {
     let store = LessonStore::new(&storage::Store::data_dir()?, daily::today()?, source)?;
     let streak = store.streak()?;
+    let source = source.map_or("embedded".to_owned(), |path| path.display().to_string());
+    terminal.line(&format!("Content source: {source}"))?;
     match store.status()? {
         None => terminal.line("Today's lesson: not started.")?,
         Some(lesson) if lesson.completed => {
@@ -471,9 +467,12 @@ fn hint(term: &str, level: usize) -> String {
     let characters: Vec<char> = term.chars().collect();
     match level {
         1 => format!(
-            "Starts with '{}' and has {} characters.",
+            "Starts with '{}' and has {} letters.",
             characters[0],
-            characters.len()
+            characters
+                .iter()
+                .filter(|character| character.is_alphabetic())
+                .count()
         ),
         2 => {
             let pattern: String = characters
@@ -539,7 +538,8 @@ mod tests {
 
     #[test]
     fn hints_reveal_progressively() {
-        assert_eq!(hint("casa", 1), "Starts with 'c' and has 4 characters.");
+        assert_eq!(hint("casa", 1), "Starts with 'c' and has 4 letters.");
+        assert_eq!(hint("El día.", 1), "Starts with 'E' and has 5 letters.");
         assert_eq!(hint("casa", 2), "Pattern: c__a");
         assert_eq!(hint("casa", 3), "It begins with 'ca'.");
         assert_eq!(hint("a", 3), "It begins with 'a'.");

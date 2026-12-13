@@ -281,4 +281,11 @@
 - Use consistent punctuation in command confirmations and clarify an incomplete Repaso.
 - Add a one-line message when practice ends early, and close the v0.5 roadmap entry.
 
+## v0.5.23: Learner feedback polish
+
+- Report vocabulary answers as matching or differing, and count a miss for replay like other activities.
+- Record a `lesson` event in the learning history on completion.
+- Say when a search or filtered browse has no matches, and show the content source in `dicho lesson --status`.
+- Use consistent conflict wording and hint letter counts.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

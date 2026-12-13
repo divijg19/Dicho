@@ -1,16 +1,17 @@
 use super::*;
 
-pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<bool> {
+pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Outcome>> {
     let Some(featured) = entry
         .vocabulary
         .first()
         .filter(|item| !item.term.trim().is_empty() && !item.meaning.trim().is_empty())
     else {
-        return read_fallback(
+        return Ok(read_fallback(
             entry,
             terminal,
             "This entry has no usable featured vocabulary. Starting a read activity.",
-        );
+        )?
+        .then_some(Outcome::Done));
     };
 
     begin_activity(terminal, "Daily Spanish vocabulary")?;
@@ -19,11 +20,14 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<bool>
     draft_notice(terminal, entry)?;
     terminal.blank()?;
 
-    if nonblank_answer(terminal, "What does the term mean in English? (q to quit):")?.is_none() {
-        return Ok(false);
-    }
+    let Some(answer) =
+        nonblank_answer(terminal, "What does the term mean in English? (q to quit):")?
+    else {
+        return Ok(None);
+    };
+    let outcome = answer_feedback(terminal, &answer, &featured.meaning)?;
     reveal(terminal, &featured.meaning)?;
-    Ok(true)
+    Ok(Some(outcome))
 }
 
 #[cfg(test)]
@@ -35,7 +39,10 @@ mod tests {
         let mut entry = content::load().expect("embedded content").remove(0);
         entry.vocabulary.clear();
         let (mut terminal, output) = Terminal::scripted(&[""]);
-        assert!(vocabulary(&entry, &mut terminal).expect("read fallback"));
+        assert_eq!(
+            vocabulary(&entry, &mut terminal).expect("read fallback"),
+            Some(Outcome::Done)
+        );
         let output = output.text();
         assert!(output.contains("no usable featured vocabulary"));
         assert!(output.contains("Press Enter to finish"));

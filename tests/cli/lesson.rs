@@ -54,7 +54,7 @@ fn choice_restarts_with_the_same_options_and_completes_on_a_nonmatching_choice()
         .assert()
         .success()
         .stdout(predicate::str::contains("Choose 1-2").count(5))
-        .stdout(predicate::str::contains("Review 1/1: vocabulary"))
+        .stdout(predicate::str::contains("Review 1/1"))
         .stdout(predicate::str::contains(
             "Your choice differs from the reference.",
         ))
@@ -126,11 +126,14 @@ fn vocabulary_restarts_without_revealing_the_gloss_or_changing_personal_vocabula
         .stdout(gloss.not())
         .stdout(predicate::str::contains("Lesson complete.").not());
 
-    let answer = "my own wording";
+    let answer = "short group of words";
     lesson()
         .write_stdin(format!("{answer}\n"))
         .assert()
         .success()
+        .stdout(predicate::str::contains(
+            "Your answer matches the reference.",
+        ))
         .stdout(predicate::str::contains("Reference: short group of words"))
         .stdout(predicate::str::contains("Lesson complete."));
     let state = fs::read_to_string(dir.join("lessons.json")).expect("saved lesson");
@@ -238,7 +241,14 @@ fn interrupted_lesson_restarts_until_completed() {
             "Today's lesson is already complete.",
         ));
     assert!(!dir.join("daily-state.json").exists());
-    assert!(!dir.join("history.jsonl").exists());
+    let history = dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .arg("history")
+        .output()
+        .expect("command should run");
+    let history = String::from_utf8_lossy(&history.stdout);
+    assert_eq!(history.lines().count(), 1);
+    assert!(history.contains("  lesson  "));
     fs::remove_dir_all(&dir).ok();
 }
 
@@ -261,7 +271,8 @@ fn lesson_state_is_separate_for_each_content_source() {
         .arg("lesson")
         .arg("--source")
         .arg(&first)
-        .write_stdin("\n\n1\nanswer\nagain\n")
+        .args(["--mode", "read"])
+        .write_stdin("\n")
         .assert()
         .success()
         .stdout(predicate::str::contains("Custom phrase."))
@@ -289,7 +300,8 @@ fn a_removed_entry_is_replaced_without_inheriting_completion() {
         .arg("lesson")
         .arg("--source")
         .arg(&source)
-        .write_stdin("\n\n1\nanswer\nagain\n")
+        .args(["--mode", "read"])
+        .write_stdin("\n")
         .assert()
         .success()
         .stdout(predicate::str::contains("Lesson complete."));
@@ -324,7 +336,7 @@ fn status_is_read_only_and_restart_changes_the_mode() {
     status()
         .assert()
         .success()
-        .stdout("Today's lesson: not started.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started.\nStreak: 0 days.\n");
     assert!(!dir.join("lessons.json").exists());
 
     dicho()
@@ -398,21 +410,16 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         .args(["lesson", "--status"])
         .assert()
         .success()
-        .stdout("Today's lesson: not started.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started.\nStreak: 0 days.\n");
     fs::remove_dir_all(dir).ok();
 }
 
 #[test]
 fn interrupted_session_resumes_at_the_next_activity() {
     let dir = temp_data_dir("lesson-resume");
-    let source = dir.join("collection.jsonl");
-    write_source(&source, "first-entry");
     let lesson = || {
         let mut command = dicho();
-        command
-            .env("DICHO_DATA_DIR", &dir)
-            .args(["lesson", "--source"])
-            .arg(&source);
+        command.env("DICHO_DATA_DIR", &dir).arg("lesson");
         command
     };
     lesson()
@@ -434,7 +441,7 @@ fn interrupted_session_resumes_at_the_next_activity() {
         .stdout(predicate::str::contains("1: read (done)"))
         .stdout(predicate::str::contains("(next)"));
     lesson()
-        .write_stdin("\n1\nanswer\nagain\n")
+        .write_stdin("\n1\n1\n1\n1\n1\n")
         .assert()
         .success()
         .stdout(predicate::str::contains("Activity 2/3"))
@@ -857,13 +864,13 @@ fn a_missed_recall_is_reviewed_with_cloze() {
         .assert()
         .success()
         .stdout(predicate::str::contains("Repaso"))
-        .stdout(predicate::str::contains("Review 1/1: cloze"))
+        .stdout(predicate::str::contains("Review 1/1"))
         .stdout(predicate::str::contains("Lesson complete.").not());
     lesson()
         .write_stdin("phrase\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Review 1/1: cloze"))
+        .stdout(predicate::str::contains("Review 1/1"))
         .stdout(predicate::str::contains("Lesson complete."));
     fs::remove_dir_all(dir).ok();
 }

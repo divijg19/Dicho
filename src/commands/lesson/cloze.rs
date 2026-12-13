@@ -109,7 +109,7 @@ mod tests {
         );
         let output = output.text();
         assert!(output.contains("El ____ es largo."));
-        assert!(output.contains("Hint: Starts with 'd' and has 3 characters."));
+        assert!(output.contains("Hint: Starts with 'd' and has 3 letters."));
         assert!(output.contains("Reference: día"));
         assert!(!output.contains("El día es largo."));
     }

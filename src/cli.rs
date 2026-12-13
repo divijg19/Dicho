@@ -192,7 +192,7 @@ Reading theme: read, choice, order"
         /// Practise one entry
         #[arg(long, value_name = "ID", conflicts_with = "from")]
         entry: Option<String>,
-        /// Draw a new lesson from personal material
+        /// Draw a new lesson from personal material (saved or vocab)
         #[arg(long, value_enum, conflicts_with = "entry")]
         from: Option<Deck>,
         /// Prompt language for recall and cloze

@@ -57,7 +57,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                     store.save(&items)?;
                     terminal.line(&format!("Updated {id}."))?;
                 } else {
-                    terminal.line(&format!("Already have {}", item.id))?;
+                    terminal.line(&format!("Already have {}.", item.id))?;
                 }
             } else {
                 let id = item.id.clone();
