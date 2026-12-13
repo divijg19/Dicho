@@ -45,6 +45,25 @@ pub(super) fn run(
     terminal: &mut Terminal,
     options: Options,
 ) -> Result<()> {
+    // Interactive sessions replace the screen on each prompt; piped output
+    // keeps appending exactly as before.
+    let paged = terminal.can_redraw();
+    if paged {
+        terminal.begin_page();
+    }
+    let result = run_session(source, entries, pool, terminal, options);
+    let ended = if paged { terminal.end_page() } else { Ok(()) };
+    // Keep the session's own error if both failed.
+    result.and(ended)
+}
+
+fn run_session(
+    source: Option<&Path>,
+    entries: &[Entry],
+    pool: &[Entry],
+    terminal: &mut Terminal,
+    options: Options,
+) -> Result<()> {
     let Options {
         is_bare,
         mode: requested_mode,

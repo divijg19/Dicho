@@ -288,4 +288,9 @@
 - Say when a search or filtered browse has no matches, and show the content source in `dicho lesson --status`.
 - Use consistent conflict wording and hint letter counts.
 
+## v0.5.24: In-place lesson rendering
+
+- Buffer lesson output into pages and replace the screen at each prompt in a terminal.
+- Keep piped and scripted output appended exactly as before.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

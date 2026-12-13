@@ -16,6 +16,8 @@ use crate::config::ColorPolicy;
 const BOLD: &str = "\x1b[1m";
 const BOLD_CYAN: &str = "\x1b[1;36m";
 const RESET: &str = "\x1b[0m";
+/// Home the cursor and clear the visible screen.
+const CLEAR_SCREEN: &str = "\x1b[H\x1b[2J";
 
 /// A source of input lines. End of input is represented by `None`.
 pub trait Input {
@@ -85,11 +87,18 @@ fn use_styling(policy: ColorPolicy, no_color: bool, dumb: bool, terminal: bool) 
     }
 }
 
-/// Terminal IO with optional ANSI styling.
+/// Terminal IO with optional ANSI styling and paged redrawing.
+///
+/// A page buffers output until the next prompt. On a capable terminal the
+/// buffered page replaces the screen instead of appending to it, so a long
+/// session does not flood the scrollback. Piped and scripted output is
+/// written directly, unchanged.
 pub struct Terminal {
     input: Box<dyn Input>,
     output: Box<dyn Write>,
     styled: bool,
+    redraw: bool,
+    page: Option<Vec<u8>>,
 }
 
 impl Terminal {
@@ -98,17 +107,21 @@ impl Terminal {
     }
 
     pub fn system(policy: ColorPolicy) -> Self {
+        let dumb = std::env::var("TERM")
+            .map(|term| term == "dumb")
+            .unwrap_or(false);
+        let terminal = io::stdout().is_terminal();
         Self {
             input: Box::new(StdinInput),
             output: Box::new(io::stdout()),
             styled: use_styling(
                 policy,
                 std::env::var_os("NO_COLOR").is_some(),
-                std::env::var("TERM")
-                    .map(|term| term == "dumb")
-                    .unwrap_or(false),
-                io::stdout().is_terminal(),
+                dumb,
+                terminal,
             ),
+            redraw: terminal && !dumb,
+            page: None,
         }
     }
 
@@ -122,11 +135,63 @@ impl Terminal {
             }),
             output: Box::new(buffer.clone()),
             styled: false,
+            redraw: false,
+            page: None,
         };
         (terminal, buffer)
     }
 
+    /// Whether this terminal can replace its own output.
+    pub fn can_redraw(&self) -> bool {
+        self.redraw
+    }
+
+    /// Start buffering output into a page.
+    ///
+    /// Writes accumulate until the next prompt or [`Terminal::end_page`], which
+    /// replaces the screen with the buffered page. Does nothing when the
+    /// terminal cannot redraw.
+    pub fn begin_page(&mut self) {
+        if self.redraw {
+            self.page = Some(Vec::new());
+        }
+    }
+
+    /// Flush any buffered page and stop paging.
+    pub fn end_page(&mut self) -> Result<()> {
+        if self.page.is_some() {
+            self.flush_page()?;
+            self.page = None;
+        }
+        Ok(())
+    }
+
+    /// Draw the buffered page over the previous one.
+    ///
+    /// An empty page is skipped so ending a session without output leaves the
+    /// screen untouched.
+    fn flush_page(&mut self) -> Result<()> {
+        let Some(buffer) = self.page.take() else {
+            return Ok(());
+        };
+        if !buffer.is_empty()
+            && let Err(error) = self
+                .output
+                .write_all(CLEAR_SCREEN.as_bytes())
+                .and_then(|()| self.output.write_all(&buffer))
+            && error.kind() != io::ErrorKind::BrokenPipe
+        {
+            return Err(error.into());
+        }
+        self.page = Some(Vec::new());
+        Ok(())
+    }
+
     fn raw(&mut self, text: &str) -> Result<()> {
+        if let Some(page) = &mut self.page {
+            page.extend_from_slice(text.as_bytes());
+            return Ok(());
+        }
         if let Err(error) = self.output.write_all(text.as_bytes())
             && error.kind() != io::ErrorKind::BrokenPipe
         {
@@ -170,6 +235,7 @@ impl Terminal {
         } else {
             self.raw(&format!("{label} "))?;
         }
+        self.flush_page()?;
         if let Err(error) = self.output.flush()
             && error.kind() != io::ErrorKind::BrokenPipe
         {
@@ -194,15 +260,75 @@ mod tests {
     use super::*;
 
     fn styled_terminal(lines: &[&str]) -> (Terminal, SharedBuffer) {
+        terminal_with(lines, true, false)
+    }
+
+    fn redraw_terminal(lines: &[&str]) -> (Terminal, SharedBuffer) {
+        terminal_with(lines, false, true)
+    }
+
+    fn terminal_with(lines: &[&str], styled: bool, redraw: bool) -> (Terminal, SharedBuffer) {
         let buffer = SharedBuffer(Rc::new(RefCell::new(Vec::new())));
         let terminal = Terminal {
             input: Box::new(ScriptedInput {
                 lines: lines.iter().map(|line| (*line).to_owned()).collect(),
             }),
             output: Box::new(buffer.clone()),
-            styled: true,
+            styled,
+            redraw,
+            page: None,
         };
         (terminal, buffer)
+    }
+
+    #[test]
+    fn a_page_replaces_the_previous_screen() {
+        let (mut terminal, buffer) = redraw_terminal(&["uno", "dos"]);
+        terminal.begin_page();
+        terminal.line("first page").expect("line");
+        terminal.prompt("Q:").expect("prompt");
+        terminal.line("second page").expect("line");
+        terminal.prompt("Q2:").expect("prompt");
+        terminal.end_page().expect("end page");
+
+        let text = buffer.text();
+        assert_eq!(text.matches("\x1b[H\x1b[2J").count(), 2);
+        let last = text.rsplit("\x1b[H\x1b[2J").next().expect("last page");
+        assert_eq!(last, "second page\nQ2: ");
+    }
+
+    #[test]
+    fn an_empty_page_is_not_drawn() {
+        let (mut terminal, buffer) = redraw_terminal(&[]);
+        terminal.begin_page();
+        terminal.end_page().expect("end page");
+        assert!(buffer.text().is_empty());
+    }
+
+    #[test]
+    fn end_page_draws_buffered_output_without_a_prompt() {
+        let (mut terminal, buffer) = redraw_terminal(&[]);
+        terminal.begin_page();
+        terminal.line("summary").expect("line");
+        assert!(buffer.text().is_empty());
+        terminal.end_page().expect("end page");
+        assert_eq!(buffer.text(), "\x1b[H\x1b[2Jsummary\n");
+    }
+
+    #[test]
+    fn scripted_terminal_cannot_redraw() {
+        let (terminal, _) = Terminal::scripted(&[]);
+        assert!(!terminal.can_redraw());
+    }
+
+    #[test]
+    fn without_redraw_a_page_is_written_directly() {
+        let (mut terminal, buffer) = Terminal::scripted(&["uno"]);
+        terminal.begin_page();
+        terminal.line("first").expect("line");
+        terminal.prompt("Q:").expect("prompt");
+        terminal.end_page().expect("end page");
+        assert_eq!(buffer.text(), "first\nQ: ");
     }
 
     #[test]
