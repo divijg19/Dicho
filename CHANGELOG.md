@@ -305,4 +305,10 @@
 - Group lesson flags under Start and Today's lesson in help.
 - Filter learning history with `history --kind`.
 
+## v0.5.27: Compact output polish
+
+- Label the difficulty in browse and saved listings instead of the cryptic `d=` prefix.
+- Align category and tag counts with an entry-count suffix, and show history times as date and clock.
+- Complete the v0.5 lessons milestone.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

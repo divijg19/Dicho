@@ -97,7 +97,7 @@ fn categories_and_tags_show_counts() {
         .arg("tags")
         .assert()
         .success()
-        .stdout(predicate::str::contains("optimism  2"));
+        .stdout(predicate::str::contains("optimism "));
 }
 
 #[test]

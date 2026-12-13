@@ -115,8 +115,24 @@ pub fn recent(limit: usize, kind: Option<EventKind>) -> Result<Vec<Event>> {
 pub fn lines(events: &[Event]) -> Vec<String> {
     events
         .iter()
-        .map(|event| format!("{}  {}  {}", event.time, event.kind.as_str(), event.id))
+        .map(|event| {
+            format!(
+                "{}  {}  {}",
+                friendly_time(&event.time),
+                event.kind.as_str(),
+                event.id
+            )
+        })
         .collect()
+}
+
+/// `2026-11-26T09:30:00Z` becomes `2026-11-26 09:30`, keeping the reader's
+/// local clock out of it since events are stored in UTC.
+fn friendly_time(time: &str) -> String {
+    match (time.get(0..10), time.get(11..16), time.as_bytes().get(10)) {
+        (Some(date), Some(clock), Some(b'T')) => format!("{date} {clock}"),
+        _ => time.to_owned(),
+    }
 }
 
 #[cfg(test)]
@@ -132,15 +148,18 @@ mod tests {
     }
 
     #[test]
+    fn friendly_time_keeps_unknown_formats() {
+        assert_eq!(friendly_time("2026-11-26T09:30:00Z"), "2026-11-26 09:30");
+        assert_eq!(friendly_time("unknown"), "unknown");
+    }
+
+    #[test]
     fn lines_render_events_compactly() {
         let events = vec![Event {
             time: "2026-11-26T09:30:00Z".to_owned(),
             kind: EventKind::Daily,
             id: "refran-001".to_owned(),
         }];
-        assert_eq!(
-            lines(&events),
-            vec!["2026-11-26T09:30:00Z  daily  refran-001"]
-        );
+        assert_eq!(lines(&events), vec!["2026-11-26 09:30  daily  refran-001"]);
     }
 }
