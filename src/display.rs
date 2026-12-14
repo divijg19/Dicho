@@ -51,7 +51,7 @@ pub fn draft_notice(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
     if entry.translation_status == crate::content::TranslationStatus::Draft
         && terminal.note_draft_once()
     {
-        terminal.line("  Translation status: draft, awaiting review")?;
+        terminal.dim("  Translation status: draft, awaiting review")?;
     }
     Ok(())
 }

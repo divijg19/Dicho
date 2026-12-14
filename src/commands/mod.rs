@@ -144,6 +144,7 @@ fn show_config(terminal: &mut Terminal) -> Result<()> {
     terminal.line(&format!("Config: {}{created}", path.display()))?;
     terminal.line(&format!("Data:   {}", storage::data_dir()?.display()))?;
     terminal.line(&format!("Color:  {}", config.color.name()))?;
+    terminal.line(&format!("Display: {}", config.display.name()))?;
     terminal.line(&format!(
         "Source: {}",
         config

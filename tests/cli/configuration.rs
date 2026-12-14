@@ -177,12 +177,13 @@ fn config_command_shows_resolved_paths_and_settings() {
     )));
     assert!(text.contains(&format!("Data:   {}", dir.display())));
     assert!(text.contains("Color:  auto"));
+    assert!(text.contains("Display: pages"));
     assert!(text.contains("Source: embedded"));
     assert!(text.contains("Lesson mode: read (default)"));
 
     fs::write(
         config_dir.join("config.json"),
-        "{\"color\":\"never\",\"lesson_mode\":\"recall\"}",
+        "{\"color\":\"never\",\"lesson_mode\":\"recall\",\"display\":\"scroll\"}",
     )
     .expect("config should be written");
     let output = command()
@@ -191,6 +192,7 @@ fn config_command_shows_resolved_paths_and_settings() {
         .expect("command should run");
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("Color:  never"));
+    assert!(text.contains("Display: scroll"));
     assert!(text.contains("Lesson mode: recall"));
     assert!(!text.contains("(not created)"));
     fs::remove_dir_all(dir).ok();

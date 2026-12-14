@@ -322,4 +322,10 @@
 - Group paging, activity progress, and the draft notice in one page state.
 - Split lesson orchestration from coaching helpers into focused modules.
 
+## v0.5.30: Lesson visual polish
+
+- Space hidden letters in Adivina and add a hint ladder to the vocabulary activity.
+- Recap the entry and activity outcomes in the closing summary, and dim secondary text.
+- Add a `display` setting to choose between in-place pages and scrolling output.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

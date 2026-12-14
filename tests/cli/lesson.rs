@@ -676,7 +676,7 @@ fn guess_hides_the_word_and_completes_when_letters_are_found() {
         .success()
         .stdout(predicate::str::contains("Daily Spanish Adivina"))
         .stdout(predicate::str::contains("Clue: house"))
-        .stdout(predicate::str::contains("____   mistakes 0/6"))
+        .stdout(predicate::str::contains("_ _ _ _   mistakes 0/6"))
         .stdout(predicate::str::contains("You guessed it").not());
     lesson()
         .args(["--mode", "guess"])

@@ -25,7 +25,7 @@ fn main() -> Result<()> {
     let config = config::Config::load()?;
     let color = config.color;
     let source = cli.source.or(config.source);
-    let mut terminal = io::Terminal::system(color);
+    let mut terminal = io::Terminal::system(color, config.display);
 
     commands::run(
         cli.command,
