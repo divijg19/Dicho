@@ -7,7 +7,7 @@ use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 
 use crate::daily;
-use crate::storage::{Store, lock_state};
+use crate::storage::{data_dir, lock_state};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "snake_case")]
@@ -37,7 +37,7 @@ pub struct Event {
 }
 
 fn path() -> Result<PathBuf> {
-    Ok(Store::data_dir()?.join("history.jsonl"))
+    Ok(data_dir()?.join("history.jsonl"))
 }
 
 fn read_events(path: &Path) -> Result<Vec<Event>> {

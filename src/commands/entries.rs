@@ -2,9 +2,9 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::cli::Command;
+use crate::cli::{Command, Filters};
 use crate::content::Entry;
-use crate::{browse, daily, daily_state, display, filter, history, io, search, storage, vocab};
+use crate::{browse, daily, daily_state, display, filter, history, io, saved, search, vocab};
 
 use super::{find_entry, print_lines};
 
@@ -53,13 +53,8 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
             let entry = daily::random(entries, &daily::today()?);
             display::print_entry(terminal, entry, "Random Spanish")?;
         }
-        Command::Browse { filters } => {
-            let found = filter::apply(entries, &filters)?;
-            if found.is_empty() {
-                terminal.line("No entries match.")?;
-            } else {
-                print_lines(terminal, browse::browse_lines(&found))?;
-            }
+        Command::Browse { saved, filters } => {
+            list_entries(entries, &filters, saved, terminal)?;
         }
         Command::Show { id } => {
             let entry = find_entry(entries, &id)?;
@@ -110,7 +105,7 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
         }
         Command::Save { id } => {
             find_entry(entries, &id)?;
-            let store = storage::Store::new(storage::Store::default_path()?);
+            let store = saved::Store::new(saved::Store::default_path()?);
             let mut ids = store.load()?;
             if ids.contains(&id) {
                 terminal.line(&format!("Already saved {id}."))?;
@@ -121,20 +116,8 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
                 terminal.line(&format!("Saved {id}."))?;
             }
         }
-        Command::Saved => {
-            let store = storage::Store::new(storage::Store::default_path()?);
-            let ids = store.load()?;
-            if ids.is_empty() {
-                terminal.line("No saved entries.")?;
-            } else {
-                let found: Vec<Entry> = ids
-                    .iter()
-                    .filter_map(|id| entries.iter().find(|entry| entry.id == *id))
-                    .cloned()
-                    .collect();
-                print_lines(terminal, browse::browse_lines(&found))?;
-            }
-        }
+        // `dicho saved` is the old spelling of `dicho browse --saved`.
+        Command::Saved => list_entries(entries, &Filters::default(), true, terminal)?,
         Command::History { .. }
         | Command::Unsave { .. }
         | Command::Lesson { .. }
@@ -147,7 +130,7 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
 }
 
 pub(super) fn unsave(id: &str, terminal: &mut io::Terminal) -> Result<()> {
-    let store = storage::Store::new(storage::Store::default_path()?);
+    let store = saved::Store::new(saved::Store::default_path()?);
     let mut ids = store.load()?;
     if let Some(position) = ids.iter().position(|saved| saved == id) {
         ids.remove(position);
@@ -174,4 +157,32 @@ pub(super) fn show_history(
     } else {
         print_lines(terminal, history::lines(&events))
     }
+}
+
+/// List entries, optionally only saved ones, after applying content filters.
+fn list_entries(
+    entries: &[Entry],
+    filters: &Filters,
+    only_saved: bool,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
+    let found = filter::apply(entries, filters)?;
+    let found = if only_saved {
+        let ids = saved::Store::new(saved::Store::default_path()?).load()?;
+        if ids.is_empty() {
+            return terminal.line("No saved entries.");
+        }
+        found
+            .into_iter()
+            .filter(|entry| ids.contains(&entry.id))
+            .collect()
+    } else {
+        found
+    };
+    if found.is_empty() {
+        terminal.line("No entries match.")?;
+    } else {
+        print_lines(terminal, browse::browse_lines(&found))?;
+    }
+    Ok(())
 }

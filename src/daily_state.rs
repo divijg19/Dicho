@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-use crate::storage::{Store, load_versioned, lock_state, save_versioned, source_key};
+use crate::storage::{data_dir, load_versioned, lock_state, save_versioned, source_key};
 
 const STATE_VERSION: u32 = 1;
 const RECENT_LIMIT: usize = 10;
@@ -75,7 +75,7 @@ pub struct Rotation {
 
 impl Rotation {
     pub fn load(source: Option<&Path>) -> Result<Self> {
-        Self::from_path(Store::data_dir()?.join("daily-state.json"), source)
+        Self::from_path(data_dir()?.join("daily-state.json"), source)
     }
 
     fn from_path(path: PathBuf, source: Option<&Path>) -> Result<Self> {

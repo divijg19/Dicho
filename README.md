@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.27. The extended v0.5 lessons roadmap is complete. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
+> Status: v0.5.28. The extended v0.5 lessons roadmap is complete. Daily lessons support eight modes, a configurable direction, and personal decks, and `dicho --help` shows how to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -95,13 +95,13 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho daily` | Show today's entry without a prompt |
 | `dicho random` | Show a random entry other than today's when another is available |
 
-`dicho repeat` remains as a compatibility alias for `dicho daily` and is hidden from help.
+`dicho repeat` remains as a compatibility alias for `dicho daily`, and `dicho saved` for `dicho browse --saved`; both are hidden from help.
 
 ### Discovery
 
 | Command | Description |
 | --- | --- |
-| `dicho browse` | List all entries with category and heuristic difficulty |
+| `dicho browse [--saved]` | List entries with category and heuristic difficulty, optionally only saved ones |
 | `dicho show <id>` | Show one entry in full |
 | `dicho categories` | List categories with counts |
 | `dicho tags` | List tags with counts |
@@ -113,7 +113,6 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | --- | --- |
 | `dicho save <id>` | Save an entry for later |
 | `dicho unsave <id>` | Remove an entry from saved items |
-| `dicho saved` | List saved entries |
 | `dicho history` | Show recent learning events |
 | `dicho config` | Show resolved config and data paths and current settings |
 

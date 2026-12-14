@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::id::stable_id;
 use crate::search::fold;
-use crate::storage::{Store as DataStore, load_versioned, save_versioned};
+use crate::storage::{data_dir, load_versioned, save_versioned};
 
 const STATE_VERSION: u32 = 1;
 
@@ -56,7 +56,7 @@ pub struct VocabStore {
 
 impl VocabStore {
     pub fn default_path() -> Result<PathBuf> {
-        Ok(DataStore::data_dir()?.join("vocabulary.json"))
+        Ok(data_dir()?.join("vocabulary.json"))
     }
 
     pub fn new(path: PathBuf) -> Self {
