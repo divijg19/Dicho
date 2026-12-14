@@ -94,7 +94,7 @@ fn run_session(
         return Ok(());
     }
 
-    let store = LessonStore::new(&storage::Store::data_dir()?, date.clone(), source)?;
+    let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
     if explicit_pool
         && !restart
         && let Some(saved) = store.status()?
@@ -402,7 +402,7 @@ fn play(
 }
 
 pub(super) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<()> {
-    let store = LessonStore::new(&storage::Store::data_dir()?, daily::today()?, source)?;
+    let store = LessonStore::new(&storage::data_dir()?, daily::today()?, source)?;
     let streak = store.streak()?;
     let source = source.map_or("embedded".to_owned(), |path| path.display().to_string());
     terminal.line(&format!("Content source: {source}"))?;

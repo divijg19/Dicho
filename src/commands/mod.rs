@@ -10,7 +10,7 @@ use crate::cli::{Command, Deck, VocabCommand};
 use crate::content::{self, Entry};
 use crate::io::Terminal;
 use crate::lesson_state::LessonMode;
-use crate::{storage, vocab};
+use crate::{saved, storage, vocab};
 
 pub fn run(
     command: Option<Command>,
@@ -114,7 +114,7 @@ fn lesson_entries(
         return Ok(entries.to_vec());
     };
     let ids: Vec<String> = match deck {
-        Deck::Saved => storage::Store::new(storage::Store::default_path()?).load()?,
+        Deck::Saved => saved::Store::new(saved::Store::default_path()?).load()?,
         Deck::Vocab => vocab::VocabStore::new(vocab::VocabStore::default_path()?)
             .load()?
             .into_iter()
@@ -142,10 +142,7 @@ fn show_config(terminal: &mut Terminal) -> Result<()> {
     let config = crate::config::Config::from_path(&path)?;
     let created = if path.exists() { "" } else { " (not created)" };
     terminal.line(&format!("Config: {}{created}", path.display()))?;
-    terminal.line(&format!(
-        "Data:   {}",
-        storage::Store::data_dir()?.display()
-    ))?;
+    terminal.line(&format!("Data:   {}", storage::data_dir()?.display()))?;
     terminal.line(&format!("Color:  {}", config.color.name()))?;
     terminal.line(&format!(
         "Source: {}",

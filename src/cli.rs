@@ -47,7 +47,7 @@ Discovery:
 
 Saved entries:
   dicho save refran-001
-  dicho saved
+  dicho browse --saved
 
 Personal vocabulary:
   dicho vocab add hola --meaning hello
@@ -84,6 +84,7 @@ pub enum VocabCommand {
         entry_ids: Vec<String>,
     },
     /// List personal vocabulary
+    #[command(after_help = "Shorthand: 'dicho vocab search <query>' filters by text.")]
     List {
         /// Filter by text
         #[arg(long)]
@@ -210,12 +211,19 @@ pub enum Command {
         practice: bool,
     },
     /// Show today's entry without a prompt
-    #[command(alias = "repeat")]
+    #[command(
+        alias = "repeat",
+        after_help = "Shorthand: 'dicho repeat' shows today's entry again."
+    )]
     Daily,
     /// Show a random entry
     Random,
-    /// List all entries in compact form
+    /// List entries in compact form
+    #[command(after_help = "Shorthand: 'dicho saved' lists only saved entries.")]
     Browse {
+        /// Only entries saved with 'dicho save'
+        #[arg(long)]
+        saved: bool,
         #[command(flatten)]
         filters: Filters,
     },
@@ -250,6 +258,7 @@ pub enum Command {
         id: String,
     },
     /// List entries saved with 'dicho save'
+    #[command(hide = true)]
     Saved,
     /// Show recent learning events
     History {
@@ -345,9 +354,10 @@ mod tests {
             "0.8",
         ])
         .expect("filters should parse");
-        let Command::Browse { filters } = cli.command.expect("command") else {
+        let Command::Browse { saved, filters } = cli.command.expect("command") else {
             panic!("expected browse");
         };
+        assert!(!saved);
         assert_eq!(filters.category.as_deref(), Some("proverb"));
         assert_eq!(filters.tag.as_deref(), Some("time"));
         assert_eq!(filters.min_difficulty, Some(0.2));

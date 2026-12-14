@@ -11,6 +11,7 @@ mod history;
 mod id;
 mod io;
 mod lesson_state;
+mod saved;
 mod search;
 mod storage;
 mod vocab;

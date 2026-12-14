@@ -311,4 +311,10 @@
 - Align category and tag counts with an entry-count suffix, and show history times as date and clock.
 - Complete the v0.5 lessons milestone.
 
+## v0.5.28: Collapse saved into browse
+
+- Add `browse --saved` and hide `saved` as a compatibility alias.
+- Mention the `saved`, `repeat`, and `vocab search` shorthands in their command help.
+- Move the saved-entry store into its own module and keep the data-directory helper in storage.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
