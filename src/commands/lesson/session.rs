@@ -1,0 +1,379 @@
+use super::*;
+
+pub(super) fn run_session(
+    source: Option<&Path>,
+    entries: &[Entry],
+    pool: &[Entry],
+    terminal: &mut Terminal,
+    options: Options,
+) -> Result<()> {
+    let Options {
+        is_bare,
+        mode: requested_mode,
+        restart,
+        practice,
+        default_mode,
+        direction,
+        explicit_pool,
+        theme,
+    } = options;
+    let date = daily::today()?;
+    terminal.reset_draft_notice();
+    if practice {
+        let entry = daily::daily(pool, &date);
+        let plan = plan_for(
+            requested_mode.or(default_mode),
+            &date,
+            source,
+            entry,
+            theme.unwrap_or_default(),
+        )?;
+        if run_practice(&plan, entry, entries, pool, &date, direction, terminal)? == plan.len() {
+            terminal.line("Practice complete.")?;
+        } else {
+            terminal.line("Practice ended.")?;
+        }
+        return Ok(());
+    }
+
+    let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
+    if explicit_pool
+        && !restart
+        && let Some(saved) = store.status()?
+        && !saved.completed
+        && !pool.iter().any(|entry| entry.id == saved.entry_id)
+    {
+        bail!(
+            "Today's lesson is already in progress with entry {}. Run 'dicho lesson --restart' to start over.",
+            saved.entry_id
+        );
+    }
+    let (mut lesson, entry) = if restart {
+        store.restart(pool, requested_mode, default_mode, theme)?
+    } else {
+        store.start(entries, pool, requested_mode, default_mode, theme)?
+    };
+    if lesson.completed {
+        return if is_bare {
+            entries::encounter(entries, source, terminal, true)
+        } else {
+            terminal.line(
+                "Today's lesson is already complete. Run 'dicho lesson --restart' to start again.",
+            )
+        };
+    }
+
+    let plan = lesson.plan();
+    while lesson.position() < plan.len() {
+        let index = lesson.position();
+        let outcome = run_activity(
+            plan[index],
+            index,
+            plan.len(),
+            entry,
+            entries,
+            pool,
+            &date,
+            direction,
+            terminal,
+        )?;
+        match outcome {
+            Some(outcome) => {
+                lesson = store.record(&lesson, outcome)?;
+                terminal.blank()?;
+            }
+            None => return incomplete(&lesson, &plan, terminal),
+        }
+    }
+
+    let mut replayed = Vec::new();
+    let missed = lesson.missed();
+    if !lesson.replayed() && !missed.is_empty() {
+        terminal.heading("Repaso")?;
+        terminal.blank()?;
+        for (index, activity) in missed.iter().enumerate() {
+            let review = repaso(*activity);
+            terminal.line(&format!("Review {}/{}", index + 1, missed.len()))?;
+            terminal.blank()?;
+            match play(review, entry, entries, pool, &date, direction, terminal)? {
+                Some(outcome) => replayed.push(outcome),
+                None => return incomplete(&lesson, &plan, terminal),
+            }
+            terminal.blank()?;
+        }
+        lesson = store.mark_replayed(&lesson)?;
+    }
+
+    store.complete(&lesson)?;
+    history::append(history::EventKind::Lesson, &lesson.entry_id)?;
+    terminal.line(&summary(&lesson, &plan, &replayed))?;
+    Ok(())
+}
+
+/// Run one activity with its progress in the heading.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn run_activity(
+    activity: LessonMode,
+    index: usize,
+    total: usize,
+    entry: &Entry,
+    entries: &[Entry],
+    pool: &[Entry],
+    date: &str,
+    direction: Direction,
+    terminal: &mut Terminal,
+) -> Result<Option<Outcome>> {
+    terminal.set_progress(Some((index, total)));
+    let outcome = play(activity, entry, entries, pool, date, direction, terminal);
+    terminal.set_progress(None);
+    outcome
+}
+
+/// A different activity for reviewing a missed one.
+pub(super) fn repaso(activity: LessonMode) -> LessonMode {
+    match activity {
+        LessonMode::Recall => LessonMode::Cloze,
+        LessonMode::Cloze => LessonMode::Recall,
+        LessonMode::Choice => LessonMode::Vocabulary,
+        LessonMode::Vocabulary => LessonMode::Choice,
+        LessonMode::Matching => LessonMode::Choice,
+        LessonMode::Order => LessonMode::Recall,
+        LessonMode::Guess => LessonMode::Cloze,
+        LessonMode::Read | LessonMode::Mixed => LessonMode::Recall,
+    }
+}
+
+pub(super) fn plan_for(
+    mode: Option<LessonMode>,
+    date: &str,
+    source: Option<&Path>,
+    entry: &Entry,
+    theme: LessonTheme,
+) -> Result<Vec<LessonMode>> {
+    Ok(match mode {
+        Some(LessonMode::Mixed) | None => session_plan(date, source, entry, theme)?,
+        Some(mode) => vec![mode],
+    })
+}
+
+pub(super) fn run_practice(
+    plan: &[LessonMode],
+    entry: &Entry,
+    entries: &[Entry],
+    pool: &[Entry],
+    date: &str,
+    direction: Direction,
+    terminal: &mut Terminal,
+) -> Result<usize> {
+    for (index, activity) in plan.iter().enumerate() {
+        if run_activity(
+            *activity,
+            index,
+            plan.len(),
+            entry,
+            entries,
+            pool,
+            date,
+            direction,
+            terminal,
+        )?
+        .is_none()
+        {
+            return Ok(index);
+        }
+        terminal.blank()?;
+    }
+    Ok(plan.len())
+}
+
+pub(super) fn incomplete(
+    lesson: &Lesson,
+    plan: &[LessonMode],
+    terminal: &mut Terminal,
+) -> Result<()> {
+    if lesson.position() == plan.len() && !lesson.missed().is_empty() && !lesson.replayed() {
+        return terminal
+            .line("Lesson left incomplete during Repaso. Run 'dicho lesson' to continue.");
+    }
+    terminal.line(&format!(
+        "Lesson left incomplete. {}/{} activities finished. Run 'dicho lesson' to resume.",
+        lesson.position(),
+        plan.len()
+    ))
+}
+
+pub(super) fn summary(lesson: &Lesson, plan: &[LessonMode], replayed: &[Outcome]) -> String {
+    let count = |wanted: Outcome| {
+        lesson
+            .outcomes()
+            .iter()
+            .filter(|outcome| **outcome == wanted)
+            .count()
+    };
+    let mut text = format!(
+        "Lesson complete. {}/{} activities finished.",
+        plan.len(),
+        plan.len()
+    );
+    if replayed.is_empty() {
+        let correct = count(Outcome::Correct);
+        if correct > 0 {
+            text.push_str(&format!(" {correct} answered correctly."));
+        }
+    } else {
+        let correct = replayed
+            .iter()
+            .filter(|outcome| **outcome == Outcome::Correct)
+            .count();
+        let noun = if replayed.len() == 1 {
+            "missed activity was"
+        } else {
+            "missed activities were"
+        };
+        text.push_str(&format!(" {} {noun} replayed", replayed.len()));
+        if correct == replayed.len() {
+            text.push_str(", all correctly.");
+        } else if correct > 0 {
+            text.push_str(&format!(", {correct} correctly."));
+        } else {
+            text.push('.');
+        }
+    }
+    let assisted = count(Outcome::Assisted);
+    if assisted > 0 {
+        text.push_str(&format!(" {assisted} answered with hints."));
+    }
+    text
+}
+
+pub(super) fn play(
+    mode: LessonMode,
+    entry: &Entry,
+    entries: &[Entry],
+    pool: &[Entry],
+    date: &str,
+    direction: Direction,
+    terminal: &mut Terminal,
+) -> Result<Option<Outcome>> {
+    match mode {
+        LessonMode::Read => Ok(read::read(entry, terminal)?.then_some(Outcome::Done)),
+        LessonMode::Recall => recall::recall(entry, date, direction, terminal),
+        LessonMode::Vocabulary => vocabulary::vocabulary(entry, terminal),
+        LessonMode::Choice => choice::choice(entry, entries, date, terminal),
+        LessonMode::Cloze => cloze::cloze(entry, date, direction, terminal),
+        LessonMode::Matching => matching::matching(entry, pool, date, terminal),
+        LessonMode::Order => order::order(entry, date, terminal),
+        LessonMode::Guess => guess::guess(entry, terminal),
+        LessonMode::Mixed => unreachable!("mixed lessons run a plan of activities"),
+    }
+}
+
+pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<()> {
+    let store = LessonStore::new(&storage::data_dir()?, daily::today()?, source)?;
+    let streak = store.streak()?;
+    let source = source.map_or("embedded".to_owned(), |path| path.display().to_string());
+    terminal.line(&format!("Content source: {source}"))?;
+    match store.status()? {
+        None => terminal.line("Today's lesson: not started.")?,
+        Some(lesson) if lesson.completed => {
+            terminal.line(&format!(
+                "Today's lesson: complete in {}.",
+                lesson_label(&lesson)
+            ))?;
+            terminal.line(&activity_sequence(&lesson))?;
+        }
+        Some(lesson) => {
+            terminal.line(&format!(
+                "Today's lesson: in progress, {}/{} activities finished ({}). Run 'dicho lesson' to resume or 'dicho lesson --restart' to start over.",
+                lesson.position(),
+                lesson.plan().len(),
+                lesson_label(&lesson)
+            ))?;
+            terminal.line(&activity_sequence(&lesson))?;
+        }
+    }
+    let noun = if streak == 1 { "day" } else { "days" };
+    terminal.line(&format!("Streak: {streak} {noun}."))
+}
+
+pub(super) fn lesson_label(lesson: &Lesson) -> String {
+    if lesson.mode == LessonMode::Mixed {
+        format!("{} theme", lesson.theme().name())
+    } else {
+        format!("{} mode", lesson.mode.name())
+    }
+}
+
+pub(super) fn activity_sequence(lesson: &Lesson) -> String {
+    let position = lesson.position();
+    let items: Vec<String> = lesson
+        .plan()
+        .iter()
+        .enumerate()
+        .map(|(index, activity)| {
+            let state = if index < position {
+                lesson
+                    .outcomes()
+                    .get(index)
+                    .map(|outcome| outcome.name())
+                    .unwrap_or("done")
+            } else if index == position {
+                "next"
+            } else {
+                "pending"
+            };
+            format!("{}: {} ({state})", index + 1, activity.name())
+        })
+        .collect();
+    format!("  {}", items.join(", "))
+}
+
+pub(super) fn nonblank_answer(terminal: &mut Terminal, prompt: &str) -> Result<Option<String>> {
+    while let Some(answer) = terminal.prompt(prompt)? {
+        terminal.blank()?;
+        if !answer.is_empty() {
+            return Ok(Some(answer));
+        }
+    }
+    Ok(None)
+}
+
+pub(super) fn resolve_direction(direction: Direction, date: &str, entry: &Entry) -> Direction {
+    match direction {
+        Direction::Mixed => {
+            if id::fnv1a(&format!("{date}:{}", entry.id)).is_multiple_of(2) {
+                Direction::EnEs
+            } else {
+                Direction::EsEn
+            }
+        }
+        concrete => concrete,
+    }
+}
+
+pub(super) fn shuffled_order(len: usize, seed: &str) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..len).collect();
+    order.sort_by_key(|index| id::fnv1a(&format!("{seed}:{index}")));
+    if len > 1
+        && order
+            .iter()
+            .enumerate()
+            .all(|(index, value)| index == *value)
+    {
+        order.rotate_left(1);
+    }
+    order
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repaso_uses_a_different_activity() {
+        assert_eq!(repaso(LessonMode::Recall), LessonMode::Cloze);
+        assert_eq!(repaso(LessonMode::Cloze), LessonMode::Recall);
+        assert_eq!(repaso(LessonMode::Choice), LessonMode::Vocabulary);
+        assert_ne!(repaso(LessonMode::Guess), LessonMode::Guess);
+    }
+}

@@ -97,11 +97,19 @@ pub struct Terminal {
     input: Box<dyn Input>,
     output: Box<dyn Write>,
     styled: bool,
+    page: Page,
+}
+
+/// Presentation state shared by paging, progress, and notices.
+#[derive(Default)]
+struct Page {
+    /// Whether the terminal can replace output in place.
     redraw: bool,
-    page: Option<Vec<u8>>,
+    /// Buffered output while a page is active. `None` writes directly.
+    buffer: Option<Vec<u8>>,
     /// Activity progress prefixed to headings, as (finished, total).
     progress: Option<(usize, usize)>,
-    /// Whether the draft notice was already shown on this page.
+    /// Whether the draft notice was already shown.
     draft_noted: bool,
 }
 
@@ -124,10 +132,10 @@ impl Terminal {
                 dumb,
                 terminal,
             ),
-            redraw: terminal && !dumb,
-            page: None,
-            progress: None,
-            draft_noted: false,
+            page: Page {
+                redraw: terminal && !dumb,
+                ..Page::default()
+            },
         }
     }
 
@@ -141,32 +149,29 @@ impl Terminal {
             }),
             output: Box::new(buffer.clone()),
             styled: false,
-            redraw: false,
-            page: None,
-            progress: None,
-            draft_noted: false,
+            page: Page::default(),
         };
         (terminal, buffer)
     }
 
     /// Whether this terminal can replace its own output.
     pub fn can_redraw(&self) -> bool {
-        self.redraw
+        self.page.redraw
     }
 
     /// Prefix headings with activity progress until cleared.
     pub fn set_progress(&mut self, progress: Option<(usize, usize)>) {
-        self.progress = progress;
+        self.page.progress = progress;
     }
 
     /// Allow the draft notice to appear again.
     pub fn reset_draft_notice(&mut self) {
-        self.draft_noted = false;
+        self.page.draft_noted = false;
     }
 
     /// Claim the draft notice, returning true only the first time per page.
     pub fn note_draft_once(&mut self) -> bool {
-        !std::mem::replace(&mut self.draft_noted, true)
+        !std::mem::replace(&mut self.page.draft_noted, true)
     }
 
     /// Start buffering output into a page.
@@ -175,16 +180,16 @@ impl Terminal {
     /// replaces the screen with the buffered page. Does nothing when the
     /// terminal cannot redraw.
     pub fn begin_page(&mut self) {
-        if self.redraw {
-            self.page = Some(Vec::new());
+        if self.page.redraw {
+            self.page.buffer = Some(Vec::new());
         }
     }
 
     /// Flush any buffered page and stop paging.
     pub fn end_page(&mut self) -> Result<()> {
-        if self.page.is_some() {
+        if self.page.buffer.is_some() {
             self.flush_page()?;
-            self.page = None;
+            self.page.buffer = None;
         }
         Ok(())
     }
@@ -194,7 +199,7 @@ impl Terminal {
     /// An empty page is skipped so ending a session without output leaves the
     /// screen untouched.
     fn flush_page(&mut self) -> Result<()> {
-        let Some(buffer) = self.page.take() else {
+        let Some(buffer) = self.page.buffer.take() else {
             return Ok(());
         };
         if !buffer.is_empty()
@@ -206,13 +211,13 @@ impl Terminal {
         {
             return Err(error.into());
         }
-        self.page = Some(Vec::new());
+        self.page.buffer = Some(Vec::new());
         Ok(())
     }
 
     fn raw(&mut self, text: &str) -> Result<()> {
-        if let Some(page) = &mut self.page {
-            page.extend_from_slice(text.as_bytes());
+        if let Some(buffer) = &mut self.page.buffer {
+            buffer.extend_from_slice(text.as_bytes());
             return Ok(());
         }
         if let Err(error) = self.output.write_all(text.as_bytes())
@@ -236,7 +241,7 @@ impl Terminal {
     }
 
     pub fn heading(&mut self, text: &str) -> Result<()> {
-        let text = match self.progress {
+        let text = match self.page.progress {
             Some((index, total)) => format!("Activity {}/{}: {text}", index + 1, total),
             None => text.to_owned(),
         };
@@ -302,10 +307,10 @@ mod tests {
             }),
             output: Box::new(buffer.clone()),
             styled,
-            redraw,
-            page: None,
-            progress: None,
-            draft_noted: false,
+            page: Page {
+                redraw,
+                ..Page::default()
+            },
         };
         (terminal, buffer)
     }
