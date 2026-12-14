@@ -317,4 +317,9 @@
 - Mention the `saved`, `repeat`, and `vocab search` shorthands in their command help.
 - Move the saved-entry store into its own module and keep the data-directory helper in storage.
 
+## v0.5.29: Presentation and lesson module cleanup
+
+- Group paging, activity progress, and the draft notice in one page state.
+- Split lesson orchestration from coaching helpers into focused modules.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
