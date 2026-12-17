@@ -78,17 +78,6 @@ impl SearchIndex {
     }
 }
 
-/// Compare consecutive words in two already-normalized strings.
-pub fn contains_words(text: &str, phrase: &str) -> bool {
-    let haystack: Vec<&str> = words(text).collect();
-    let needle: Vec<&str> = words(phrase).collect();
-    !needle.is_empty()
-        && needle.len() <= haystack.len()
-        && haystack
-            .windows(needle.len())
-            .any(|window| window == needle)
-}
-
 /// A folded query with whole word matching by default.
 pub struct Query {
     terms: Vec<String>,
@@ -118,6 +107,8 @@ fn haystack(entry: &Entry) -> String {
     for item in &entry.vocabulary {
         parts.push(item.term.clone());
         parts.push(item.meaning.clone());
+        parts.extend(item.alternatives.iter().cloned());
+        parts.extend(item.note.iter().cloned());
     }
     fold(&parts.join(" "))
 }
@@ -153,21 +144,6 @@ mod tests {
         let index = SearchIndex::new(&collection);
         let query = Query::parse(decomposed, false);
         assert!(index.matches(position(&collection, "refran-010"), &query));
-    }
-
-    #[test]
-    fn contains_words_requires_whole_consecutive_words() {
-        assert!(contains_words("worry, from preocuparse", "worry"));
-        assert!(contains_words(
-            "worry, from preocuparse",
-            "from preocuparse"
-        ));
-        assert!(!contains_words("worry, from preocuparse", "wor"));
-        assert!(!contains_words(
-            "worry, from preocuparse",
-            "preocuparse worry"
-        ));
-        assert!(!contains_words("worry", ""));
     }
 
     #[test]
