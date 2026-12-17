@@ -343,4 +343,9 @@
 - Show the numbered options again after a retry and mark matched translations without renumbering them.
 - Show the draft notice when any translation on the board is a draft.
 
+## v0.5.34: Preserve word-game state on screen
+
+- Keep the numbered words in Ordena and the clue and previous guesses in Adivina visible on retries.
+- Accept `/q` for the letter q and ignore repeated words and invalid guesses when counting mistakes.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

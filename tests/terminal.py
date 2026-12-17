@@ -48,6 +48,18 @@ def lesson(mode, answers, *, stdin=True, stdout=True, display="pages", term="xte
 
 
 class LessonScreens(unittest.TestCase):
+    def test_word_games_keep_the_board(self):
+        order = lesson("order", "0\nq\n").split(CLEAR)
+        for token in order[1].splitlines():
+            if token.startswith("  1. "):
+                self.assertIn(token, order[2])
+        self.assertIn("  1. ", order[2])
+        guess = lesson("guess", "z\nz\nq\n").split(CLEAR)
+        for page in guess[2:4]:
+            self.assertIn("Clue:", page)
+            self.assertIn("Guessed: z", page)
+        self.assertIn("Already guessed.", guess[3])
+
     def test_numbered_options_survive_invalid_input(self):
         for mode in ("choice", "matching"):
             with self.subTest(mode=mode):

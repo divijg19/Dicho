@@ -27,14 +27,17 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
     }
 
     let mut revealed = vec![false; letters.len()];
-    let mut guessed: HashSet<String> = HashSet::new();
+    let mut guessed = Vec::new();
     let mut mistakes = 0;
 
-    begin_activity(terminal, "Daily Spanish Adivina")?;
-    terminal.line(&format!("  Clue: {}", featured.meaning))?;
-    terminal.blank()?;
-
+    let mut first = true;
     loop {
+        if first || terminal.can_redraw() {
+            begin_activity(terminal, "Daily Spanish Adivina")?;
+            terminal.line(&format!("  Clue: {}", featured.meaning))?;
+            terminal.blank()?;
+            first = false;
+        }
         let display: Vec<String> = letters
             .iter()
             .enumerate()
@@ -65,15 +68,45 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
             return Ok(Some(Outcome::Incorrect));
         }
 
-        let Some(answer) = terminal.prompt("Guess a letter or the word (q to quit):")? else {
+        if !guessed.is_empty() {
+            terminal.line(&format!("  Guessed: {}", guessed.join(", ")))?;
+        }
+        let Some(answer) =
+            terminal.prompt("Guess a letter or the word (q to quit, /q for the letter q):")?
+        else {
             return Ok(None);
         };
         terminal.blank()?;
         if answer.is_empty() {
             continue;
         }
-        if answer.chars().count() > 1 {
-            if search::same_words(&answer, word) {
+        let answer = if answer.eq_ignore_ascii_case("/q") {
+            "q"
+        } else {
+            &answer
+        };
+        if !answer.chars().any(char::is_alphabetic)
+            || !answer.chars().all(|c| {
+                c.is_alphabetic()
+                    || c.is_whitespace()
+                    || matches!(c, '-' | '\'' | '’')
+                    || ('\u{0300}'..='\u{036f}').contains(&c)
+            })
+        {
+            terminal.line("Enter a letter or a word.")?;
+            continue;
+        }
+        let key = search::fold(answer)
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        if guessed.contains(&key) {
+            terminal.line("Already guessed.")?;
+            continue;
+        }
+        guessed.push(key.clone());
+        if key.chars().count() > 1 {
+            if search::same_words(answer, word) {
                 revealed.fill(true);
                 continue;
             }
@@ -82,16 +115,6 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
             continue;
         }
 
-        let character = answer.chars().next().expect("one character");
-        if !character.is_alphabetic() {
-            terminal.line("Enter a letter.")?;
-            continue;
-        }
-        let key = search::fold(&character.to_string());
-        if !guessed.insert(key.clone()) {
-            terminal.line("Already guessed.")?;
-            continue;
-        }
         let mut hit = false;
         for (index, letter) in letters.iter().enumerate() {
             if search::fold(&letter.to_string()) == key {
@@ -136,6 +159,19 @@ mod tests {
         assert!(output.contains("_ _ _   mistakes 0/6"));
         assert!(output.contains("You guessed it: día"));
         assert!(!output.contains("Reference:"));
+    }
+
+    #[test]
+    fn repeated_words_and_invalid_guesses_do_not_cost_attempts() {
+        let mut entry = content::load().unwrap().remove(0);
+        entry.vocabulary[0].term = "que".into();
+        let (mut terminal, output) =
+            Terminal::scripted(&["123", "??", "otro", "OTRO", "/q", "u", "e"]);
+        guess(&entry, &mut terminal).unwrap();
+        let text = output.text();
+        assert!(text.contains("Already guessed."));
+        assert!(text.contains("q u e   mistakes 1/6"));
+        assert!(text.contains("You guessed it: que"));
     }
 
     #[test]
