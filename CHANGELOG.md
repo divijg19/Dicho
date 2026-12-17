@@ -363,4 +363,9 @@
 - Add optional alternatives and notes to curated vocabulary and validate them in Rust and Python.
 - Separate the meaning of vale from its infinitive and export the new fields in vocabulary tables.
 
+## v0.5.38: Unify vocabulary and cloze evaluation
+
+- Accept complete meanings and explicit alternatives in vocabulary and English cloze answers.
+- Separate notes and alternative meanings in 40 glosses and keep them searchable.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

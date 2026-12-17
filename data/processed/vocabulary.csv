@@ -1,90 +1,90 @@
 id,term,meaning,alternatives,note
-expr-001,preocupes,"worry, from preocuparse",[],
-expr-002,bien,"well, good",[],
-grade-001,hace,"makes, used for weather",[],
+expr-001,preocupes,worry,[],From preocuparse.
+expr-002,bien,well,"[""good""]",
+grade-001,hace,makes,[],Used for weather.
 grade-001,sol,sun,[],
 grade-002,hermano,brother,[],
-grade-002,lee,"reads, from leer",[],
-lit-001,acordarme,"to remember, from acordarse",[],
+grade-002,lee,reads,[],From leer.
+lit-001,acordarme,to remember,[],From acordarse.
 lit-001,lugar,place,[],
-lit-002,astillero,"rack, shipyard",[],
+lit-002,astillero,rack,"[""shipyard""]",
 lit-002,hidalgo,gentleman,[],
-lit-003,aprended,"learn, from aprender",[],
+lit-003,aprended,learn,[],From aprender.
 lit-003,maravilla,marvel,[],
 lit-004,riqueza,wealth,[],
-lit-004,sueña,"dreams, from soñar",[],
-lit-005,culpáis,"you blame, from culpar",[],
+lit-004,sueña,dreams,[],From soñar.
+lit-005,culpáis,you blame,[],From culpar.
 lit-005,necios,foolish,[],
 lit-006,balcón,balcony,[],
 lit-006,golondrinas,swallows,[],
 refran-001,vale,it is worth,"[""is worth"", ""worth""]",From valer.
 refran-002,corazón,heart,[],
 refran-002,ojos,eyes,[],
-refran-003,dicho,"saying, from decir",[],
+refran-003,dicho,saying,[],From decir.
 refran-003,hecho,deed,[],
 refran-003,trecho,distance,[],
 refran-004,curar,to cure,[],
 refran-004,prevenir,to prevent,[],
-refran-005,camino,"way, path",[],
+refran-005,camino,way,"[""path""]",
 refran-005,voluntad,will,[],
-refran-006,arriesga,"risks, from arriesgar",[],
-refran-006,gana,"wins, from ganar",[],
+refran-006,arriesga,risks,[],From arriesgar.
+refran-006,gana,wins,[],From ganar.
 refran-007,lejos,far,[],
 refran-007,poco,little,[],
 refran-008,dicha,good fortune,[],
 refran-008,tarde,late,[],
-refran-009,maestro,"master, teacher",[],
+refran-009,maestro,master,"[""teacher""]",
 refran-009,práctica,practice,[],
-refran-010,abarca,"grasps, from abarcar",[],
-refran-010,aprieta,"squeezes, from apretar",[],
-refran-011,bien,"good, well",[],
-refran-011,mal,"bad, evil",[],
+refran-010,abarca,grasps,[],From abarcar.
+refran-010,aprieta,squeezes,[],From apretar.
+refran-011,bien,good,"[""well""]",
+refran-011,mal,bad,"[""evil""]",
 refran-012,acompañado,accompanied,[],
 refran-012,solo,alone,[],
-refran-013,gusto,"taste, pleasure",[],
+refran-013,gusto,taste,"[""pleasure""]",
 refran-013,variedad,variety,[],
 refran-014,necesidad,necessity,[],
-refran-014,obliga,"compels, from obligar",[],
+refran-014,obliga,compels,[],From obligar.
 refran-015,ave,bird,[],
 refran-015,mano,hand,[],
-refran-015,volando,"flying, from volar",[],
-refran-016,juzgues,"you judge, from juzgar",[],
+refran-015,volando,flying,[],From volar.
+refran-016,juzgues,you judge,[],From juzgar.
 refran-016,portada,cover,[],
-refran-017,andas,"you walk, from andar",[],
-refran-017,eres,"you are, from ser",[],
-refran-018,habla,"speaks, from hablar",[],
-refran-018,yerra,"errs, from errar",[],
-refran-019,ayuda,"helps, from ayudar",[],
-refran-019,madruga,"rises early, from madrugar",[],
+refran-017,andas,you walk,[],From andar.
+refran-017,eres,you are,[],From ser.
+refran-018,habla,speaks,[],From hablar.
+refran-018,yerra,errs,[],From errar.
+refran-019,ayuda,helps,[],From ayudar.
+refran-019,madruga,rises early,[],From madrugar.
 refran-020,lluvia,rain,[],
 refran-020,sol,sun,[],
 refran-021,duro,hard,[],
 refran-021,hambre,hunger,[],
 refran-022,boca,mouth,[],
 refran-022,moscas,flies,[],
-refran-023,fueres,"you go, from ir",[],
-refran-023,vieres,"you see, from ver",[],
+refran-023,fueres,you go,[],From ir.
+refran-023,vieres,you see,[],From ver.
 refran-024,cuervos,crows,[],
 refran-024,ojos,eyes,[],
 refran-025,oír,to hear,[],
 refran-025,sordo,deaf,[],
-refran-026,siembra,"sows, from sembrar",[],
+refran-026,siembra,sows,[],From sembrar.
 refran-026,tempestades,storms,[],
-refran-027,ayudan,"help, from ayudar",[],
+refran-027,ayudan,help,[],From ayudar.
 refran-028,clavo,nail,[],
-refran-028,saca,"takes out, from sacar",[],
+refran-028,saca,takes out,[],From sacar.
 refran-029,año,year,[],
 refran-029,vida,life,[],
 refran-030,cara,face,[],
-refran-030,tiempo,"time, weather",[],
+refran-030,tiempo,time,"[""weather""]",
 refran-031,necias,foolish,[],
 refran-031,oídos,ears,[],
-refran-032,brota,"springs forth, from brotar",[],
+refran-032,brota,springs forth,[],From brotar.
 refran-032,discusión,discussion,[],
 refran-033,mazo,hammer,[],
-refran-033,rogando,"praying, from rogar",[],
+refran-033,rogando,praying,[],From rogar.
 refran-034,miel,honey,[],
-refran-034,pega,"sticks, from pegar",[],
+refran-034,pega,sticks,[],From pegar.
 refran-035,zapatero,shoemaker,[],
 refran-035,zapatos,shoes,[],
 refran-036,ladrón,thief,[],
@@ -93,12 +93,12 @@ refran-037,ciego,blind,[],
 refran-037,ver,to see,[],
 refran-038,comida,meal,[],
 refran-038,compañía,company,[],
-refran-039,abrojos,"caltrops, thorny weeds",[],
-refran-039,coge,"gathers, from coger",[],
+refran-039,abrojos,caltrops,"[""thorny weeds""]",
+refran-039,coge,gathers,[],From coger.
 refran-039,espinas,thorns,[],
 refran-040,aceituna,olive,[],
 refran-040,plata,silver,[],
 use-001,despacio,slowly,[],
 use-001,por favor,please,[],
-use-002,gustaría,"would like, from gustar",[],
+use-002,gustaría,would like,[],From gustar.
 use-002,practicar,to practise,[],

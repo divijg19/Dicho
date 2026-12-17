@@ -62,7 +62,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "saying, from decir",
+          "meaning": "saying",
+          "note": "From decir.",
           "term": "dicho"
         },
         {
@@ -116,7 +117,10 @@
           "term": "voluntad"
         },
         {
-          "meaning": "way, path",
+          "alternatives": [
+            "path"
+          ],
+          "meaning": "way",
           "term": "camino"
         }
       ]
@@ -135,11 +139,13 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "risks, from arriesgar",
+          "meaning": "risks",
+          "note": "From arriesgar.",
           "term": "arriesga"
         },
         {
-          "meaning": "wins, from ganar",
+          "meaning": "wins",
+          "note": "From ganar.",
           "term": "gana"
         }
       ]
@@ -208,7 +214,10 @@
           "term": "práctica"
         },
         {
-          "meaning": "master, teacher",
+          "alternatives": [
+            "teacher"
+          ],
+          "meaning": "master",
           "term": "maestro"
         }
       ]
@@ -227,11 +236,13 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "grasps, from abarcar",
+          "meaning": "grasps",
+          "note": "From abarcar.",
           "term": "abarca"
         },
         {
-          "meaning": "squeezes, from apretar",
+          "meaning": "squeezes",
+          "note": "From apretar.",
           "term": "aprieta"
         }
       ]
@@ -250,11 +261,17 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "bad, evil",
+          "alternatives": [
+            "evil"
+          ],
+          "meaning": "bad",
           "term": "mal"
         },
         {
-          "meaning": "good, well",
+          "alternatives": [
+            "well"
+          ],
+          "meaning": "good",
           "term": "bien"
         }
       ]
@@ -300,7 +317,10 @@
           "term": "variedad"
         },
         {
-          "meaning": "taste, pleasure",
+          "alternatives": [
+            "pleasure"
+          ],
+          "meaning": "taste",
           "term": "gusto"
         }
       ]
@@ -323,7 +343,8 @@
           "term": "necesidad"
         },
         {
-          "meaning": "compels, from obligar",
+          "meaning": "compels",
+          "note": "From obligar.",
           "term": "obliga"
         }
       ]
@@ -350,7 +371,8 @@
           "term": "mano"
         },
         {
-          "meaning": "flying, from volar",
+          "meaning": "flying",
+          "note": "From volar.",
           "term": "volando"
         }
       ]
@@ -369,7 +391,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "you judge, from juzgar",
+          "meaning": "you judge",
+          "note": "From juzgar.",
           "term": "juzgues"
         },
         {
@@ -392,11 +415,13 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "you walk, from andar",
+          "meaning": "you walk",
+          "note": "From andar.",
           "term": "andas"
         },
         {
-          "meaning": "you are, from ser",
+          "meaning": "you are",
+          "note": "From ser.",
           "term": "eres"
         }
       ]
@@ -415,11 +440,13 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "speaks, from hablar",
+          "meaning": "speaks",
+          "note": "From hablar.",
           "term": "habla"
         },
         {
-          "meaning": "errs, from errar",
+          "meaning": "errs",
+          "note": "From errar.",
           "term": "yerra"
         }
       ]
@@ -438,11 +465,13 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "rises early, from madrugar",
+          "meaning": "rises early",
+          "note": "From madrugar.",
           "term": "madruga"
         },
         {
-          "meaning": "helps, from ayudar",
+          "meaning": "helps",
+          "note": "From ayudar.",
           "term": "ayuda"
         }
       ]
@@ -531,11 +560,13 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "you go, from ir",
+          "meaning": "you go",
+          "note": "From ir.",
           "term": "fueres"
         },
         {
-          "meaning": "you see, from ver",
+          "meaning": "you see",
+          "note": "From ver.",
           "term": "vieres"
         }
       ]
@@ -600,7 +631,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "sows, from sembrar",
+          "meaning": "sows",
+          "note": "From sembrar.",
           "term": "siembra"
         },
         {
@@ -623,7 +655,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "help, from ayudar",
+          "meaning": "help",
+          "note": "From ayudar.",
           "term": "ayudan"
         }
       ]
@@ -646,7 +679,8 @@
           "term": "clavo"
         },
         {
-          "meaning": "takes out, from sacar",
+          "meaning": "takes out",
+          "note": "From sacar.",
           "term": "saca"
         }
       ]
@@ -688,7 +722,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "time, weather",
+          "alternatives": [
+            "weather"
+          ],
+          "meaning": "time",
           "term": "tiempo"
         },
         {
@@ -738,7 +775,8 @@
           "term": "discusión"
         },
         {
-          "meaning": "springs forth, from brotar",
+          "meaning": "springs forth",
+          "note": "From brotar.",
           "term": "brota"
         }
       ]
@@ -757,7 +795,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "praying, from rogar",
+          "meaning": "praying",
+          "note": "From rogar.",
           "term": "rogando"
         },
         {
@@ -784,7 +823,8 @@
           "term": "miel"
         },
         {
-          "meaning": "sticks, from pegar",
+          "meaning": "sticks",
+          "note": "From pegar.",
           "term": "pega"
         }
       ]
@@ -895,7 +935,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "caltrops, thorny weeds",
+          "alternatives": [
+            "thorny weeds"
+          ],
+          "meaning": "caltrops",
           "term": "abrojos"
         },
         {
@@ -903,7 +946,8 @@
           "term": "espinas"
         },
         {
-          "meaning": "gathers, from coger",
+          "meaning": "gathers",
+          "note": "From coger.",
           "term": "coge"
         }
       ]
@@ -945,7 +989,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "worry, from preocuparse",
+          "meaning": "worry",
+          "note": "From preocuparse.",
           "term": "preocupes"
         }
       ]
@@ -964,7 +1009,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "well, good",
+          "alternatives": [
+            "good"
+          ],
+          "meaning": "well",
           "term": "bien"
         }
       ]
@@ -1008,7 +1056,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "would like, from gustar",
+          "meaning": "would like",
+          "note": "From gustar.",
           "term": "gustaría"
         },
         {
@@ -1032,7 +1081,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "makes, used for weather",
+          "meaning": "makes",
+          "note": "Used for weather.",
           "term": "hace"
         },
         {
@@ -1060,7 +1110,8 @@
           "term": "hermano"
         },
         {
-          "meaning": "reads, from leer",
+          "meaning": "reads",
+          "note": "From leer.",
           "term": "lee"
         }
       ]
@@ -1084,7 +1135,8 @@
           "term": "lugar"
         },
         {
-          "meaning": "to remember, from acordarse",
+          "meaning": "to remember",
+          "note": "From acordarse.",
           "term": "acordarme"
         }
       ]
@@ -1108,7 +1160,10 @@
           "term": "hidalgo"
         },
         {
-          "meaning": "rack, shipyard",
+          "alternatives": [
+            "shipyard"
+          ],
+          "meaning": "rack",
           "term": "astillero"
         }
       ]
@@ -1128,7 +1183,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "learn, from aprender",
+          "meaning": "learn",
+          "note": "From aprender.",
           "term": "aprended"
         },
         {
@@ -1152,7 +1208,8 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "dreams, from soñar",
+          "meaning": "dreams",
+          "note": "From soñar.",
           "term": "sueña"
         },
         {
@@ -1180,7 +1237,8 @@
           "term": "necios"
         },
         {
-          "meaning": "you blame, from culpar",
+          "meaning": "you blame",
+          "note": "From culpar.",
           "term": "culpáis"
         }
       ]
@@ -1211,5 +1269,5 @@
     }
   ],
   "schema_version": 1,
-  "source_sha256": "ef0f1226dcda63f8dc70336c92004d977acf6f57133d5126f8236cf42304bc73"
+  "source_sha256": "1636e036fa83e815222076a8f96f68a0d960cd67a100a2a4264d90c930c03330"
 }

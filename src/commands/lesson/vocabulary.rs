@@ -26,8 +26,7 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
     else {
         return Ok(None);
     };
-    let outcome = gloss_feedback(terminal, &answer, &featured.meaning)?;
-    reveal(terminal, &featured.meaning)?;
+    let outcome = gloss_feedback(terminal, &answer, featured)?;
     Ok(Some(if assisted && outcome == Outcome::Correct {
         Outcome::Assisted
     } else {
@@ -35,18 +34,26 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
     }))
 }
 
-/// Compare a gloss answer, accepting an exact match or whole words from the
-/// reference before falling back to the usual spelling coaching.
-fn gloss_feedback(terminal: &mut Terminal, answer: &str, gloss: &str) -> Result<Outcome> {
-    if same_answer(answer, gloss) {
-        terminal.line("Your answer matches the reference.")?;
-        return Ok(Outcome::Correct);
+pub(super) fn gloss_feedback(
+    terminal: &mut Terminal,
+    answer: &str,
+    item: &crate::content::Vocabulary,
+) -> Result<Outcome> {
+    let outcome = if item
+        .alternatives
+        .iter()
+        .any(|other| same_answer(answer, other))
+    {
+        terminal.line("Correct. That's another accepted meaning.")?;
+        Outcome::Correct
+    } else {
+        answer_feedback(terminal, answer, &item.meaning)?
+    };
+    reveal(terminal, &item.meaning)?;
+    if let Some(note) = &item.note {
+        terminal.line(&format!("Note: {note}"))?;
     }
-    if search::contains_words(&answer_key(gloss), &answer_key(answer)) {
-        terminal.line("Your answer matches part of the reference.")?;
-        return Ok(Outcome::Correct);
-    }
-    answer_feedback(terminal, answer, gloss)
+    Ok(outcome)
 }
 
 #[cfg(test)]
@@ -70,21 +77,24 @@ mod tests {
     }
 
     #[test]
-    fn vocabulary_accepts_part_of_the_reference_gloss() {
-        let mut entry = content::load().expect("embedded content").remove(0);
-        entry.vocabulary = vec![crate::content::Vocabulary {
-            term: "phrase".to_owned(),
-            meaning: "short group of words".to_owned(),
-            ..Default::default()
-        }];
-        let (mut terminal, output) = Terminal::scripted(&["group of words"]);
-        assert_eq!(
-            vocabulary(&entry, &mut terminal).expect("vocabulary lesson"),
-            Some(Outcome::Correct)
-        );
-        let output = output.text();
-        assert!(output.contains("Your answer matches part of the reference."));
-        assert!(output.contains("Reference: short group of words"));
+    fn vocabulary_and_cloze_share_explicit_answers() {
+        let entries = content::load().unwrap();
+        let entry = entries.iter().find(|e| e.id == "refran-001").unwrap();
+        for (answer, expected) in [
+            ("worth", Outcome::Correct),
+            ("IT IS WORTH", Outcome::Correct),
+            ("it", Outcome::Incorrect),
+            ("from valer", Outcome::Incorrect),
+        ] {
+            let (mut terminal, output) = Terminal::scripted(&[answer]);
+            assert_eq!(vocabulary(entry, &mut terminal).unwrap(), Some(expected));
+            assert!(output.text().contains("Note: From valer."));
+            let (mut terminal, _) = Terminal::scripted(&[answer]);
+            assert_eq!(
+                cloze::cloze(entry, "2026-12-01", Direction::EsEn, &mut terminal).unwrap(),
+                Some(expected)
+            );
+        }
     }
 
     #[test]

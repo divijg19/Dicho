@@ -49,8 +49,13 @@ pub(super) fn cloze(
     else {
         return Ok(None);
     };
-    let outcome = answer_feedback(terminal, &answer, secret)?;
-    reveal(terminal, secret)?;
+    let outcome = if direction == Direction::EsEn {
+        vocabulary::gloss_feedback(terminal, &answer, featured)?
+    } else {
+        let outcome = answer_feedback(terminal, &answer, secret)?;
+        reveal(terminal, secret)?;
+        outcome
+    };
     Ok(Some(if assisted && outcome == Outcome::Correct {
         Outcome::Assisted
     } else {
