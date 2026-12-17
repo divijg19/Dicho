@@ -142,7 +142,7 @@ impl Terminal {
                 terminal,
             ),
             page: Page {
-                redraw: use_redraw(display, dumb, terminal),
+                redraw: use_redraw(display, dumb, Self::is_interactive()),
                 ..Page::default()
             },
         }
