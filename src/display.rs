@@ -37,6 +37,9 @@ pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Res
             "  Featured vocabulary: {} ({})",
             featured.term, featured.meaning
         ))?;
+        if let Some(note) = &featured.note {
+            terminal.line(&format!("  Note: {note}"))?;
+        }
     }
 
     if entry.translation_status == crate::content::TranslationStatus::Draft {

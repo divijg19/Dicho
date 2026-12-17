@@ -4,6 +4,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Deserialize;
+use unicode_normalization::UnicodeNormalization;
 
 const RAW_ENTRIES: &str = include_str!("../data/curated/entries.jsonl");
 
@@ -63,10 +64,13 @@ pub enum TranslationStatus {
     Reviewed,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct Vocabulary {
     pub term: String,
     pub meaning: String,
+    #[serde(default)]
+    pub alternatives: Vec<String>,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -165,6 +169,22 @@ fn validate(entry: &Entry, line_number: usize) -> Result<()> {
         if item.meaning.trim().is_empty() {
             return Err(required("vocabulary meaning"));
         }
+        if item
+            .note
+            .as_ref()
+            .is_some_and(|note| note.trim().is_empty())
+        {
+            return Err(required("vocabulary note"));
+        }
+        let mut answers = HashSet::new();
+        for answer in std::iter::once(&item.meaning).chain(&item.alternatives) {
+            if answer.trim().is_empty() {
+                return Err(required("vocabulary alternative"));
+            }
+            if !answers.insert(answer.trim().nfc().collect::<String>().to_lowercase()) {
+                bail!("line {line_number}: duplicate vocabulary answer: {answer}");
+            }
+        }
     }
     for tag in &entry.tags {
         if tag.trim().is_empty() {
@@ -180,6 +200,16 @@ mod tests {
     use super::*;
 
     const SAMPLE: &str = r#"{"id":"test-001","es":"Hola.","en":"Hello.","category":"proverb","source":"Test","license":"Public domain","translation_status":"draft","vocabulary":[{"term":"hola","meaning":"hello"}]}"#;
+
+    #[test]
+    fn vocabulary_alternatives_must_be_distinct_and_nonempty() {
+        let mut entry = load().unwrap().remove(0);
+        entry.vocabulary[0].meaning = "it is worth".into();
+        for alternative in [" ", "IT IS WORTH", " worth "] {
+            entry.vocabulary[0].alternatives = vec!["worth".into(), alternative.into()];
+            assert!(validate(&entry, 1).is_err());
+        }
+    }
 
     #[test]
     fn collection_is_well_formed() {

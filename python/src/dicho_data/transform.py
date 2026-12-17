@@ -42,13 +42,19 @@ def frames(entries: list[dict[str, Any]]) -> dict[str, pl.DataFrame]:
     ).select(list(ENTRY_COLUMNS)).sort("id")
 
     vocabulary_rows = [
-        {"id": entry.get("id", ""), "term": item.get("term", ""), "meaning": item.get("meaning", "")}
+        {
+            "id": entry.get("id", ""),
+            "term": item.get("term", ""),
+            "meaning": item.get("meaning", ""),
+            "alternatives": json.dumps(item.get("alternatives", []), ensure_ascii=False),
+            "note": item.get("note"),
+        }
         for entry in entries
         for item in entry.get("vocabulary", [])
     ]
     vocabulary_frame = pl.DataFrame(
         vocabulary_rows,
-        schema={"id": pl.String, "term": pl.String, "meaning": pl.String},
+        schema={field: pl.String for field in ("id", "term", "meaning", "alternatives", "note")},
     ).sort(["id", "term"])
 
     tag_rows = [

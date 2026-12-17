@@ -15,7 +15,12 @@
       "translation_status": "draft",
       "vocabulary": [
         {
-          "meaning": "it is worth, from valer",
+          "alternatives": [
+            "is worth",
+            "worth"
+          ],
+          "meaning": "it is worth",
+          "note": "From valer.",
           "term": "vale"
         }
       ]
@@ -1206,5 +1211,5 @@
     }
   ],
   "schema_version": 1,
-  "source_sha256": "bb84609b6dfe5319e11946ca292c33deb6f508614df18bbfb8bbbebbf056681a"
+  "source_sha256": "ef0f1226dcda63f8dc70336c92004d977acf6f57133d5126f8236cf42304bc73"
 }

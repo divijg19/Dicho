@@ -19,4 +19,5 @@ Every content item in `dicho` must retain appropriate provenance. This policy ap
 - Keep original source material in `data/raw/` with a URL or bibliographic reference, access date, and licence evidence. Derived files must remain distinguishable from it.
 - Do not reproduce copyrighted books or modern literary works beyond what is legally appropriate. Prefer public-domain editions and short, well-attributed excerpts.
 - Record translation status. Where no direct English equivalent exists, distinguish literal meaning, natural translation, and cultural or contextual explanation. Alternative or uncertain translations are permitted.
+- Give vocabulary a concise `meaning`. List other valid answers in the optional `alternatives` array. Put grammatical or contextual explanations in `note`, outside the answer key.
 - Provenance fields are part of the entry schema and are validated by the Python pipeline.
