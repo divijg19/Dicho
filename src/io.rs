@@ -11,10 +11,11 @@ use std::{cell::RefCell, collections::VecDeque};
 
 use anyhow::Result;
 
-use crate::config::ColorPolicy;
+use crate::config::{ColorPolicy, DisplayPolicy};
 
 const BOLD: &str = "\x1b[1m";
 const BOLD_CYAN: &str = "\x1b[1;36m";
+const DIM: &str = "\x1b[2m";
 const RESET: &str = "\x1b[0m";
 /// Home the cursor and clear the visible screen.
 const CLEAR_SCREEN: &str = "\x1b[H\x1b[2J";
@@ -74,6 +75,14 @@ impl Write for SharedBuffer {
     }
 }
 
+/// Decide whether the lesson screen can be replaced.
+fn use_redraw(display: DisplayPolicy, dumb: bool, terminal: bool) -> bool {
+    if dumb || !terminal {
+        return false;
+    }
+    display == DisplayPolicy::Pages
+}
+
 /// Decide whether ANSI styling is used. NO_COLOR and dumb terminals always
 /// win over the configured policy.
 fn use_styling(policy: ColorPolicy, no_color: bool, dumb: bool, terminal: bool) -> bool {
@@ -118,7 +127,7 @@ impl Terminal {
         io::stdin().is_terminal() && io::stdout().is_terminal()
     }
 
-    pub fn system(policy: ColorPolicy) -> Self {
+    pub fn system(policy: ColorPolicy, display: DisplayPolicy) -> Self {
         let dumb = std::env::var("TERM")
             .map(|term| term == "dumb")
             .unwrap_or(false);
@@ -133,7 +142,7 @@ impl Terminal {
                 terminal,
             ),
             page: Page {
-                redraw: terminal && !dumb,
+                redraw: use_redraw(display, dumb, terminal),
                 ..Page::default()
             },
         }
@@ -255,6 +264,15 @@ impl Terminal {
     pub fn emphasis(&mut self, text: &str) -> Result<()> {
         if self.styled {
             self.write_line(&format!("{BOLD}{text}{RESET}"))
+        } else {
+            self.write_line(text)
+        }
+    }
+
+    /// Write secondary text, dimmed when styling is enabled.
+    pub fn dim(&mut self, text: &str) -> Result<()> {
+        if self.styled {
+            self.write_line(&format!("{DIM}{text}{RESET}"))
         } else {
             self.write_line(text)
         }
@@ -419,6 +437,18 @@ mod tests {
     }
 
     #[test]
+    fn dim_text_is_plain_or_dimmed() {
+        let (mut terminal, buffer) = Terminal::scripted(&[]);
+        terminal.dim("quiet").expect("dim");
+        assert_eq!(buffer.text(), "quiet\n");
+
+        let (mut terminal, buffer) = styled_terminal(&[]);
+        terminal.dim("quiet").expect("dim");
+        assert!(buffer.text().contains(DIM));
+        assert!(buffer.text().contains(RESET));
+    }
+
+    #[test]
     fn styled_heading_uses_ansi() {
         let (mut terminal, buffer) = styled_terminal(&[]);
         terminal.heading("Daily Spanish").expect("heading");
@@ -434,6 +464,14 @@ mod tests {
             Some("hola".to_owned())
         );
         assert!(buffer.text().contains(BOLD));
+    }
+
+    #[test]
+    fn display_policy_can_disable_redrawing() {
+        assert!(use_redraw(DisplayPolicy::Pages, false, true));
+        assert!(!use_redraw(DisplayPolicy::Scroll, false, true));
+        assert!(!use_redraw(DisplayPolicy::Pages, true, true));
+        assert!(!use_redraw(DisplayPolicy::Pages, false, false));
     }
 
     #[test]

@@ -20,14 +20,30 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
     draft_notice(terminal, entry)?;
     terminal.blank()?;
 
-    let Some(answer) =
-        nonblank_answer(terminal, "What does the term mean in English? (q to quit):")?
-    else {
-        return Ok(None);
+    let mut hints = 0;
+    let answer = loop {
+        let Some(answer) =
+            terminal.prompt("What does the term mean in English? (q to quit, ? for a hint):")?
+        else {
+            return Ok(None);
+        };
+        terminal.blank()?;
+        if answer == "?" {
+            hints += 1;
+            terminal.line(&format!("Hint: {}", hint(&featured.meaning, hints)))?;
+            continue;
+        }
+        if !answer.is_empty() {
+            break answer;
+        }
     };
     let outcome = gloss_feedback(terminal, &answer, &featured.meaning)?;
     reveal(terminal, &featured.meaning)?;
-    Ok(Some(outcome))
+    Ok(Some(if hints > 0 && outcome == Outcome::Correct {
+        Outcome::Assisted
+    } else {
+        outcome
+    }))
 }
 
 /// Compare a gloss answer, accepting an exact match or whole words from the
@@ -47,6 +63,21 @@ fn gloss_feedback(terminal: &mut Terminal, answer: &str, gloss: &str) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn vocabulary_hint_is_marked_in_the_outcome() {
+        let mut entry = content::load().expect("embedded content").remove(0);
+        entry.vocabulary = vec![crate::content::Vocabulary {
+            term: "phrase".to_owned(),
+            meaning: "short group of words".to_owned(),
+        }];
+        let (mut terminal, output) = Terminal::scripted(&["?", "short group of words"]);
+        assert_eq!(
+            vocabulary(&entry, &mut terminal).expect("vocabulary lesson"),
+            Some(Outcome::Assisted)
+        );
+        assert!(output.text().contains("Hint:"));
+    }
 
     #[test]
     fn vocabulary_accepts_part_of_the_reference_gloss() {

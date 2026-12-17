@@ -35,18 +35,21 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
     terminal.blank()?;
 
     loop {
-        let display: String = letters
+        let display: Vec<String> = letters
             .iter()
             .enumerate()
             .map(|(index, letter)| {
                 if !letter.is_alphabetic() || revealed[index] {
-                    *letter
+                    letter.to_string()
                 } else {
-                    '_'
+                    "_".to_owned()
                 }
             })
             .collect();
-        terminal.line(&format!("  {display}   mistakes {mistakes}/{GUESS_LIMIT}"))?;
+        terminal.line(&format!(
+            "  {}   mistakes {mistakes}/{GUESS_LIMIT}",
+            display.join(" ")
+        ))?;
 
         if complete(&letters, &revealed) {
             terminal.line(&format!("You guessed it: {word}"))?;
@@ -130,7 +133,7 @@ mod tests {
         );
         let output = output.text();
         assert!(output.contains("Clue: day"));
-        assert!(output.contains("___   mistakes 0/6"));
+        assert!(output.contains("_ _ _   mistakes 0/6"));
         assert!(output.contains("You guessed it: día"));
         assert!(!output.contains("Reference:"));
     }

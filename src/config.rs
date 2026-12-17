@@ -27,6 +27,25 @@ impl ColorPolicy {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisplayPolicy {
+    /// Replace the lesson screen in place.
+    #[default]
+    Pages,
+    /// Append output like a normal command.
+    Scroll,
+}
+
+impl DisplayPolicy {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Pages => "pages",
+            Self::Scroll => "scroll",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
     #[serde(default)]
@@ -36,6 +55,9 @@ pub struct Config {
     /// Mode used when a new lesson starts without an explicit choice.
     #[serde(default)]
     pub lesson_mode: Option<LessonMode>,
+    /// Whether interactive lessons replace the screen.
+    #[serde(default)]
+    pub display: DisplayPolicy,
 }
 
 impl Config {
@@ -120,6 +142,15 @@ mod tests {
         fs::write(&path, "{\"lesson_mode\":\"recall\"}").expect("fixture should be written");
         let config = Config::from_path(&path).expect("config should load");
         assert_eq!(config.lesson_mode, Some(LessonMode::Recall));
+        fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn display_policy_is_parsed() {
+        let path = config_path("display");
+        fs::write(&path, "{\"display\":\"scroll\"}").expect("fixture should be written");
+        let config = Config::from_path(&path).expect("config should load");
+        assert_eq!(config.display, DisplayPolicy::Scroll);
         fs::remove_file(path).ok();
     }
 

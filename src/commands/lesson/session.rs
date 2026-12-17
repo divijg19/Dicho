@@ -106,7 +106,9 @@ pub(super) fn run_session(
 
     store.complete(&lesson)?;
     history::append(history::EventKind::Lesson, &lesson.entry_id)?;
-    terminal.line(&summary(&lesson, &plan, &replayed))?;
+    for line in summary(entry, &lesson, &plan, &replayed) {
+        terminal.line(&line)?;
+    }
     Ok(())
 }
 
@@ -202,7 +204,12 @@ pub(super) fn incomplete(
     ))
 }
 
-pub(super) fn summary(lesson: &Lesson, plan: &[LessonMode], replayed: &[Outcome]) -> String {
+pub(super) fn summary(
+    entry: &Entry,
+    lesson: &Lesson,
+    plan: &[LessonMode],
+    replayed: &[Outcome],
+) -> Vec<String> {
     let count = |wanted: Outcome| {
         lesson
             .outcomes()
@@ -243,7 +250,11 @@ pub(super) fn summary(lesson: &Lesson, plan: &[LessonMode], replayed: &[Outcome]
     if assisted > 0 {
         text.push_str(&format!(" {assisted} answered with hints."));
     }
-    text
+    vec![
+        text,
+        format!("  Entry: {}  {}", entry.id, entry.es),
+        activity_sequence(lesson),
+    ]
 }
 
 pub(super) fn play(
@@ -326,16 +337,6 @@ pub(super) fn activity_sequence(lesson: &Lesson) -> String {
         })
         .collect();
     format!("  {}", items.join(", "))
-}
-
-pub(super) fn nonblank_answer(terminal: &mut Terminal, prompt: &str) -> Result<Option<String>> {
-    while let Some(answer) = terminal.prompt(prompt)? {
-        terminal.blank()?;
-        if !answer.is_empty() {
-            return Ok(Some(answer));
-        }
-    }
-    Ok(None)
 }
 
 pub(super) fn resolve_direction(direction: Direction, date: &str, entry: &Entry) -> Direction {
