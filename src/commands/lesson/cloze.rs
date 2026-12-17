@@ -60,14 +60,12 @@ pub(super) fn cloze(
 
 /// Replace the first occurrence of `term` in `text`, ignoring case and accents.
 fn blank_term(text: &str, term: &str) -> Option<String> {
-    let wanted: Vec<String> = word_spans(term)
-        .map(|(_, word)| search::fold(word))
-        .collect();
+    let wanted: Vec<String> = word_spans(term).map(|(_, word)| answer_key(word)).collect();
     if wanted.is_empty() {
         return None;
     }
     let spans: Vec<((usize, usize), String)> = word_spans(text)
-        .map(|(span, word)| (span, search::fold(word)))
+        .map(|(span, word)| (span, answer_key(word)))
         .collect();
     let start = spans.windows(wanted.len()).position(|window| {
         window

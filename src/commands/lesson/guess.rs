@@ -1,4 +1,5 @@
 use super::*;
+use unicode_normalization::UnicodeNormalization;
 
 const GUESS_LIMIT: u32 = 6;
 
@@ -16,7 +17,7 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
         .then_some(Outcome::Done));
     };
     let word = featured.term.as_str();
-    let letters: Vec<char> = word.chars().collect();
+    let letters: Vec<char> = word.nfc().collect();
     if !letters.iter().any(|letter| letter.is_alphabetic()) {
         return Ok(read_fallback(
             entry,
@@ -96,7 +97,7 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
             terminal.line("Enter a letter or a word.")?;
             continue;
         }
-        let key = search::fold(answer)
+        let key = answer_key(answer)
             .split_whitespace()
             .collect::<Vec<_>>()
             .join(" ");
@@ -106,7 +107,7 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
         }
         guessed.push(key.clone());
         if key.chars().count() > 1 {
-            if search::same_words(answer, word) {
+            if same_answer(answer, word) {
                 revealed.fill(true);
                 continue;
             }
@@ -117,7 +118,7 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
 
         let mut hit = false;
         for (index, letter) in letters.iter().enumerate() {
-            if search::fold(&letter.to_string()) == key {
+            if answer_key(&letter.to_string()) == key {
                 revealed[index] = true;
                 hit = true;
             }

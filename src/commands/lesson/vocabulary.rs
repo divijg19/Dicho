@@ -38,11 +38,11 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
 /// Compare a gloss answer, accepting an exact match or whole words from the
 /// reference before falling back to the usual spelling coaching.
 fn gloss_feedback(terminal: &mut Terminal, answer: &str, gloss: &str) -> Result<Outcome> {
-    if search::same_words(answer, gloss) {
+    if same_answer(answer, gloss) {
         terminal.line("Your answer matches the reference.")?;
         return Ok(Outcome::Correct);
     }
-    if search::contains_words(gloss, answer) {
+    if search::contains_words(&answer_key(gloss), &answer_key(answer)) {
         terminal.line("Your answer matches part of the reference.")?;
         return Ok(Outcome::Correct);
     }

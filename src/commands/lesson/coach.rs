@@ -1,4 +1,28 @@
 use super::*;
+use unicode_normalization::UnicodeNormalization;
+
+/// Allow omitted vowel accents, but keep ñ distinct from n.
+pub(super) fn answer_key(text: &str) -> String {
+    text.nfc()
+        .flat_map(char::to_lowercase)
+        .map(|c| match c {
+            'á' => 'a',
+            'é' => 'e',
+            'í' => 'i',
+            'ó' => 'o',
+            'ú' | 'ü' => 'u',
+            _ => c,
+        })
+        .collect()
+}
+
+pub(super) fn same_answer(answer: &str, reference: &str) -> bool {
+    let left = answer_key(answer);
+    let right = answer_key(reference);
+    word_spans(&left)
+        .map(|(_, word)| word)
+        .eq(word_spans(&right).map(|(_, word)| word))
+}
 
 pub(super) fn begin_activity(terminal: &mut Terminal, heading: &str) -> Result<()> {
     terminal.heading(heading)?;
@@ -15,14 +39,18 @@ pub(super) fn answer_feedback(
     answer: &str,
     reference: &str,
 ) -> Result<Outcome> {
-    if search::same_words(answer, reference) {
+    if same_answer(answer, reference) {
         terminal.line("Your answer matches the reference.")?;
         if accent_hint(answer, reference) {
             terminal.line(&format!("Watch the accents: {reference}"))?;
         }
         Ok(Outcome::Correct)
     } else {
-        if is_close(answer, reference) {
+        if search::same_words(answer, reference)
+            && (answer_key(answer).contains('ñ') || answer_key(reference).contains('ñ'))
+        {
+            terminal.line("Check n and ñ. They are different letters in Spanish.")?;
+        } else if is_close(answer, reference) {
             terminal.line("Close. Check the spelling and accents against the reference.")?;
         } else {
             terminal
@@ -34,12 +62,9 @@ pub(super) fn answer_feedback(
 
 /// Whether matching text differs only by accents or diacritics.
 pub(super) fn accent_hint(answer: &str, reference: &str) -> bool {
-    if !search::same_words(answer, reference) {
-        return false;
-    }
     let plain = |text: &str| {
         word_spans(text)
-            .map(|(_, word)| word.to_lowercase())
+            .map(|(_, word)| word.nfc().collect::<String>().to_lowercase())
             .collect::<Vec<_>>()
     };
     plain(answer) != plain(reference)
@@ -48,7 +73,7 @@ pub(super) fn accent_hint(answer: &str, reference: &str) -> bool {
 /// Whether a wrong answer is a small edit away from the reference.
 pub(super) fn is_close(answer: &str, reference: &str) -> bool {
     let clean = |text: &str| {
-        search::fold(text)
+        answer_key(text)
             .chars()
             .filter(|character| character.is_alphanumeric() || character.is_whitespace())
             .collect::<Vec<_>>()
@@ -87,7 +112,9 @@ pub(super) fn word_spans(text: &str) -> impl Iterator<Item = ((usize, usize), &s
     let mut spans = Vec::new();
     let mut start = None;
     for (index, character) in text.char_indices() {
-        if character.is_alphanumeric() {
+        if character.is_alphanumeric()
+            || (start.is_some() && unicode_normalization::char::is_combining_mark(character))
+        {
             start.get_or_insert(index);
         } else if let Some(begin) = start.take() {
             spans.push(((begin, index), &text[begin..index]));
@@ -139,6 +166,28 @@ pub(super) fn hint(term: &str, level: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn letter_distinctions_survive_answer_normalisation() {
+        for (answer, reference) in [("ano", "año"), ("NINO", "niño"), ("caña", "cana")] {
+            let (mut terminal, output) = Terminal::scripted(&[]);
+            assert_eq!(
+                answer_feedback(&mut terminal, answer, reference).unwrap(),
+                Outcome::Incorrect
+            );
+            assert!(output.text().contains("n and ñ"));
+        }
+        for (answer, reference) in [
+            ("AN\u{303}O", "año"),
+            ("mas", "más"),
+            ("si", "sí"),
+            ("pinguino", "pingüino"),
+        ] {
+            assert!(same_answer(answer, reference));
+        }
+        assert!(!accent_hint("di\u{301}a", "día"));
+        assert!(search::same_words("ano", "año"));
+    }
 
     #[test]
     fn coaching_notes_accents_and_close_answers() {
