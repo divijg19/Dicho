@@ -12,14 +12,17 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
     }
     let shuffled = shuffled_order(tokens.len(), &format!("{date}:{}", entry.id));
 
-    begin_activity(terminal, "Daily Spanish Ordena")?;
-    terminal.line("Put the words back in order.")?;
-    terminal.blank()?;
-    for (position, index) in shuffled.iter().enumerate() {
-        terminal.line(&format!("  {}. {}", position + 1, tokens[*index]))?;
-    }
-    draft_notice(terminal, entry)?;
-    terminal.blank()?;
+    let show = |terminal: &mut Terminal| {
+        begin_activity(terminal, "Daily Spanish Ordena")?;
+        terminal.line("Put the words back in order.")?;
+        terminal.blank()?;
+        for (position, index) in shuffled.iter().enumerate() {
+            terminal.line(&format!("  {}. {}", position + 1, tokens[*index]))?;
+        }
+        draft_notice(terminal, entry)?;
+        terminal.blank()
+    };
+    show(terminal)?;
 
     loop {
         let Some(answer) = terminal.prompt("Enter the word numbers in order (q to quit):")? else {
@@ -27,6 +30,9 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
         };
         terminal.blank()?;
         let Some(selection) = parse_order(&answer, tokens.len()) else {
+            if terminal.can_redraw() {
+                show(terminal)?;
+            }
             terminal.line(&format!(
                 "Enter each number from 1 to {} exactly once.",
                 tokens.len()
