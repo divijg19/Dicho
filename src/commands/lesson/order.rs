@@ -41,9 +41,9 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
         };
         let chosen: Vec<String> = selection
             .iter()
-            .map(|position| search::fold(tokens[shuffled[*position]]))
+            .map(|position| answer_key(tokens[shuffled[*position]]))
             .collect();
-        let expected: Vec<String> = tokens.iter().map(|token| search::fold(token)).collect();
+        let expected: Vec<String> = tokens.iter().map(|token| answer_key(token)).collect();
         let matched = chosen == expected;
         if matched {
             terminal.line("Your order matches the reference.")?;

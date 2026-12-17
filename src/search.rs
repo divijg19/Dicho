@@ -78,12 +78,10 @@ impl SearchIndex {
     }
 }
 
-/// Whether every word of `phrase` appears consecutively in `text`.
+/// Compare consecutive words in two already-normalized strings.
 pub fn contains_words(text: &str, phrase: &str) -> bool {
-    let text = fold(text);
-    let phrase = fold(phrase);
-    let haystack: Vec<&str> = words(&text).collect();
-    let needle: Vec<&str> = words(&phrase).collect();
+    let haystack: Vec<&str> = words(text).collect();
+    let needle: Vec<&str> = words(phrase).collect();
     !needle.is_empty()
         && needle.len() <= haystack.len()
         && haystack

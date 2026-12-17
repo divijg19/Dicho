@@ -353,4 +353,9 @@
 - Reject simultaneous mode and theme requests and session options passed with `--status`.
 - Let an explicit theme override the configured mode and explain how to change an unfinished lesson.
 
+## v0.5.36: Separate spanish answer matching from search
+
+- Distinguish ñ from n in lesson answers while keeping collection search forgiving.
+- Normalize composed and decomposed Spanish letters and keep missing vowel accents eligible for coaching.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
