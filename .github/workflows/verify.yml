@@ -51,3 +51,5 @@ jobs:
 
       - name: Rust tests
         run: cargo +1.100.0 test --locked
+      - name: Check lesson screens
+        run: python3 tests/terminal.py

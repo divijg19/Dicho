@@ -328,4 +328,9 @@
 - Recap the entry and activity outcomes in the closing summary, and dim secondary text.
 - Add a `display` setting to choose between in-place pages and scrolling output.
 
+## v0.5.31: Correct terminal redraw eligibility
+
+- Require terminal input and output before replacing a lesson screen.
+- Check interactive and redirected streams, scrolling, and dumb terminals in CI.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
