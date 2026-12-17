@@ -83,6 +83,29 @@ fn config_lesson_mode_is_used_for_new_lessons() {
         .assert()
         .success()
         .stdout(predicate::str::contains("Daily Spanish recall"));
+    for flag in ["--practice", "--restart"] {
+        command()
+            .args(["lesson", flag, "--theme", "words"])
+            .write_stdin("q\n")
+            .assert()
+            .success()
+            .stdout(predicate::str::contains(
+                "Activity 1/3: Daily Spanish vocabulary",
+            ));
+    }
+    command()
+        .args(["lesson", "--restart"])
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Daily Spanish recall"));
+    command()
+        .args(["lesson", "--theme", "words"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "dicho lesson --restart --theme words",
+        ));
 
     fs::write(dir.join("config.json"), "{\"lesson_mode\":\"choice\"}")
         .expect("config should be written");
