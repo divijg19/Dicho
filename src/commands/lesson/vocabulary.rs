@@ -14,32 +14,21 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
         .then_some(Outcome::Done));
     };
 
-    begin_activity(terminal, "Daily Spanish vocabulary")?;
-    terminal.line(&format!("  {}", entry.es))?;
-    terminal.line(&format!("  Featured term: {}", featured.term))?;
-    draft_notice(terminal, entry)?;
-    terminal.blank()?;
-
-    let mut hints = 0;
-    let answer = loop {
-        let Some(answer) =
-            terminal.prompt("What does the term mean in English? (q to quit, ? for a hint):")?
-        else {
-            return Ok(None);
-        };
-        terminal.blank()?;
-        if answer == "?" {
-            hints += 1;
-            terminal.line(&format!("Hint: {}", hint(&featured.meaning, hints)))?;
-            continue;
-        }
-        if !answer.is_empty() {
-            break answer;
-        }
+    let prompt = "What does the term mean in English? (q to quit, ? for a hint):";
+    let Some((answer, assisted)) =
+        presentation::hinted_answer(terminal, prompt, &featured.meaning, |terminal| {
+            begin_activity(terminal, "Daily Spanish vocabulary")?;
+            terminal.line(&format!("  {}", entry.es))?;
+            terminal.line(&format!("  Featured term: {}", featured.term))?;
+            draft_notice(terminal, entry)?;
+            terminal.blank()
+        })?
+    else {
+        return Ok(None);
     };
     let outcome = gloss_feedback(terminal, &answer, &featured.meaning)?;
     reveal(terminal, &featured.meaning)?;
-    Ok(Some(if hints > 0 && outcome == Outcome::Correct {
+    Ok(Some(if assisted && outcome == Outcome::Correct {
         Outcome::Assisted
     } else {
         outcome

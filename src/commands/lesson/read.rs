@@ -1,12 +1,18 @@
 use super::*;
 
 pub(super) fn read(entry: &Entry, terminal: &mut Terminal) -> Result<bool> {
-    display::print_entry(terminal, entry, "Daily Spanish lesson")?;
-    terminal.blank()?;
+    let show = |terminal: &mut Terminal| {
+        display::print_entry(terminal, entry, "Daily Spanish lesson")?;
+        terminal.blank()
+    };
+    show(terminal)?;
     while let Some(answer) = terminal.prompt("Press Enter to finish (q to quit):")? {
         terminal.blank()?;
         if answer.is_empty() {
             return Ok(true);
+        }
+        if terminal.can_redraw() {
+            show(terminal)?;
         }
         terminal.line("Press Enter to finish, or q to quit.")?;
     }
