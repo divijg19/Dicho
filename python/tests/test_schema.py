@@ -26,6 +26,13 @@ def line(**changes):
 
 
 class SchemaTest(unittest.TestCase):
+    def test_vocabulary_alternatives(self):
+        word = {"term": "hola", "meaning": "hello", "note": "Greeting."}
+        for alternatives in ([""], ["hello"], ["hi", " HI "], [None], "hi"):
+            with self.subTest(alternatives=alternatives):
+                self.assertFalse(validate_text(line(vocabulary=[word | {"alternatives": alternatives}])).ok)
+        self.assertTrue(validate_text(line(vocabulary=[word | {"alternatives": ["hi"]}])).ok)
+
     def test_embedded_collection_is_valid(self):
         path = repo_root() / "data" / "curated" / "entries.jsonl"
         report = validate_file(path)

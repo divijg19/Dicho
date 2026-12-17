@@ -59,6 +59,7 @@ mod tests {
         entry.vocabulary = vec![crate::content::Vocabulary {
             term: "phrase".to_owned(),
             meaning: "short group of words".to_owned(),
+            ..Default::default()
         }];
         let (mut terminal, output) = Terminal::scripted(&["?", "short group of words"]);
         assert_eq!(
@@ -74,6 +75,7 @@ mod tests {
         entry.vocabulary = vec![crate::content::Vocabulary {
             term: "phrase".to_owned(),
             meaning: "short group of words".to_owned(),
+            ..Default::default()
         }];
         let (mut terminal, output) = Terminal::scripted(&["group of words"]);
         assert_eq!(

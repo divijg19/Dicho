@@ -358,4 +358,9 @@
 - Distinguish ñ from n in lesson answers while keeping collection search forgiving.
 - Normalize composed and decomposed Spanish letters and keep missing vowel accents eligible for coaching.
 
+## v0.5.37: Support explicit vocabulary answer alternatives
+
+- Add optional alternatives and notes to curated vocabulary and validate them in Rust and Python.
+- Separate the meaning of vale from its infinitive and export the new fields in vocabulary tables.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

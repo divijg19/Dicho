@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -136,10 +137,22 @@ def validate_text(text: str, source: str = "<text>") -> Report:
             _error(report, line_number, entry_id, "empty_vocabulary", "vocabulary must not be empty")
         elif isinstance(vocabulary, list):
             for item in vocabulary:
-                if not isinstance(item, dict) or not str(item.get("term", "")).strip():
+                if not isinstance(item, dict) or not isinstance(item.get("term"), str) or not item["term"].strip():
                     _error(report, line_number, entry_id, "invalid_vocabulary", "vocabulary term must not be empty")
-                elif not str(item.get("meaning", "")).strip():
+                    continue
+                if not isinstance(item.get("meaning"), str) or not item["meaning"].strip():
                     _error(report, line_number, entry_id, "invalid_vocabulary", "vocabulary meaning must not be empty")
+                    continue
+                note = item.get("note")
+                if note is not None and (not isinstance(note, str) or not note.strip()):
+                    _error(report, line_number, entry_id, "invalid_vocabulary", "vocabulary note must not be empty")
+                alternatives = item.get("alternatives", [])
+                if not isinstance(alternatives, list) or any(not isinstance(a, str) or not a.strip() for a in alternatives):
+                    _error(report, line_number, entry_id, "invalid_vocabulary", "expected a list of nonempty alternatives")
+                    continue
+                answers = [unicodedata.normalize("NFC", a.strip()).lower() for a in [item["meaning"], *alternatives]]
+                if len(set(answers)) != len(answers):
+                    _error(report, line_number, entry_id, "invalid_vocabulary", "duplicate vocabulary answer")
 
         tags = entry.get("tags", [])
         if not isinstance(tags, list):

@@ -91,6 +91,7 @@ mod tests {
         entry.vocabulary = vec![crate::content::Vocabulary {
             term: "día".to_owned(),
             meaning: "day".to_owned(),
+            ..Default::default()
         }];
         let (mut terminal, output) = Terminal::scripted(&["?", "dia"]);
         assert_eq!(
@@ -125,6 +126,7 @@ mod tests {
         entry.vocabulary = vec![crate::content::Vocabulary {
             term: "día".to_owned(),
             meaning: "day".to_owned(),
+            ..Default::default()
         }];
         let (mut terminal, output) = Terminal::scripted(&["DAY"]);
         assert_eq!(
