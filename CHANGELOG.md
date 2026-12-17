@@ -333,4 +333,9 @@
 - Require terminal input and output before replacing a lesson screen.
 - Check interactive and redirected streams, scrolling, and dumb terminals in CI.
 
+## v0.5.32: Preserve prompt context across redraws
+
+- Keep reading, recall, vocabulary and cloze questions visible after retries.
+- Retain the latest hint on a blank answer and avoid repeating questions in scrolling output.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

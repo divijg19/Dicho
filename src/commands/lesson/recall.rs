@@ -21,29 +21,19 @@ pub(super) fn recall(
         Direction::Mixed => unreachable!("direction is resolved"),
     };
 
-    begin_activity(terminal, "Daily Spanish recall")?;
-    terminal.line(&format!("  {shown}"))?;
-    draft_notice(terminal, entry)?;
-    terminal.blank()?;
-
-    let mut hints = 0;
-    let answer = loop {
-        let Some(answer) = terminal.prompt(prompt)? else {
-            return Ok(None);
-        };
-        terminal.blank()?;
-        if answer == "?" {
-            hints += 1;
-            terminal.line(&format!("Hint: {}", hint(reference, hints)))?;
-            continue;
-        }
-        if !answer.is_empty() {
-            break answer;
-        }
+    let Some((answer, assisted)) =
+        presentation::hinted_answer(terminal, prompt, reference, |terminal| {
+            begin_activity(terminal, "Daily Spanish recall")?;
+            terminal.line(&format!("  {shown}"))?;
+            draft_notice(terminal, entry)?;
+            terminal.blank()
+        })?
+    else {
+        return Ok(None);
     };
     let outcome = answer_feedback(terminal, &answer, reference)?;
     reveal(terminal, reference)?;
-    Ok(Some(if hints > 0 && outcome == Outcome::Correct {
+    Ok(Some(if assisted && outcome == Outcome::Correct {
         Outcome::Assisted
     } else {
         outcome

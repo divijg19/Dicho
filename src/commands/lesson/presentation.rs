@@ -1,0 +1,28 @@
+use super::*;
+
+/// Repeat the question only when a new prompt replaces the previous screen.
+pub(super) fn hinted_answer(
+    terminal: &mut Terminal,
+    prompt: &str,
+    reference: &str,
+    question: impl Fn(&mut Terminal) -> Result<()>,
+) -> Result<Option<(String, bool)>> {
+    question(terminal)?;
+    let mut hints = 0;
+    while let Some(answer) = terminal.prompt(prompt)? {
+        terminal.blank()?;
+        if answer != "?" && !answer.is_empty() {
+            return Ok(Some((answer, hints > 0)));
+        }
+        if terminal.can_redraw() {
+            question(terminal)?;
+        }
+        if answer == "?" {
+            hints += 1;
+        }
+        if hints > 0 && (answer == "?" || terminal.can_redraw()) {
+            terminal.line(&format!("Hint: {}", hint(reference, hints)))?;
+        }
+    }
+    Ok(None)
+}

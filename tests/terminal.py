@@ -48,6 +48,21 @@ def lesson(mode, answers, *, stdin=True, stdout=True, display="pages", term="xte
 
 
 class LessonScreens(unittest.TestCase):
+    def test_retries_keep_the_question(self):
+        for mode in ("read", "recall", "vocabulary", "cloze"):
+            with self.subTest(mode=mode):
+                answers = "x\nq\n" if mode == "read" else "?\n\nq\n"
+                pages = lesson(mode, answers).split(CLEAR)[1:-1]
+                self.assertEqual(len(pages), len(answers.splitlines()))
+                question = pages[0].splitlines()[2].strip()
+                self.assertTrue(question)
+                for page in pages[1:]:
+                    self.assertIn(question, page)
+                    self.assertIn("Activity 1/1", page)
+                    if mode != "read":
+                        self.assertIn("Hint:", page)
+                self.assertEqual(lesson(mode, answers, display="scroll").count("Activity 1/1"), 1)
+
     def test_redraw_requires_interactive_streams_and_pages(self):
         self.assertIn(CLEAR, lesson("read", "q\n"))
         for options in (dict(stdin=False), dict(stdout=False),

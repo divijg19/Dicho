@@ -36,34 +36,26 @@ pub(super) fn cloze(
         Direction::Mixed => unreachable!("direction is resolved"),
     };
 
-    begin_activity(terminal, "Daily Spanish Completa")?;
-    terminal.line(&format!("  {blanked}"))?;
-    if direction == Direction::EnEs {
-        terminal.line(&format!("  {}", entry.en))?;
-    }
-    draft_notice(terminal, entry)?;
-    terminal.blank()?;
-
-    let mut hints = 0;
-    while let Some(answer) = terminal.prompt(prompt)? {
-        terminal.blank()?;
-        if answer == "?" {
-            hints += 1;
-            terminal.line(&format!("Hint: {}", hint(secret, hints)))?;
-            continue;
-        }
-        if answer.is_empty() {
-            continue;
-        }
-        let outcome = answer_feedback(terminal, &answer, secret)?;
-        reveal(terminal, secret)?;
-        return Ok(Some(if hints > 0 && outcome == Outcome::Correct {
-            Outcome::Assisted
-        } else {
-            outcome
-        }));
-    }
-    Ok(None)
+    let Some((answer, assisted)) =
+        presentation::hinted_answer(terminal, prompt, secret, |terminal| {
+            begin_activity(terminal, "Daily Spanish Completa")?;
+            terminal.line(&format!("  {blanked}"))?;
+            if direction == Direction::EnEs {
+                terminal.line(&format!("  {}", entry.en))?;
+            }
+            draft_notice(terminal, entry)?;
+            terminal.blank()
+        })?
+    else {
+        return Ok(None);
+    };
+    let outcome = answer_feedback(terminal, &answer, secret)?;
+    reveal(terminal, secret)?;
+    Ok(Some(if assisted && outcome == Outcome::Correct {
+        Outcome::Assisted
+    } else {
+        outcome
+    }))
 }
 
 /// Replace the first occurrence of `term` in `text`, ignoring case and accents.

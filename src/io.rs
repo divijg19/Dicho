@@ -221,6 +221,7 @@ impl Terminal {
             return Err(error.into());
         }
         self.page.buffer = Some(Vec::new());
+        self.reset_draft_notice();
         Ok(())
     }
 
