@@ -348,4 +348,9 @@
 - Keep the numbered words in Ordena and the clue and previous guesses in Adivina visible on retries.
 - Accept `/q` for the letter q and ignore repeated words and invalid guesses when counting mistakes.
 
+## v0.5.35: Validate lesson option combinations
+
+- Reject simultaneous mode and theme requests and session options passed with `--status`.
+- Let an explicit theme override the configured mode and explain how to change an unfinished lesson.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

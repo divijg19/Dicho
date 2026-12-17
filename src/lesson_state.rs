@@ -259,9 +259,8 @@ impl LessonStore {
                         requested.name()
                     );
                 }
-                if lesson.mode == LessonMode::Mixed
-                    && let Some(requested) = theme
-                    && requested != lesson.theme
+                if let Some(requested) = theme
+                    && (lesson.mode != LessonMode::Mixed || requested != lesson.theme)
                 {
                     bail!(
                         "Today's lesson is already in {}. Run 'dicho lesson --restart --theme {}' to change it.",
@@ -276,6 +275,7 @@ impl LessonStore {
         }
 
         let mode = requested_mode
+            .or(theme.map(|_| LessonMode::Mixed))
             .or(saved.as_ref().map(|lesson| lesson.mode))
             .or(default_mode);
         let theme = theme
@@ -315,7 +315,9 @@ impl LessonStore {
         self.begin(
             &mut state,
             pool,
-            requested_mode.or(default_mode),
+            requested_mode
+                .or(theme.map(|_| LessonMode::Mixed))
+                .or(default_mode),
             theme.or(saved_theme).unwrap_or_default(),
         )
     }
@@ -527,23 +529,11 @@ mod tests {
         let store = LessonStore::new(&dir, "2026-12-01".to_owned(), None).unwrap();
 
         let (lesson, _) = store
-            .start(
-                &entries,
-                &entries,
-                None,
-                Some(LessonMode::Choice),
-                Some(LessonTheme::Daily),
-            )
+            .start(&entries, &entries, None, Some(LessonMode::Choice), None)
             .unwrap();
         assert_eq!(lesson.mode, LessonMode::Choice);
         let (saved, _) = store
-            .start(
-                &entries,
-                &entries,
-                None,
-                Some(LessonMode::Recall),
-                Some(LessonTheme::Daily),
-            )
+            .start(&entries, &entries, None, Some(LessonMode::Recall), None)
             .unwrap();
         assert_eq!(saved.mode, LessonMode::Choice);
         let (explicit, _) = store
@@ -551,7 +541,7 @@ mod tests {
                 &entries,
                 Some(LessonMode::Vocabulary),
                 Some(LessonMode::Read),
-                Some(LessonTheme::Daily),
+                None,
             )
             .unwrap();
         assert_eq!(explicit.mode, LessonMode::Vocabulary);

@@ -172,7 +172,7 @@ pub enum Command {
     /// Start or restart today's lesson
     Lesson {
         /// Focus one activity instead of the theme mix
-        #[arg(long, value_enum, help_heading = "Start")]
+        #[arg(long, value_enum, conflicts_with = "theme", help_heading = "Start")]
         mode: Option<LessonMode>,
         /// Activity mix for a mixed session
         #[arg(long, value_enum, help_heading = "Start")]
@@ -199,7 +199,7 @@ pub enum Command {
         /// Show today's lesson state without changing it
         #[arg(
             long,
-            conflicts_with_all = ["mode", "restart", "practice"],
+            conflicts_with_all = ["mode", "theme", "entry", "from", "direction", "restart", "practice"],
             help_heading = "Today's lesson"
         )]
         status: bool,
@@ -322,6 +322,19 @@ mod tests {
         assert!(Cli::try_parse_from(["dicho", "lesson", "--mode", "cloze"]).is_ok());
         assert!(Cli::try_parse_from(["dicho", "lesson", "--mode", "mixed"]).is_err());
         assert!(Cli::try_parse_from(["dicho", "lesson", "--status", "--mode", "read"]).is_err());
+        for (flag, value) in [
+            ("--theme", "words"),
+            ("--entry", "refran-001"),
+            ("--from", "saved"),
+            ("--direction", "en-es"),
+        ] {
+            let err =
+                Cli::try_parse_from(["dicho", "lesson", "--status", flag, value]).unwrap_err();
+            assert_eq!(err.kind(), clap::error::ErrorKind::ArgumentConflict);
+        }
+        assert!(
+            Cli::try_parse_from(["dicho", "lesson", "--mode", "read", "--theme", "words"]).is_err()
+        );
         assert!(Cli::try_parse_from(["dicho", "lesson", "--status", "--restart"]).is_err());
         assert!(Cli::try_parse_from(["dicho", "lesson", "--status", "--practice"]).is_err());
         assert!(Cli::try_parse_from(["dicho", "lesson", "--restart", "--practice"]).is_err());

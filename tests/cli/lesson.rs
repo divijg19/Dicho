@@ -815,6 +815,11 @@ fn themes_choose_the_activity_mix_and_status_names_them() {
             "--mode",
             "recall",
         ])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("cannot be used with"));
+    command()
+        .args(["lesson", "--restart", "--mode", "recall"])
         .write_stdin("q\n")
         .assert()
         .success()

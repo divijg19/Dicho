@@ -22,7 +22,9 @@ pub(super) fn run_session(
     if practice {
         let entry = daily::daily(pool, &date);
         let plan = plan_for(
-            requested_mode.or(default_mode),
+            requested_mode
+                .or(theme.map(|_| LessonMode::Mixed))
+                .or(default_mode),
             &date,
             source,
             entry,
