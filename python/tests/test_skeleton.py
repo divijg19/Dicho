@@ -7,7 +7,7 @@ from dicho_data import __version__
 
 class SkeletonTest(unittest.TestCase):
     def test_version_matches_foundation_release(self):
-        self.assertEqual(__version__, "0.5.32")
+        self.assertEqual(__version__, "0.5.33")
 
 
 if __name__ == "__main__":

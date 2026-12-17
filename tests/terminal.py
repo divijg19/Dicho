@@ -48,6 +48,24 @@ def lesson(mode, answers, *, stdin=True, stdout=True, display="pages", term="xte
 
 
 class LessonScreens(unittest.TestCase):
+    def test_numbered_options_survive_invalid_input(self):
+        for mode in ("choice", "matching"):
+            with self.subTest(mode=mode):
+                pages = lesson(mode, "x\n99\nq\n").split(CLEAR)[1:-1]
+                self.assertEqual(len(pages), 3)
+                options = [line for line in pages[0].splitlines() if line.startswith("  ") and ". " in line]
+                self.assertGreaterEqual(len(options), 3)
+                for retry in pages[1:]:
+                    self.assertIn("Enter a number", retry)
+                    for option in options:
+                        self.assertIn(option, retry)
+
+    def test_matching_marks_completed_numbers(self):
+        pages = lesson("matching", "1\n2\n3\n4\nq\n").split(CLEAR)
+        second = next(page for page in pages if "Spanish 2:" in page)
+        self.assertIn(". Matched", second)
+        self.assertIn("Match with English number", second)
+
     def test_retries_keep_the_question(self):
         for mode in ("read", "recall", "vocabulary", "cloze"):
             with self.subTest(mode=mode):

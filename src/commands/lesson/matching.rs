@@ -17,22 +17,32 @@ pub(super) fn matching(
         .then_some(Outcome::Done));
     }
 
-    begin_activity(terminal, "Daily Spanish Empareja")?;
-    for (index, (spanish, _)) in pairs.iter().enumerate() {
-        terminal.line(&format!("  {}. {spanish}", index + 1))?;
-    }
-    terminal.blank()?;
     let order = shuffled_order(pairs.len(), date);
-    for (position, pair) in order.iter().enumerate() {
-        terminal.line(&format!("  {}. {}", position + 1, pairs[*pair].1))?;
-    }
-    terminal.blank()?;
-
-    let mut matched = vec![false; pairs.len()];
     let mut mistakes = 0;
-    for index in 0..pairs.len() {
-        terminal.line(&format!("Spanish {}: {}", index + 1, pairs[index].0))?;
+    for (index, current) in pairs.iter().enumerate() {
+        let mut first = true;
         loop {
+            if terminal.can_redraw() || (index == 0 && first) {
+                begin_activity(terminal, "Daily Spanish Empareja")?;
+                for (i, pair) in pairs.iter().enumerate() {
+                    terminal.line(&format!("  {}. {}", i + 1, pair.es))?;
+                }
+                terminal.blank()?;
+                for (position, &pair) in order.iter().enumerate() {
+                    let label = if pair < index {
+                        "Matched"
+                    } else {
+                        &pairs[pair].en
+                    };
+                    terminal.line(&format!("  {}. {label}", position + 1))?;
+                }
+                presentation::board_notice(terminal, &pairs)?;
+                terminal.blank()?;
+            }
+            if first || terminal.can_redraw() {
+                terminal.line(&format!("Spanish {}: {}", index + 1, current.es))?;
+            }
+            first = false;
             let Some(answer) = terminal.prompt("Match with English number (q to quit):")? else {
                 return Ok(None);
             };
@@ -46,12 +56,11 @@ pub(super) fn matching(
                 continue;
             }
             let chosen = order[number - 1];
-            if matched[chosen] {
+            if chosen < index {
                 terminal.line("That translation is already matched. Choose another.")?;
                 continue;
             }
             if chosen == index {
-                matched[index] = true;
                 terminal.line("Match!")?;
                 break;
             }
@@ -69,7 +78,7 @@ pub(super) fn matching(
 }
 
 /// Up to four pairs, starting with the daily entry and then distinct entries.
-fn matching_pairs(entry: &Entry, entries: &[Entry], date: &str) -> Vec<(String, String)> {
+fn matching_pairs<'a>(entry: &'a Entry, entries: &'a [Entry], date: &str) -> Vec<&'a Entry> {
     let start = id::fnv1a(date) as usize % entries.len();
     let ordered = std::iter::once(entry)
         .chain((0..entries.len()).map(|offset| &entries[(start + offset) % entries.len()]));
@@ -77,7 +86,7 @@ fn matching_pairs(entry: &Entry, entries: &[Entry], date: &str) -> Vec<(String, 
     let mut pairs = Vec::new();
     for candidate in ordered {
         if seen.insert(translation_key(&candidate.en)) {
-            pairs.push((candidate.es.clone(), candidate.en.clone()));
+            pairs.push(candidate);
             if pairs.len() == 4 {
                 break;
             }
@@ -96,10 +105,11 @@ mod tests {
         let entry = &entries[5];
         let pairs = matching_pairs(entry, &entries, "2026-12-11");
         assert_eq!(pairs.len(), 4);
-        assert_eq!(pairs[0].0, entry.es);
-        let unique: HashSet<_> = pairs.iter().map(|(_, en)| translation_key(en)).collect();
+        assert_eq!(pairs[0].es, entry.es);
+        let unique: HashSet<_> = pairs.iter().map(|pair| translation_key(&pair.en)).collect();
         assert_eq!(unique.len(), pairs.len());
-        assert_eq!(pairs, matching_pairs(entry, &entries, "2026-12-11"));
+        let again = matching_pairs(entry, &entries, "2026-12-11");
+        assert!(pairs.iter().map(|p| &p.id).eq(again.iter().map(|p| &p.id)));
 
         let order = shuffled_order(pairs.len(), "2026-12-11");
         assert_eq!(order, shuffled_order(pairs.len(), "2026-12-11"));
