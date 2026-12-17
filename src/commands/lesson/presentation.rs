@@ -1,5 +1,15 @@
 use super::*;
 
+pub(super) fn board_notice(terminal: &mut Terminal, entries: &[&Entry]) -> Result<()> {
+    if let Some(draft) = entries
+        .iter()
+        .find(|entry| entry.translation_status == TranslationStatus::Draft)
+    {
+        draft_notice(terminal, draft)?;
+    }
+    Ok(())
+}
+
 /// Repeat the question only when a new prompt replaces the previous screen.
 pub(super) fn hinted_answer(
     terminal: &mut Terminal,

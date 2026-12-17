@@ -18,31 +18,32 @@ pub(super) fn choice(
     let correct = (id::fnv1a(&format!("{date}:{}", entry.id)) % options.len() as u64) as usize;
     options.swap(0, correct);
 
-    begin_activity(terminal, "Daily Spanish choice")?;
-    terminal.line(&format!("  {}", entry.es))?;
-    terminal.blank()?;
-    for (index, option) in options.iter().enumerate() {
-        terminal.line(&format!("  {}. {}", index + 1, option.en))?;
-    }
-    if options
-        .iter()
-        .any(|option| option.translation_status == TranslationStatus::Draft)
-    {
-        draft_notice(terminal, entry)?;
-    }
-    terminal.blank()?;
+    let show = |terminal: &mut Terminal| {
+        begin_activity(terminal, "Daily Spanish choice")?;
+        terminal.line(&format!("  {}", entry.es))?;
+        terminal.blank()?;
+        for (index, option) in options.iter().enumerate() {
+            terminal.line(&format!("  {}. {}", index + 1, option.en))?;
+        }
+        presentation::board_notice(terminal, &options)?;
+        terminal.blank()
+    };
+    show(terminal)?;
 
     let prompt = format!("Choose 1-{} (q to quit):", options.len());
     while let Some(answer) = terminal.prompt(&prompt)? {
         terminal.blank()?;
-        let Ok(number) = answer.parse::<usize>() else {
+        let Some(number) = answer
+            .parse::<usize>()
+            .ok()
+            .filter(|n| (1..=options.len()).contains(n))
+        else {
+            if terminal.can_redraw() {
+                show(terminal)?;
+            }
             terminal.line(&format!("Enter a number from 1 to {}.", options.len()))?;
             continue;
         };
-        if !(1..=options.len()).contains(&number) {
-            terminal.line(&format!("Enter a number from 1 to {}.", options.len()))?;
-            continue;
-        }
         let matched = number == correct + 1;
         if matched {
             terminal.line("Your choice matches the reference.")?;

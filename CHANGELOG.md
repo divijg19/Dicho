@@ -338,4 +338,9 @@
 - Keep reading, recall, vocabulary and cloze questions visible after retries.
 - Retain the latest hint on a blank answer and avoid repeating questions in scrolling output.
 
+## v0.5.33: Keep choices and matching boards visible
+
+- Show the numbered options again after a retry and mark matched translations without renumbering them.
+- Show the draft notice when any translation on the board is a draft.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
