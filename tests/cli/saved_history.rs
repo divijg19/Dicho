@@ -1,6 +1,30 @@
 use super::*;
 
 #[test]
+fn search_can_restrict_itself_to_saved_entries() {
+    let dir = temp_data_dir("search-saved");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    command()
+        .args(["search", "e", "--substring", "--saved"])
+        .assert()
+        .success()
+        .stdout("No saved entries.\n");
+    command().args(["save", "refran-001"]).assert().success();
+    let output = command()
+        .args(["search", "e", "--substring", "--saved"])
+        .output()
+        .expect("command should run");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(text.lines().count(), 1);
+    assert!(text.contains("refran-001"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn saved_entries_round_trip() {
     let dir = temp_data_dir("saved");
     let data = dir.join("saved.json");
@@ -191,7 +215,7 @@ fn browse_saved_replaces_the_saved_command() {
         .args(["browse", "--saved", "--category", "useful_sentence"])
         .assert()
         .success()
-        .stdout("No entries match.\n");
+        .stdout("No entries match. Try fewer filters or 'dicho browse'.\n");
     fs::remove_dir_all(dir).ok();
 }
 

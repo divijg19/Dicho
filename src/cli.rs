@@ -106,6 +106,8 @@ pub enum VocabCommand {
         /// Only items associated with this entry
         #[arg(long = "entry")]
         entry: Option<String>,
+        #[command(flatten)]
+        paging: Paging,
     },
     /// Search personal vocabulary
     Search {
@@ -160,6 +162,17 @@ pub enum VocabCommand {
         /// Stable vocabulary identifier
         id: String,
     },
+}
+
+/// Slice a list of results.
+#[derive(Debug, Clone, Default, Args)]
+pub struct Paging {
+    /// Show at most this many results
+    #[arg(long, value_name = "N")]
+    pub limit: Option<usize>,
+    /// Skip this many results
+    #[arg(long, value_name = "N", default_value_t = 0)]
+    pub offset: usize,
 }
 
 #[derive(Debug, Clone, Default, Args)]
@@ -227,9 +240,11 @@ pub enum Command {
     /// List entries in compact form
     #[command(after_help = "Shorthand: 'dicho saved' lists only saved entries.")]
     Browse {
-        /// Only entries saved with 'dicho save'
+        /// Only entries saved with 'dicho save', in collection order
         #[arg(long)]
         saved: bool,
+        #[command(flatten)]
+        paging: Paging,
         #[command(flatten)]
         filters: Filters,
     },
@@ -250,6 +265,11 @@ pub enum Command {
         /// Match inside words instead of whole words
         #[arg(long)]
         substring: bool,
+        /// Only entries saved with 'dicho save'
+        #[arg(long)]
+        saved: bool,
+        #[command(flatten)]
+        paging: Paging,
         #[command(flatten)]
         filters: Filters,
     },
@@ -373,10 +393,17 @@ mod tests {
             "0.8",
         ])
         .expect("filters should parse");
-        let Command::Browse { saved, filters } = cli.command.expect("command") else {
+        let Command::Browse {
+            saved,
+            paging,
+            filters,
+        } = cli.command.expect("command")
+        else {
             panic!("expected browse");
         };
         assert!(!saved);
+        assert_eq!(paging.limit, None);
+        assert_eq!(paging.offset, 0);
         assert_eq!(filters.category.as_deref(), Some("proverb"));
         assert_eq!(filters.tag.as_deref(), Some("time"));
         assert_eq!(filters.min_difficulty, Some(0.2));

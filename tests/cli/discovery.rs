@@ -77,12 +77,30 @@ fn category_filter_ignores_case() {
 }
 
 #[test]
+fn browse_pages_results_with_a_footer() {
+    let text = |args: &[&str]| {
+        let output = dicho().args(args).output().expect("command should run");
+        assert!(output.status.success());
+        String::from_utf8_lossy(&output.stdout).into_owned()
+    };
+    let all = text(&["browse"]);
+    assert_eq!(all.lines().count(), 52);
+    let page = text(&["browse", "--limit", "5", "--offset", "2"]);
+    assert_eq!(page.lines().count(), 6);
+    assert_eq!(page.lines().next(), all.lines().nth(2));
+    assert!(page.ends_with("Showing 3-7 of 52 entries.\n"));
+    assert!(
+        text(&["browse", "--offset", "99"]).contains("No entries at offset 99 (52 available).")
+    );
+}
+
+#[test]
 fn search_with_no_matches_says_so() {
     dicho()
         .args(["search", "notpresent"])
         .assert()
         .success()
-        .stdout("No entries match.\n");
+        .stdout("No entries match. Try fewer filters or 'dicho browse'.\n");
 }
 
 #[test]
@@ -136,7 +154,7 @@ fn filters_with_no_matches_say_so() {
         .args(["browse", "--tag", "zzzz"])
         .assert()
         .success()
-        .stdout("No entries match.\n");
+        .stdout("No entries match. Try fewer filters or 'dicho browse'.\n");
 }
 
 #[test]

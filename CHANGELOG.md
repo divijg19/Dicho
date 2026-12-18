@@ -435,4 +435,9 @@
 - Show the entry id in daily, random and rotating encounters.
 - In a terminal, offer the save and practice commands, omitting save when the entry is already saved.
 
+## v0.5.52: Improve browse and search ergonomics
+
+- Page results with `--limit` and `--offset` on browse, search and vocab list, with a shown-range footer.
+- Let search filter saved entries, document saved ordering, and suggest how to recover from empty results.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
