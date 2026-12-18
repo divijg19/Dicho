@@ -203,10 +203,12 @@ fn config_command_shows_resolved_paths_and_settings() {
     assert!(text.contains("Display: pages"));
     assert!(text.contains("Source: embedded"));
     assert!(text.contains("Lesson mode: read (default)"));
+    assert!(text.contains("Lesson theme: daily (default)"));
+    assert!(text.contains("Direction: en-es (default)"));
 
     fs::write(
         config_dir.join("config.json"),
-        "{\"color\":\"never\",\"lesson_mode\":\"recall\",\"display\":\"scroll\"}",
+        "{\"color\":\"never\",\"lesson_theme\":\"words\",\"direction\":\"mixed\",\"display\":\"scroll\"}",
     )
     .expect("config should be written");
     let output = command()
@@ -216,8 +218,32 @@ fn config_command_shows_resolved_paths_and_settings() {
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("Color:  never"));
     assert!(text.contains("Display: scroll"));
-    assert!(text.contains("Lesson mode: recall"));
+    assert!(text.contains("Lesson theme: words"));
+    assert!(text.contains("Direction: mixed"));
     assert!(!text.contains("(not created)"));
+    command()
+        .arg("lesson")
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Activity 1/"));
+    fs::write(
+        config_dir.join("config.json"),
+        "{\"lesson_mode\":\"recall\",\"lesson_theme\":\"words\"}",
+    )
+    .expect("config should be written");
+    command()
+        .arg("config")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("cannot both be set"));
+    fs::write(config_dir.join("config.json"), "{\"colour\":\"never\"}")
+        .expect("config should be written");
+    command()
+        .arg("config")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("unknown field"));
     fs::remove_dir_all(dir).ok();
 }
 

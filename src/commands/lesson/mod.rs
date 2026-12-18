@@ -16,6 +16,14 @@ use crate::{daily, display, history, id, search, storage};
 
 use super::entries;
 
+/// Lesson preferences from configuration, below explicit flags and saved lessons.
+#[derive(Clone, Copy, Default)]
+pub struct Defaults {
+    pub mode: Option<LessonMode>,
+    pub theme: Option<LessonTheme>,
+    pub direction: Option<Direction>,
+}
+
 /// How a lesson invocation should behave.
 #[derive(Clone, Copy)]
 #[allow(clippy::struct_excessive_bools)]
@@ -27,6 +35,10 @@ pub(super) struct Options {
     pub practice: bool,
     /// Mode from configuration for new lessons.
     pub default_mode: Option<LessonMode>,
+    /// Theme from configuration for new lessons.
+    pub default_theme: Option<LessonTheme>,
+    /// Direction from configuration for new lessons.
+    pub default_direction: Option<Direction>,
     /// Prompt language for recall and cloze, if requested explicitly.
     pub direction: Option<Direction>,
     /// Whether an entry or deck was requested explicitly.

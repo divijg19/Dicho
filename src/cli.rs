@@ -27,6 +27,16 @@ pub enum Direction {
     Mixed,
 }
 
+impl Direction {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::EsEn => "es-en",
+            Self::EnEs => "en-es",
+            Self::Mixed => "mixed",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub enum Deck {
     /// Entries saved with `dicho save`

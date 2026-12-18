@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-use crate::lesson_state::LessonMode;
+use crate::cli::Direction;
+use crate::lesson_state::{LessonMode, LessonTheme};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -47,6 +48,7 @@ impl DisplayPolicy {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Config {
     #[serde(default)]
     pub color: ColorPolicy,
@@ -55,6 +57,12 @@ pub struct Config {
     /// Mode used when a new lesson starts without an explicit choice.
     #[serde(default)]
     pub lesson_mode: Option<LessonMode>,
+    /// Activity mix used when a new lesson starts without an explicit choice.
+    #[serde(default)]
+    pub lesson_theme: Option<LessonTheme>,
+    /// Prompt language for recall and cloze in new lessons.
+    #[serde(default)]
+    pub direction: Option<Direction>,
     /// Whether interactive lessons replace the screen.
     #[serde(default)]
     pub display: DisplayPolicy,
@@ -71,8 +79,15 @@ impl Config {
         }
         let text =
             fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
-        serde_json::from_str(&text)
-            .with_context(|| format!("invalid configuration in {}", path.display()))
+        let config: Self = serde_json::from_str(&text)
+            .with_context(|| format!("invalid configuration in {}", path.display()))?;
+        if config.lesson_mode.is_some() && config.lesson_theme.is_some() {
+            anyhow::bail!(
+                "lesson_mode and lesson_theme cannot both be set in {}; choose one",
+                path.display()
+            );
+        }
+        Ok(config)
     }
 
     pub fn path() -> Result<PathBuf> {
@@ -152,6 +167,37 @@ mod tests {
         let config = Config::from_path(&path).expect("config should load");
         assert_eq!(config.display, DisplayPolicy::Scroll);
         fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn lesson_preferences_are_parsed() {
+        let path = config_path("preferences");
+        fs::write(
+            &path,
+            "{\"lesson_theme\":\"words\",\"direction\":\"mixed\"}",
+        )
+        .expect("fixture should be written");
+        let config = Config::from_path(&path).expect("config should load");
+        assert_eq!(config.lesson_theme, Some(LessonTheme::Words));
+        assert_eq!(config.direction, Some(crate::cli::Direction::Mixed));
+        fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn conflicting_or_unknown_settings_are_rejected() {
+        for (content, expected) in [
+            (
+                "{\"lesson_mode\":\"read\",\"lesson_theme\":\"words\"}",
+                "cannot both be set",
+            ),
+            ("{\"colour\":\"never\"}", "unknown field"),
+        ] {
+            let path = config_path("rejected");
+            fs::write(&path, content).expect("fixture should be written");
+            let error = Config::from_path(&path).expect_err("config should be rejected");
+            assert!(format!("{error:#}").contains(expected), "{error:#}");
+            fs::remove_file(path).ok();
+        }
     }
 
     #[test]

@@ -9,13 +9,14 @@ use anyhow::{Result, anyhow, bail};
 use crate::cli::{Command, Deck, VocabCommand};
 use crate::content::{self, Entry};
 use crate::io::Terminal;
-use crate::lesson_state::LessonMode;
 use crate::{saved, storage, vocab};
+
+pub use lesson::Defaults;
 
 pub fn run(
     command: Option<Command>,
     source: Option<&Path>,
-    default_mode: Option<LessonMode>,
+    defaults: lesson::Defaults,
     terminal: &mut Terminal,
 ) -> Result<()> {
     let load = || match source {
@@ -36,7 +37,9 @@ pub fn run(
                     mode: None,
                     restart: false,
                     practice: false,
-                    default_mode,
+                    default_mode: defaults.mode,
+                    default_theme: defaults.theme,
+                    default_direction: defaults.direction,
                     direction: None,
                     explicit_pool: false,
                     theme: None,
@@ -68,7 +71,9 @@ pub fn run(
                     mode,
                     restart,
                     practice,
-                    default_mode,
+                    default_mode: defaults.mode,
+                    default_theme: defaults.theme,
+                    default_direction: defaults.direction,
                     direction,
                     explicit_pool,
                     theme,
@@ -168,6 +173,18 @@ fn show_config(terminal: &mut Terminal) -> Result<()> {
         config
             .lesson_mode
             .map_or("read (default)", crate::lesson_state::LessonMode::name)
+    ))?;
+    terminal.line(&format!(
+        "Lesson theme: {}",
+        config
+            .lesson_theme
+            .map_or("daily (default)", crate::lesson_state::LessonTheme::name)
+    ))?;
+    terminal.line(&format!(
+        "Direction: {}",
+        config
+            .direction
+            .map_or("en-es (default)", crate::cli::Direction::name)
     ))
 }
 

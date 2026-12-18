@@ -30,7 +30,11 @@ fn main() -> Result<()> {
     commands::run(
         cli.command,
         source.as_deref(),
-        config.lesson_mode,
+        commands::Defaults {
+            mode: config.lesson_mode,
+            theme: config.lesson_theme,
+            direction: config.direction,
+        },
         &mut terminal,
     )
 }

@@ -14,6 +14,8 @@ pub(super) fn run_session(
         restart,
         practice,
         default_mode,
+        default_theme,
+        default_direction,
         direction,
         explicit_pool,
         theme,
@@ -48,6 +50,14 @@ pub(super) fn run_session(
     }
 
     let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
+    // Configured preferences fill in for a new lesson only; a saved lesson
+    // keeps its own context.
+    let resuming = !restart && store.status()?.is_some();
+    let (direction, theme) = if resuming {
+        (direction, theme)
+    } else {
+        (direction.or(default_direction), theme.or(default_theme))
+    };
     if explicit_pool
         && !restart
         && let Some(saved) = store.status()?
