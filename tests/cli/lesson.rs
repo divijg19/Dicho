@@ -709,8 +709,20 @@ fn recall_direction_chooses_the_prompt_language() {
         .success()
         .stdout(predicate::str::contains("Write the English translation"))
         .stdout(predicate::str::contains("Custom phrase."));
+    // A resume keeps the saved direction; an explicit flag still wins.
     lesson()
-        .args(["--mode", "recall", "--direction", "es-en"])
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write the English translation"));
+    lesson()
+        .args(["--direction", "en-es"])
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write the Spanish entry"));
+    lesson()
+        .args(["--direction", "es-en"])
         .write_stdin("custom TRANSLATION\n")
         .assert()
         .success()

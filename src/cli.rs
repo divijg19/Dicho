@@ -5,7 +5,18 @@ use clap::{Args, Parser, Subcommand};
 use crate::history::EventKind;
 use crate::lesson_state::{LessonMode, LessonTheme};
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    clap::ValueEnum,
+    serde::Serialize,
+    serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
 pub enum Direction {
     /// Spanish prompt, English answer
     EsEn,
@@ -188,14 +199,9 @@ pub enum Command {
         /// Draw a new lesson from personal material (saved or vocab)
         #[arg(long, value_enum, conflicts_with = "entry", help_heading = "Start")]
         from: Option<Deck>,
-        /// Prompt language for recall and cloze
-        #[arg(
-            long,
-            value_enum,
-            default_value_t = Direction::EnEs,
-            help_heading = "Start"
-        )]
-        direction: Direction,
+        /// Prompt language for recall and cloze (default: en-es)
+        #[arg(long, value_enum, help_heading = "Start")]
+        direction: Option<Direction>,
         /// Show today's lesson state without changing it
         #[arg(
             long,

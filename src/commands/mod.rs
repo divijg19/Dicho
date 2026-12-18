@@ -37,7 +37,7 @@ pub fn run(
                     restart: false,
                     practice: false,
                     default_mode,
-                    direction: crate::cli::Direction::EnEs,
+                    direction: None,
                     explicit_pool: false,
                     theme: None,
                 },

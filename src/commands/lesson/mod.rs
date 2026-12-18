@@ -22,8 +22,8 @@ pub(super) struct Options {
     pub practice: bool,
     /// Mode from configuration for new lessons.
     pub default_mode: Option<LessonMode>,
-    /// Prompt language for recall and cloze.
-    pub direction: Direction,
+    /// Prompt language for recall and cloze, if requested explicitly.
+    pub direction: Option<Direction>,
     /// Whether an entry or deck was requested explicitly.
     pub explicit_pool: bool,
     /// Activity mix for a mixed session.

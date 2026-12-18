@@ -378,4 +378,9 @@
 - Record games solved after retries as recovered rather than incorrect, and keep them out of Repaso.
 - Count recovered activities separately in the lesson summary and keep existing outcome values readable.
 
+## v0.5.41: Preserve lesson context when resuming
+
+- Store the prompt language and entry pool with the lesson so a resume matches the original session.
+- Let an explicit direction flag override the saved one and keep older lesson files readable.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
