@@ -1,12 +1,13 @@
 //! Saved-entry state.
 
 use std::collections::HashSet;
+use std::fs::File;
 use std::path::PathBuf;
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-use crate::storage::{data_dir, load_versioned, save_versioned};
+use crate::storage::{data_dir, load_versioned, lock_state, save_versioned};
 
 const STATE_VERSION: u32 = 1;
 
@@ -27,6 +28,11 @@ impl Store {
 
     pub fn new(path: PathBuf) -> Self {
         Self { path }
+    }
+
+    /// Hold the state lock across a read-modify-write.
+    pub fn lock(&self) -> Result<File> {
+        lock_state(&self.path)
     }
 
     pub fn load(&self) -> Result<Vec<String>> {
@@ -76,6 +82,22 @@ mod tests {
         let ids = vec!["refran-001".to_owned(), "refran-001".to_owned()];
         store.save(&ids).expect("save should succeed");
         assert_eq!(store.load().expect("load should succeed").len(), 1);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn lock_is_exclusive() {
+        let dir = test_dir("lock");
+        let store = Store::new(dir.join("saved.json"));
+        let held = store.lock().expect("lock should succeed");
+        let second = File::options()
+            .read(true)
+            .write(true)
+            .open(dir.join("saved.lock"))
+            .expect("lock file should exist");
+        assert!(second.try_lock().is_err());
+        drop(held);
+        assert!(second.try_lock().is_ok());
         fs::remove_dir_all(&dir).ok();
     }
 

@@ -388,4 +388,9 @@
 - Save each Repaso outcome so an interrupted review resumes at the next activity.
 - Show review progress in status and incomplete-session messages, and require every review before completing.
 
+## v0.5.43: Protect saved and vocabulary mutations
+
+- Hold the existing state lock across saved-entry and vocabulary read-modify-write operations.
+- Keep read-only vocabulary commands lock-free and record a lesson completion event only once.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

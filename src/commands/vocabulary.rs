@@ -8,6 +8,11 @@ use super::{find_entry, print_lines};
 
 pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal) -> Result<()> {
     let store = vocab::VocabStore::new(vocab::VocabStore::default_path()?);
+    // Reads run without the lock; every mutation holds it across load and save.
+    let _lock = match &command {
+        VocabCommand::List { .. } | VocabCommand::Search { .. } | VocabCommand::Show { .. } => None,
+        _ => Some(store.lock()?),
+    };
     let mut items = store.load()?;
     match command {
         VocabCommand::Add {
