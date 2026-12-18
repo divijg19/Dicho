@@ -455,4 +455,9 @@
 - Add `direction` and `lesson_theme` preferences, rejecting conflicting or unknown keys.
 - Document the flag, saved-lesson, config, default precedence and show every setting in `dicho config`.
 
+## v0.5.56: Fit lessons to narrow and short terminals
+
+- Wrap long lesson text to the terminal width, including styled and dimmed lines.
+- Print a page normally instead of clearing when it is taller than the screen, with PTY coverage at several sizes.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

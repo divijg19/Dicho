@@ -26,14 +26,14 @@ pub fn print_detail(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
 pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Result<()> {
     terminal.heading(heading)?;
     terminal.blank()?;
-    terminal.line(&format!("  {}", entry.es))?;
-    terminal.line(&format!("  {}", entry.en))?;
+    terminal.paragraph(&format!("  {}", entry.es))?;
+    terminal.paragraph(&format!("  {}", entry.en))?;
     terminal.blank()?;
     terminal.emphasis(&format!("  Category: {}", entry.category.as_str()))?;
 
     if let Some(featured) = entry.vocabulary.first() {
         terminal.blank()?;
-        terminal.line(&format!(
+        terminal.paragraph(&format!(
             "  Featured vocabulary: {} ({})",
             featured.term, featured.meaning
         ))?;

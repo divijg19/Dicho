@@ -75,6 +75,30 @@ impl Write for SharedBuffer {
     }
 }
 
+/// Wrap text to `width` columns, keeping the first line's indentation.
+fn wrap(text: &str, width: usize) -> Vec<String> {
+    let indent = text.len() - text.trim_start().len();
+    let prefix = " ".repeat(indent);
+    let mut lines = Vec::new();
+    let mut current = prefix.clone();
+    let mut pending = false;
+    for word in text.split_whitespace() {
+        let length = word.chars().count();
+        if pending && current.chars().count() + 1 + length > width {
+            lines.push(std::mem::take(&mut current));
+            current.clone_from(&prefix);
+            pending = false;
+        }
+        if pending {
+            current.push(' ');
+        }
+        current.push_str(word);
+        pending = true;
+    }
+    lines.push(current);
+    lines
+}
+
 /// Decide whether the lesson screen can be replaced.
 fn use_redraw(display: DisplayPolicy, dumb: bool, terminal: bool) -> bool {
     if dumb || !terminal {
@@ -106,6 +130,8 @@ pub struct Terminal {
     input: Box<dyn Input>,
     output: Box<dyn Write>,
     styled: bool,
+    /// Whether output goes to a terminal whose size can be queried.
+    sized: bool,
     page: Page,
 }
 
@@ -139,6 +165,7 @@ impl Terminal {
                 dumb,
                 terminal,
             ),
+            sized: terminal,
             page: Page {
                 redraw: use_redraw(display, dumb, Self::is_interactive()),
                 ..Page::default()
@@ -156,6 +183,7 @@ impl Terminal {
             }),
             output: Box::new(buffer.clone()),
             styled: false,
+            sized: false,
             page: Page::default(),
         };
         (terminal, buffer)
@@ -164,6 +192,31 @@ impl Terminal {
     /// Whether this terminal can replace its own output.
     pub fn can_redraw(&self) -> bool {
         self.page.redraw
+    }
+
+    /// Current terminal size as (columns, rows), when output is a terminal.
+    pub fn size(&self) -> Option<(usize, usize)> {
+        if !self.sized {
+            return None;
+        }
+        terminal_size::terminal_size()
+            .map(|(width, height)| (usize::from(width.0), usize::from(height.0)))
+    }
+
+    /// Text split to the terminal width, or unchanged when it already fits.
+    fn wrapped(&self, text: &str) -> Vec<String> {
+        match self.size() {
+            Some((width, _)) if width > 2 && text.chars().count() > width => wrap(text, width),
+            _ => vec![text.to_owned()],
+        }
+    }
+
+    /// Write text, wrapping only when it is wider than the terminal.
+    pub fn paragraph(&mut self, text: &str) -> Result<()> {
+        for line in self.wrapped(text) {
+            self.write_line(&line)?;
+        }
+        Ok(())
     }
 
     /// Prefix headings with activity progress until cleared.
@@ -209,11 +262,25 @@ impl Terminal {
         let Some(buffer) = self.page.buffer.take() else {
             return Ok(());
         };
-        if !buffer.is_empty()
-            && let Err(error) = self
-                .output
+        // A page taller than the screen would lose its first lines to the
+        // clear, so print it like normal output instead.
+        let lines = buffer
+            .split(|byte| *byte == b'\n')
+            .count()
+            .saturating_sub(1);
+        let fits = self
+            .size()
+            .is_none_or(|(_, rows)| lines <= rows.saturating_sub(2));
+        let written = if buffer.is_empty() {
+            Ok(())
+        } else if fits {
+            self.output
                 .write_all(CLEAR_SCREEN.as_bytes())
                 .and_then(|()| self.output.write_all(&buffer))
+        } else {
+            self.output.write_all(&buffer)
+        };
+        if let Err(error) = written
             && error.kind() != io::ErrorKind::BrokenPipe
         {
             return Err(error.into());
@@ -261,20 +328,26 @@ impl Terminal {
     }
 
     pub fn emphasis(&mut self, text: &str) -> Result<()> {
-        if self.styled {
-            self.write_line(&format!("{BOLD}{text}{RESET}"))
-        } else {
-            self.write_line(text)
+        for line in self.wrapped(text) {
+            if self.styled {
+                self.write_line(&format!("{BOLD}{line}{RESET}"))?;
+            } else {
+                self.write_line(&line)?;
+            }
         }
+        Ok(())
     }
 
     /// Write secondary text, dimmed when styling is enabled.
     pub fn dim(&mut self, text: &str) -> Result<()> {
-        if self.styled {
-            self.write_line(&format!("{DIM}{text}{RESET}"))
-        } else {
-            self.write_line(text)
+        for line in self.wrapped(text) {
+            if self.styled {
+                self.write_line(&format!("{DIM}{line}{RESET}"))?;
+            } else {
+                self.write_line(&line)?;
+            }
         }
+        Ok(())
     }
 
     /// Write a prompt and read one line. Quit words and end of input cancel.
@@ -324,6 +397,7 @@ mod tests {
             }),
             output: Box::new(buffer.clone()),
             styled,
+            sized: false,
             page: Page {
                 redraw,
                 ..Page::default()
@@ -404,6 +478,19 @@ mod tests {
         terminal.prompt("Q:").expect("prompt");
         terminal.end_page().expect("end page");
         assert_eq!(buffer.text(), "first\nQ: ");
+    }
+
+    #[test]
+    fn wrapping_keeps_indentation_and_all_words() {
+        let text = "  El rápido zorro marrón salta sobre el perro perezoso.";
+        let lines = wrap(text, 20);
+        assert!(lines.iter().all(|line| line.chars().count() <= 20));
+        assert!(lines[0].starts_with("  El"));
+        assert!(lines[1..].iter().all(|line| line.starts_with("  ")));
+        assert_eq!(
+            lines.join(" ").split_whitespace().collect::<Vec<_>>(),
+            text.split_whitespace().collect::<Vec<_>>()
+        );
     }
 
     #[test]

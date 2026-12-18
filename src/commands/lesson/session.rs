@@ -36,12 +36,12 @@ pub(super) fn run_session(
         let direction = direction.unwrap_or_default();
         let finished = run_practice(&plan, entry, entries, pool, &date, direction, terminal)?;
         if finished == plan.len() {
-            terminal.line(&format!(
+            terminal.paragraph(&format!(
                 "Practice complete. {finished}/{} activities finished.",
                 plan.len()
             ))?;
         } else {
-            terminal.line(&format!(
+            terminal.paragraph(&format!(
                 "Practice ended after {finished}/{} activities. Run 'dicho lesson --practice' to try again.",
                 plan.len()
             ))?;
@@ -243,13 +243,13 @@ pub(super) fn incomplete(
     terminal: &mut Terminal,
 ) -> Result<()> {
     if lesson.position() == plan.len() && !lesson.missed().is_empty() && !lesson.replayed() {
-        return terminal.line(&format!(
+        return terminal.paragraph(&format!(
             "Lesson left incomplete during Repaso. {}/{} reviews finished. Run 'dicho lesson' to continue.",
             lesson.replay_outcomes().len(),
             lesson.missed().len()
         ));
     }
-    terminal.line(&format!(
+    terminal.paragraph(&format!(
         "Lesson left incomplete. {}/{} activities finished. Run 'dicho lesson' to resume.",
         lesson.position(),
         plan.len()
@@ -343,7 +343,7 @@ pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<(
             terminal.line(&activity_sequence(&lesson))?;
         }
         Some(lesson) => {
-            terminal.line(&format!(
+            terminal.paragraph(&format!(
                 "Today's lesson: in progress, {}/{} activities finished ({}). Run 'dicho lesson' to resume or 'dicho lesson --restart' to start over.",
                 lesson.position(),
                 lesson.plan().len(),

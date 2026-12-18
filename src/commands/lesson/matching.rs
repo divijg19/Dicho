@@ -26,7 +26,7 @@ pub(super) fn matching(
             if terminal.can_redraw() || (index == 0 && first) {
                 begin_activity(terminal, presentation::activity_label(LessonMode::Matching))?;
                 for (i, pair) in pairs.iter().enumerate() {
-                    terminal.line(&format!("  {}. {}", i + 1, pair.es))?;
+                    terminal.paragraph(&format!("  {}. {}", i + 1, pair.es))?;
                 }
                 terminal.blank()?;
                 for (position, &pair) in order.iter().enumerate() {
@@ -35,13 +35,13 @@ pub(super) fn matching(
                     } else {
                         &pairs[pair].en
                     };
-                    terminal.line(&format!("  {}. {label}", position + 1))?;
+                    terminal.paragraph(&format!("  {}. {label}", position + 1))?;
                 }
                 presentation::board_notice(terminal, &pairs)?;
                 terminal.blank()?;
             }
             if first || terminal.can_redraw() {
-                terminal.line(&format!("Spanish {}: {}", index + 1, current.es))?;
+                terminal.paragraph(&format!("Spanish {}: {}", index + 1, current.es))?;
             }
             first = false;
             let Some(answer) = terminal.prompt("Match with English number (q to quit):")? else {
