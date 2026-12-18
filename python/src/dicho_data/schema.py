@@ -66,6 +66,11 @@ class Report:
         }
 
 
+def _has_control(value: str) -> bool:
+    """Whether text contains bytes that terminals would interpret."""
+    return any(ord(character) < 32 or ord(character) == 127 for character in value)
+
+
 def _error(report: Report, line: int, entry_id: str, kind: str, message: str) -> None:
     report.errors.append(Finding(line, entry_id, kind, message))
 
@@ -99,6 +104,8 @@ def validate_text(text: str, source: str = "<text>") -> Report:
             value = entry.get(name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 _error(report, line_number, entry_id, "empty_field", f"{name} must not be empty")
+            if isinstance(value, str) and _has_control(value):
+                _error(report, line_number, entry_id, "control_character", f"{name} contains control characters")
 
         if entry_id and entry_id in seen:
             _error(report, line_number, entry_id, "duplicate_id", "duplicate identifier")
@@ -150,6 +157,8 @@ def validate_text(text: str, source: str = "<text>") -> Report:
                 if not isinstance(alternatives, list) or any(not isinstance(a, str) or not a.strip() for a in alternatives):
                     _error(report, line_number, entry_id, "invalid_vocabulary", "expected a list of nonempty alternatives")
                     continue
+                if any(_has_control(text) for text in [item["term"], item["meaning"], note or "", *alternatives]):
+                    _error(report, line_number, entry_id, "control_character", "vocabulary contains control characters")
                 answers = [unicodedata.normalize("NFC", a.strip()).lower() for a in [item["meaning"], *alternatives]]
                 if len(set(answers)) != len(answers):
                     _error(report, line_number, entry_id, "invalid_vocabulary", "duplicate vocabulary answer")
@@ -159,6 +168,8 @@ def validate_text(text: str, source: str = "<text>") -> Report:
             _error(report, line_number, entry_id, "invalid_tags", "tags must be a list")
         elif any(not isinstance(tag, str) or not tag.strip() for tag in tags):
             _error(report, line_number, entry_id, "invalid_tags", "tags must not be empty")
+        elif any(_has_control(tag) for tag in tags):
+            _error(report, line_number, entry_id, "control_character", "tags contain control characters")
 
         report.entries.append(entry)
 

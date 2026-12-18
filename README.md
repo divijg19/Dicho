@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.56. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.5.57. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -83,6 +83,21 @@ Lessons wrap long lines to the terminal width and print a page normally when it 
 The config file at `~/.config/dicho/config.json` can set `color` (`auto`, `always`, or `never`), `display` (`pages` or `scroll`), a default `source` path, and lesson preferences: `lesson_mode` or `lesson_theme` (not both), and `direction`. Unknown keys are rejected. For each lesson setting, an explicit flag wins, then a saved lesson, then the config value. `DICHO_CONFIG_DIR` and `XDG_CONFIG_HOME` override its location. In `auto`, redirected output is plain; `NO_COLOR` and `TERM=dumb` always disable styling.
 
 Saved entries, personal vocabulary, daily rotation, and lesson progress live in versioned local files under the XDG data directory; history is append-only and records daily encounters, lesson completions, and saved-entry changes. Daily rotation and lessons are tracked separately for each content source, and saved entries, vocabulary links and history events record their source too, so `vocab clean` only checks links from the active collection. Set `DICHO_DATA_DIR` to choose a different data location. Daily encounters are recorded once per UTC date and source.
+
+## Terminal support
+
+Styling and screen replacement are independent: colour follows `color`, `NO_COLOR` and `TERM`, while lessons only replace the screen when both streams are terminals, `TERM` is not dumb, and `display` is `pages`.
+
+| Environment | Styling | Lesson output |
+| --- | --- | --- |
+| Interactive terminal | per `color` | in-place pages |
+| `NO_COLOR` set | plain | in-place pages |
+| `TERM=dumb` | plain | append-only |
+| `display: scroll` | per `color` | append-only |
+| Redirected output | plain in `auto` | append-only, no prompt |
+| Narrow or short terminal | per `color` | wrapped text; tall pages append |
+
+Everything meaningful is written as text, not colour, so plain output loses nothing. Custom collections must not contain control characters; they are rejected when loaded.
 
 ## Commands
 

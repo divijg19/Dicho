@@ -494,6 +494,30 @@ mod tests {
     }
 
     #[test]
+    fn broken_pipe_output_is_ignored() {
+        struct Closed;
+        impl Write for Closed {
+            fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+                Err(io::Error::new(io::ErrorKind::BrokenPipe, "closed"))
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Err(io::Error::new(io::ErrorKind::BrokenPipe, "closed"))
+            }
+        }
+        let mut terminal = Terminal {
+            input: Box::new(ScriptedInput {
+                lines: std::collections::VecDeque::new(),
+            }),
+            output: Box::new(Closed),
+            styled: false,
+            sized: false,
+            page: Page::default(),
+        };
+        terminal.line("text").expect("broken pipe is ignored");
+        assert_eq!(terminal.prompt("Term:").expect("prompt"), None);
+    }
+
+    #[test]
     fn prompt_returns_a_trimmed_answer() {
         let (mut terminal, _) = Terminal::scripted(&["  hola  "]);
         assert_eq!(
