@@ -58,6 +58,7 @@ Daily use:
   dicho lesson --theme words     Change the activity mix for a new lesson
   dicho lesson --restart         Start today's lesson over
   dicho lesson --practice        Try a lesson without changing progress
+  dicho review                   Revisit what you missed in recent lessons
   dicho daily                    Show today's entry without a prompt
   After the lesson, bare dicho shows rotating encounters.
   Bare invocations with redirected input or output show entries without prompting.
@@ -258,6 +259,15 @@ pub enum Command {
         /// Try the lesson without affecting today's progress
         #[arg(long, help_heading = "Today's lesson")]
         practice: bool,
+    },
+    /// Revisit material missed in recent lessons
+    Review {
+        /// Look back this many days
+        #[arg(long, default_value_t = 7)]
+        days: u32,
+        /// Review at most this many activities
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
     },
     /// Show today's entry without a prompt
     #[command(

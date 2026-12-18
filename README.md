@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.60. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.6.0. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -76,6 +76,7 @@ Lessons wrap long lines to the terminal width and print a page normally when it 
 - An interrupted lesson resumes at the next activity. Missed activities are replayed once under `Repaso` with a different game where one fits; answers that were recovered or hinted count as finished instead.
 - `dicho lesson --status` also shows the consecutive-day streak. After completion, bare `dicho` shows rotating encounters that avoid the last ten seen items.
 - Encounters print the entry id. In a terminal they also show the save and practice commands for it, so you never have to search for the id.
+- `dicho review` revisits activities you missed (incorrect, hinted or recovered) in the last `--days` (default 7), newest first and at most `--limit` (default 5). It never changes lesson progress.
 - With redirected input or output, bare `dicho` never prompts: the first encounter on a UTC date shows the deterministic daily entry, and later encounters rotate.
 
 ## Configuration and state
@@ -109,6 +110,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | --- | --- |
 | `dicho` | Start today's lesson in a terminal, then show rotating encounters after completion |
 | `dicho lesson [--mode read\|recall\|vocabulary\|choice\|cloze\|matching\|order\|guess]` | Start a lesson in the chosen mode or restart it in the saved mode |
+| `dicho review` | Revisit activities you missed in recent lessons (`--days`, `--limit`) |
 | `dicho lesson --status` | Show today's lesson state without changing it |
 | `dicho lesson --restart [--mode <mode>]` | Discard today's lesson and start again |
 | `dicho lesson --practice [--mode <mode>]` | Try a lesson without affecting today's progress |
