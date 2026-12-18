@@ -20,10 +20,10 @@ pub(super) fn choice(
 
     let show = |terminal: &mut Terminal| {
         begin_activity(terminal, presentation::activity_label(LessonMode::Choice))?;
-        terminal.line(&format!("  {}", entry.es))?;
+        terminal.paragraph(&format!("  {}", entry.es))?;
         terminal.blank()?;
         for (index, option) in options.iter().enumerate() {
-            terminal.line(&format!("  {}. {}", index + 1, option.en))?;
+            terminal.paragraph(&format!("  {}. {}", index + 1, option.en))?;
         }
         presentation::board_notice(terminal, &options)?;
         terminal.blank()

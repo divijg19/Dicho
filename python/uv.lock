@@ -15,7 +15,7 @@ resolution-markers = [
 
 [[package]]
 name = "dicho-data"
-version = "0.5.55"
+version = "0.5.56"
 source = { editable = "." }
 dependencies = [
     { name = "pandas" },

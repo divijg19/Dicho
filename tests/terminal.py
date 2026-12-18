@@ -1,13 +1,16 @@
 """Exercise the built CLI with real terminal descriptors on Linux."""
 
 import errno
+import fcntl
 import json
 import os
 from pathlib import Path
 import pty
 import re
+import struct
 import subprocess
 import tempfile
+import termios
 import unittest
 
 
@@ -15,13 +18,15 @@ CLEAR = "\x1b[H\x1b[2J"
 
 
 def run(args, answers="", *, directory=None, stdin=True, stdout=True,
-        display="pages", term="xterm"):
+        display="pages", term="xterm", size=None):
     with tempfile.TemporaryDirectory() as temporary:
         directory = directory or temporary
         Path(directory, "config.json").write_text(json.dumps({"display": display}))
         env = dict(os.environ, DICHO_CONFIG_DIR=directory, DICHO_DATA_DIR=directory,
                    TERM=term, NO_COLOR="1")
         master, slave = pty.openpty()
+        if size:
+            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", *size, 0, 0))
         try:
             if stdin:
                 os.write(master, answers.encode())
@@ -67,6 +72,21 @@ class LessonScreens(unittest.TestCase):
         text = run(["daily"], stdout=False)
         self.assertIn("Entry: ", text)
         self.assertNotIn("Next:", text)
+
+    def test_narrow_terminal_wraps_content(self):
+        text = lesson("read", "q\n", size=(40, 40)).replace(CLEAR, "")
+        for line in text.splitlines():
+            # A prompt has no trailing newline, so later output can share its line.
+            for part in re.split(r"\(q to quit[^)]*\): ", line):
+                self.assertLessEqual(len(part), 40, part)
+
+    def test_short_terminal_appends_instead_of_clearing(self):
+        # The tall page is printed as-is; only the final one-line page clears.
+        short = lesson("read", "q\n", size=(8, 80))
+        self.assertLess(short.index("Activity 1/1"), short.index(CLEAR))
+        self.assertIn("Press Enter to finish", short)
+        tall = lesson("read", "q\n", size=(40, 80))
+        self.assertLess(tall.index(CLEAR), tall.index("Activity 1/1"))
 
     def test_word_games_keep_the_board(self):
         order = lesson("order", "0\nq\n").split(CLEAR)

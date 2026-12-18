@@ -25,7 +25,7 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
                 terminal,
                 presentation::activity_label(LessonMode::Vocabulary),
             )?;
-            terminal.line(&format!("  {}", entry.es))?;
+            terminal.paragraph(&format!("  {}", entry.es))?;
             terminal.line(&format!("  Featured term: {}", featured.term))?;
             draft_notice(terminal, entry)?;
             terminal.blank()

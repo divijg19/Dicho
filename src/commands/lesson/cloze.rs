@@ -39,9 +39,9 @@ pub(super) fn cloze(
     let Some((answer, assisted)) =
         presentation::hinted_answer(terminal, prompt, secret, |terminal| {
             begin_activity(terminal, presentation::activity_label(LessonMode::Cloze))?;
-            terminal.line(&format!("  {blanked}"))?;
+            terminal.paragraph(&format!("  {blanked}"))?;
             if direction == Direction::EnEs {
-                terminal.line(&format!("  {}", entry.en))?;
+                terminal.paragraph(&format!("  {}", entry.en))?;
             }
             draft_notice(terminal, entry)?;
             terminal.blank()
