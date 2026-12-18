@@ -1,6 +1,11 @@
 use super::*;
 
-pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Result<Option<Outcome>> {
+pub(super) fn order(
+    entry: &Entry,
+    date: &str,
+    direction: Direction,
+    terminal: &mut Terminal,
+) -> Result<Option<Outcome>> {
     let tokens: Vec<&str> = word_spans(&entry.es).map(|(_, word)| word).collect();
     if tokens.len() < 2 {
         return Ok(read_fallback(
@@ -9,6 +14,12 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
             "This entry is too short to reorder. Starting a read activity.",
         )?
         .then_some(Outcome::Done));
+    }
+    // Numbering a whole long sentence tests bookkeeping more than Spanish.
+    if tokens.len() > 20 {
+        terminal.line("This sentence is long, so here is a translation activity instead.")?;
+        terminal.blank()?;
+        return recall::recall(entry, date, direction, terminal);
     }
     let shuffled = shuffled_order(tokens.len(), &format!("{date}:{}", entry.id));
 
@@ -29,15 +40,15 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
             return Ok(None);
         };
         terminal.blank()?;
-        let Some(selection) = parse_order(&answer, tokens.len()) else {
-            if terminal.can_redraw() {
-                show(terminal)?;
+        let selection = match parse_order(&answer, tokens.len()) {
+            Ok(selection) => selection,
+            Err(message) => {
+                if terminal.can_redraw() {
+                    show(terminal)?;
+                }
+                terminal.line(&message)?;
+                continue;
             }
-            terminal.line(&format!(
-                "Enter each number from 1 to {} exactly once.",
-                tokens.len()
-            ))?;
-            continue;
         };
         let chosen: Vec<String> = selection
             .iter()
@@ -59,22 +70,33 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
     }
 }
 
-/// Parse a complete permutation of 1..=len into zero-based positions.
-fn parse_order(answer: &str, len: usize) -> Option<Vec<usize>> {
-    let numbers: Vec<usize> = answer
-        .split_whitespace()
-        .map(|part| {
-            part.parse::<usize>()
-                .ok()
-                .filter(|number| (1..=len).contains(number))
-                .map(|number| number - 1)
-        })
-        .collect::<Option<_>>()?;
+/// Parse a complete permutation of 1..=len into zero-based positions, explaining
+/// what is wrong otherwise.
+fn parse_order(answer: &str, len: usize) -> std::result::Result<Vec<usize>, String> {
+    let mut numbers = Vec::new();
+    for part in answer
+        .split([' ', ',', '\t'])
+        .filter(|part| !part.is_empty())
+    {
+        let Ok(number) = part.parse::<usize>() else {
+            return Err(format!("Use numbers only, from 1 to {len}."));
+        };
+        if !(1..=len).contains(&number) {
+            return Err(format!("{number} is out of range; use 1 to {len}."));
+        }
+        numbers.push(number - 1);
+    }
     if numbers.len() != len {
-        return None;
+        return Err(format!(
+            "Enter all {len} numbers; you gave {}.",
+            numbers.len()
+        ));
     }
     let unique: HashSet<&usize> = numbers.iter().collect();
-    (unique.len() == len).then_some(numbers)
+    if unique.len() != len {
+        return Err("Each number must appear once.".to_owned());
+    }
+    Ok(numbers)
 }
 
 #[cfg(test)]
@@ -83,11 +105,24 @@ mod tests {
 
     #[test]
     fn parse_order_accepts_only_complete_permutations() {
-        assert_eq!(parse_order("2 1 3", 3), Some(vec![1, 0, 2]));
-        assert_eq!(parse_order("1 1 3", 3), None);
-        assert_eq!(parse_order("1 2", 3), None);
-        assert_eq!(parse_order("1 2 4", 3), None);
-        assert_eq!(parse_order("a 1 2", 3), None);
+        assert_eq!(parse_order("2 1 3", 3), Ok(vec![1, 0, 2]));
+        assert_eq!(parse_order("2, 1, 3", 3), Ok(vec![1, 0, 2]));
+        assert_eq!(
+            parse_order("1 1 3", 3),
+            Err("Each number must appear once.".into())
+        );
+        assert_eq!(
+            parse_order("1 2", 3),
+            Err("Enter all 3 numbers; you gave 2.".into())
+        );
+        assert_eq!(
+            parse_order("1 2 4", 3),
+            Err("4 is out of range; use 1 to 3.".into())
+        );
+        assert_eq!(
+            parse_order("a 1 2", 3),
+            Err("Use numbers only, from 1 to 3.".into())
+        );
     }
 
     #[test]
@@ -109,17 +144,17 @@ mod tests {
 
         let (mut terminal, output) = Terminal::scripted(&["1", &answer]);
         assert_eq!(
-            order(&entry, "2026-12-11", &mut terminal).expect("order lesson"),
+            order(&entry, "2026-12-11", Direction::EnEs, &mut terminal).expect("order lesson"),
             Some(Outcome::Correct)
         );
         let output = output.text();
-        assert!(output.contains("Enter each number from 1 to 3 exactly once."));
+        assert!(output.contains("Enter all 3 numbers; you gave 1."));
         assert!(output.contains("Your order matches the reference."));
         assert!(output.contains("Reference: Uno dos tres."));
 
         let (mut terminal, output) = Terminal::scripted(&["1 2 3"]);
         assert_eq!(
-            order(&entry, "2026-12-11", &mut terminal).expect("order lesson"),
+            order(&entry, "2026-12-11", Direction::EnEs, &mut terminal).expect("order lesson"),
             Some(Outcome::Incorrect)
         );
         assert!(
