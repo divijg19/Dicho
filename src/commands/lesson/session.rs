@@ -182,6 +182,59 @@ pub(super) fn run_activity(
     outcome
 }
 
+/// Revisit material missed in recent lessons.
+pub(crate) fn review(
+    days: u32,
+    limit: usize,
+    entries: &[Entry],
+    pool: &[Entry],
+    source: Option<&Path>,
+    terminal: &mut Terminal,
+) -> Result<()> {
+    let date = daily::today()?;
+    let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
+    let weak = store.weak(days)?;
+    let chosen: Vec<(WeakActivity, &Entry)> = weak
+        .into_iter()
+        .filter_map(|item| {
+            entries
+                .iter()
+                .find(|entry| entry.id == item.entry_id)
+                .map(|entry| (item, entry))
+        })
+        .take(limit.max(1))
+        .collect();
+    if chosen.is_empty() {
+        return terminal.line(&format!(
+            "Nothing to review from the last {days} days. Finish a lesson first."
+        ));
+    }
+    let total = chosen.len();
+    let (mut finished, mut correct) = (0, 0);
+    for (index, (item, entry)) in chosen.iter().enumerate() {
+        let outcome = run_activity(
+            item.activity,
+            index,
+            total,
+            entry,
+            entries,
+            pool,
+            &item.date,
+            item.direction,
+            terminal,
+        )?;
+        let Some(outcome) = outcome else {
+            break;
+        };
+        finished += 1;
+        if matches!(outcome, Outcome::Correct | Outcome::Assisted) {
+            correct += 1;
+        }
+        terminal.blank()?;
+    }
+    terminal.line(&format!("Review complete. {correct}/{finished} correct."))
+}
+
 /// A different activity for reviewing a missed one.
 pub(super) fn repaso(activity: LessonMode) -> LessonMode {
     match activity {

@@ -480,4 +480,9 @@
 - Finish the v0.5.x learner-experience roadmap with a full activity, theme and deck audit.
 - Record the completed v0.5 scope in the roadmap; review sessions and learning history begin in v0.6.
 
+## v0.6.0: Start review sessions
+
+- Add `dicho review` to revisit missed, hinted or recovered activities from recent lessons.
+- Collect weak activities per content source, newest first and deduplicated, and run them with their saved prompt language.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

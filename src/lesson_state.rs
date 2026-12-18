@@ -248,6 +248,15 @@ impl Lesson {
     }
 }
 
+/// A finished activity that was not answered independently, for review.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WeakActivity {
+    pub entry_id: String,
+    pub activity: LessonMode,
+    pub direction: Direction,
+    pub date: String,
+}
+
 #[derive(Default, Serialize, Deserialize)]
 struct LessonState {
     // Date, then source. A lesson finishing after midnight updates its start date.
@@ -517,6 +526,46 @@ impl LessonStore {
         let result = change(lesson)?;
         save_versioned(&self.path, STATE_VERSION, &state)?;
         Ok(result)
+    }
+
+    /// Weakest finished activities in the last `days`, newest first and
+    /// deduplicated by entry and activity.
+    pub fn weak(&self, days: u32) -> Result<Vec<WeakActivity>> {
+        let state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let mut cutoff = self.date.clone();
+        for _ in 1..days.max(1) {
+            match crate::daily::previous_date(&cutoff) {
+                Some(previous) => cutoff = previous,
+                None => break,
+            }
+        }
+        let mut seen: Vec<(String, LessonMode)> = Vec::new();
+        let mut found = Vec::new();
+        for (date, lessons) in state.days.iter().rev() {
+            if *date < cutoff {
+                break;
+            }
+            let Some(lesson) = lessons.get(&self.source) else {
+                continue;
+            };
+            for (activity, outcome) in lesson.plan().into_iter().zip(&lesson.outcomes) {
+                let weak = matches!(
+                    outcome,
+                    Outcome::Incorrect | Outcome::Assisted | Outcome::Recovered
+                );
+                let pair = (lesson.entry_id.clone(), activity);
+                if weak && !seen.contains(&pair) {
+                    seen.push(pair);
+                    found.push(WeakActivity {
+                        entry_id: lesson.entry_id.clone(),
+                        activity,
+                        direction: lesson.direction(),
+                        date: date.clone(),
+                    });
+                }
+            }
+        }
+        Ok(found)
     }
 
     fn lock(&self) -> Result<File> {
@@ -797,6 +846,39 @@ mod tests {
 
         let skipped = LessonStore::new(&dir, "2026-12-06".to_owned(), None).unwrap();
         assert_eq!(skipped.streak().unwrap(), 0);
+        fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn weak_activities_are_newest_first_and_deduplicated() {
+        let dir = std::env::temp_dir().join(format!("dicho-lesson-weak-{}", std::process::id()));
+        let entries = content::load().expect("embedded content");
+        let pool = entries[..1].to_vec();
+        for (date, outcome) in [
+            ("2026-12-01", Outcome::Incorrect),
+            ("2026-12-02", Outcome::Assisted),
+            ("2026-12-03", Outcome::Correct),
+        ] {
+            let store = LessonStore::new(&dir, date.to_owned(), None).unwrap();
+            let (lesson, _) = store
+                .start(
+                    &entries,
+                    &pool,
+                    Some(LessonMode::Recall),
+                    None,
+                    None,
+                    Direction::EsEn,
+                )
+                .unwrap();
+            store.record(&lesson, outcome).unwrap();
+        }
+        let store = LessonStore::new(&dir, "2026-12-03".to_owned(), None).unwrap();
+        let weak = store.weak(7).unwrap();
+        assert_eq!(weak.len(), 1);
+        assert_eq!(weak[0].date, "2026-12-02");
+        assert_eq!(weak[0].activity, LessonMode::Recall);
+        assert_eq!(weak[0].direction, Direction::EsEn);
+        assert_eq!(store.weak(1).unwrap(), [] as [WeakActivity; 0]);
         fs::remove_dir_all(dir).ok();
     }
 

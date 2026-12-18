@@ -159,6 +159,7 @@ pub(super) fn run(
         Command::History { .. }
         | Command::Unsave { .. }
         | Command::Lesson { .. }
+        | Command::Review { .. }
         | Command::Vocab { .. }
         | Command::Config => {
             unreachable!("command is handled separately by the dispatcher")

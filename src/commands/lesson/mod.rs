@@ -11,7 +11,9 @@ use crate::content;
 use crate::content::{Entry, TranslationStatus};
 use crate::display::draft_notice;
 use crate::io::Terminal;
-use crate::lesson_state::{Lesson, LessonMode, LessonStore, LessonTheme, Outcome, session_plan};
+use crate::lesson_state::{
+    Lesson, LessonMode, LessonStore, LessonTheme, Outcome, WeakActivity, session_plan,
+};
 use crate::{daily, display, history, id, search, storage};
 
 use super::entries;
@@ -62,7 +64,7 @@ mod vocabulary;
 use coach::*;
 use session::*;
 
-pub(super) use session::status;
+pub(super) use session::{review, status};
 pub(super) use vocabulary::hinted_gloss;
 
 pub(super) fn run(

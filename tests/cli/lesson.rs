@@ -849,6 +849,51 @@ fn themes_choose_the_activity_mix_and_status_names_them() {
 }
 
 #[test]
+fn review_revisits_missed_activities() {
+    let dir = temp_data_dir("lesson-review");
+    let source = dir.join("collection.jsonl");
+    write_source(&source, "review-entry");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .args(["lesson", "--source"])
+            .arg(&source)
+            .args(args);
+        command
+    };
+    command(&["--mode", "recall"])
+        .write_stdin("wrong answer\n")
+        .assert()
+        .success();
+
+    let mut review = dicho();
+    review
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["review", "--source"])
+        .arg(&source);
+    review
+        .write_stdin("Custom phrase.\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Recuerda"))
+        .stdout(predicate::str::contains("Review complete. 1/1 correct."));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn review_without_missed_work_says_so() {
+    let dir = temp_data_dir("lesson-review-empty");
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .arg("review")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Nothing to review"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn hint_use_appears_in_the_summary() {
     let dir = temp_data_dir("lesson-hint-summary");
     let source = dir.join("collection.jsonl");
