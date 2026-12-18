@@ -368,4 +368,9 @@
 - Accept complete meanings and explicit alternatives in vocabulary and English cloze answers.
 - Separate notes and alternative meanings in 40 glosses and keep them searchable.
 
+## v0.5.39: Improve answer feedback and hint progression
+
+- Skip leading punctuation in hints, handle one-letter answers, and pluralize the letter count.
+- Name the matching option by number in choice feedback and label the Spanish word in cloze prompts.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

@@ -56,7 +56,7 @@ fn choice_restarts_with_the_same_options_and_completes_on_a_nonmatching_choice()
         .stdout(predicate::str::contains("Choose 1-2").count(5))
         .stdout(predicate::str::contains("Review 1/1"))
         .stdout(predicate::str::contains(
-            "Your choice differs from the reference.",
+            "Not quite. The matching option is",
         ))
         .stdout(predicate::str::contains(format!("Reference: {reference}")))
         .stdout(predicate::str::contains("Repaso"))

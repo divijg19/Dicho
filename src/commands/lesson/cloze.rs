@@ -30,7 +30,7 @@ pub(super) fn cloze(
             featured.meaning.as_str(),
         ),
         Direction::EnEs => (
-            "Fill the missing word (q to quit, ? for a hint):",
+            "Fill in the missing Spanish word (q to quit, ? for a hint):",
             featured.term.as_str(),
         ),
         Direction::Mixed => unreachable!("direction is resolved"),

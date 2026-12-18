@@ -46,9 +46,12 @@ pub(super) fn choice(
         };
         let matched = number == correct + 1;
         if matched {
-            terminal.line("Your choice matches the reference.")?;
+            terminal.line(&format!("Correct: option {number}."))?;
         } else {
-            terminal.line("Your choice differs from the reference.")?;
+            terminal.line(&format!(
+                "Not quite. The matching option is {}.",
+                correct + 1
+            ))?;
         }
         reveal(terminal, &entry.en)?;
         draft_notice(terminal, entry)?;
@@ -129,7 +132,11 @@ mod tests {
                 .unwrap()
                 .is_some()
         );
-        assert!(output.text().contains("Your choice matches the reference."));
+        assert!(
+            output
+                .text()
+                .contains(&format!("Correct: option {number}."))
+        );
         assert!(output.text().contains("Reference: The reference."));
     }
 

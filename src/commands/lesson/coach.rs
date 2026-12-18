@@ -128,24 +128,22 @@ pub(super) fn word_spans(text: &str) -> impl Iterator<Item = ((usize, usize), &s
 
 pub(super) fn hint(term: &str, level: usize) -> String {
     let characters: Vec<char> = term.chars().collect();
+    let first = characters.iter().position(|c| c.is_alphabetic());
+    let last = characters.iter().rposition(|c| c.is_alphabetic());
+    let letters = characters.iter().filter(|c| c.is_alphabetic()).count();
+    let noun = if letters == 1 { "letter" } else { "letters" };
     match level {
         1 => format!(
-            "Starts with '{}' and has {} letters.",
-            characters[0],
-            characters
-                .iter()
-                .filter(|character| character.is_alphabetic())
-                .count()
+            "Starts with '{}' and has {letters} {noun}.",
+            first.map_or(characters[0], |index| characters[index])
         ),
         2 => {
             let pattern: String = characters
                 .iter()
                 .enumerate()
                 .map(|(index, character)| {
-                    if index == 0 || index + 1 == characters.len() {
+                    if !character.is_alphabetic() || Some(index) == first || Some(index) == last {
                         *character
-                    } else if character.is_whitespace() {
-                        ' '
                     } else {
                         '_'
                     }
@@ -153,6 +151,7 @@ pub(super) fn hint(term: &str, level: usize) -> String {
                 .collect();
             format!("Pattern: {pattern}")
         }
+        _ if characters.len() == 1 => format!("It has {letters} {noun}."),
         _ => {
             let revealed: String = characters
                 .iter()
@@ -219,7 +218,10 @@ mod tests {
         assert_eq!(hint("El día.", 1), "Starts with 'E' and has 5 letters.");
         assert_eq!(hint("casa", 2), "Pattern: c__a");
         assert_eq!(hint("casa", 3), "It begins with 'ca'.");
-        assert_eq!(hint("a", 3), "It begins with 'a'.");
+        assert_eq!(hint("a", 3), "It has 1 letter.");
         assert_eq!(hint("ab", 3), "It begins with 'a'.");
+        assert_eq!(hint("¡Hola!", 1), "Starts with 'H' and has 4 letters.");
+        assert_eq!(hint("¿Qué?", 2), "Pattern: ¿Q_é?");
+        assert_eq!(hint("...", 1), "Starts with '.' and has 0 letters.");
     }
 }
