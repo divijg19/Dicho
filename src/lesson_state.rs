@@ -30,6 +30,14 @@ pub enum LessonMode {
 }
 
 impl LessonMode {
+    /// Parse the stable name used in state files and the CLI.
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::value_variants()
+            .iter()
+            .copied()
+            .find(|mode| mode.name() == name)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Self::Read => "read",

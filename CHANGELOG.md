@@ -495,4 +495,9 @@
 - Add `review --mode` to focus one activity and `--list` to preview the queue.
 - Record finished reviews in history so they can be filtered with `history --kind review`.
 
+## v0.6.3: Schedule reviews by confidence
+
+- Keep spaced review cards per source in `review.json` and include due cards in the review queue.
+- Move correct answers forward, repeat hinted or recovered ones, and reset after a mistake.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
