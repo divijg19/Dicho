@@ -93,13 +93,21 @@ pub fn run(
             search,
             saved,
             entry,
-        } => list(&items, search, saved, entry, terminal)?,
+            paging,
+        } => list(&items, search, saved, entry, &paging, terminal)?,
         // `vocab search <query>` is shorthand for `vocab list --search <query>`.
         VocabCommand::Search { query } => {
             if query.trim().is_empty() {
                 bail!("vocabulary search query must not be empty");
             }
-            list(&items, Some(query), false, None, terminal)?;
+            list(
+                &items,
+                Some(query),
+                false,
+                None,
+                &crate::cli::Paging::default(),
+                terminal,
+            )?;
         }
         VocabCommand::Show { id } => {
             let item = items
@@ -242,6 +250,7 @@ fn list(
     search: Option<String>,
     saved: bool,
     entry: Option<String>,
+    paging: &crate::cli::Paging,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
     let mut shown: Vec<&vocab::VocabItem> = items.iter().collect();
@@ -255,10 +264,28 @@ fn list(
         shown.retain(|item| item.linked_to(&entry));
     }
     shown.sort_by_key(|item| vocab::sort_key(item));
+    let total = shown.len();
+    if total == 0 {
+        return terminal.line("No vocabulary items.");
+    }
+    let shown: Vec<&vocab::VocabItem> = shown
+        .into_iter()
+        .skip(paging.offset)
+        .take(paging.limit.unwrap_or(usize::MAX))
+        .collect();
     if shown.is_empty() {
-        terminal.line("No vocabulary items.")?;
-    } else {
-        print_lines(terminal, shown.into_iter().map(vocab::line))?;
+        return terminal.line(&format!(
+            "No vocabulary items at offset {} ({total} available).",
+            paging.offset
+        ));
+    }
+    print_lines(terminal, shown.iter().copied().map(vocab::line))?;
+    if paging.limit.is_some() || paging.offset > 0 {
+        terminal.line(&format!(
+            "Showing {}-{} of {total} items.",
+            paging.offset + 1,
+            paging.offset + shown.len()
+        ))?;
     }
     Ok(())
 }

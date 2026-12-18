@@ -1,6 +1,31 @@
 use super::*;
 
 #[test]
+fn vocab_list_pages_results() {
+    let dir = temp_data_dir("vocab-paging");
+    for (term, meaning) in [("uno", "one"), ("dos", "two"), ("tres", "three")] {
+        dicho()
+            .env("DICHO_DATA_DIR", &dir)
+            .args(["vocab", "add", term, "--meaning", meaning])
+            .assert()
+            .success();
+    }
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["vocab", "list", "--limit", "2"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Showing 1-2 of 3 items."));
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["vocab", "list", "--offset", "2"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Showing 3-3 of 3 items."));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn vocab_add_list_search_show_and_remove() {
     let dir = temp_data_dir("vocab-round-trip");
     let added = dicho()

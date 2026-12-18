@@ -2,7 +2,7 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::cli::{Command, Filters};
+use crate::cli::{Command, Filters, Paging};
 use crate::content::Entry;
 use crate::{browse, daily, daily_state, display, filter, history, io, saved, search, vocab};
 
@@ -83,8 +83,12 @@ pub(super) fn run(
             display::print_entry(terminal, entry, "Random Spanish")?;
             show_next_steps(entry, source, terminal)?;
         }
-        Command::Browse { saved, filters } => {
-            list_entries(entries, &filters, saved, source, terminal)?;
+        Command::Browse {
+            saved,
+            paging,
+            filters,
+        } => {
+            list_entries(entries, &filters, saved, &paging, source, terminal)?;
         }
         Command::Show { id } => {
             let entry = find_entry(entries, &id)?;
@@ -113,6 +117,8 @@ pub(super) fn run(
         Command::Search {
             query,
             substring,
+            saved,
+            paging,
             filters,
         } => {
             let query = search::Query::parse(&query.join(" "), substring);
@@ -127,11 +133,7 @@ pub(super) fn run(
                 .map(|(_, entry)| entry.clone())
                 .collect();
             let found = filter::apply(&found, &filters)?;
-            if found.is_empty() {
-                terminal.line("No entries match.")?;
-            } else {
-                print_lines(terminal, browse::browse_lines(&found))?;
-            }
+            print_entries(found, saved, &paging, source, terminal)?;
         }
         Command::Save { id } => {
             find_entry(entries, &id)?;
@@ -146,7 +148,14 @@ pub(super) fn run(
             }
         }
         // `dicho saved` is the old spelling of `dicho browse --saved`.
-        Command::Saved => list_entries(entries, &Filters::default(), true, source, terminal)?,
+        Command::Saved => list_entries(
+            entries,
+            &Filters::default(),
+            true,
+            &Paging::default(),
+            source,
+            terminal,
+        )?,
         Command::History { .. }
         | Command::Unsave { .. }
         | Command::Lesson { .. }
@@ -192,26 +201,51 @@ fn list_entries(
     entries: &[Entry],
     filters: &Filters,
     only_saved: bool,
+    paging: &Paging,
     source: Option<&Path>,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
     let found = filter::apply(entries, filters)?;
-    let found = if only_saved {
+    print_entries(found, only_saved, paging, source, terminal)
+}
+
+/// Apply the saved filter, then print one page of results.
+fn print_entries(
+    mut found: Vec<Entry>,
+    only_saved: bool,
+    paging: &Paging,
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
+    if only_saved {
         let ids = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
         if ids.is_empty() {
             return terminal.line("No saved entries.");
         }
-        found
-            .into_iter()
-            .filter(|entry| ids.contains(&entry.id))
-            .collect()
-    } else {
-        found
-    };
-    if found.is_empty() {
-        terminal.line("No entries match.")?;
-    } else {
-        print_lines(terminal, browse::browse_lines(&found))?;
+        found.retain(|entry| ids.contains(&entry.id));
+    }
+    let total = found.len();
+    if total == 0 {
+        return terminal.line("No entries match. Try fewer filters or 'dicho browse'.");
+    }
+    let shown: Vec<Entry> = found
+        .into_iter()
+        .skip(paging.offset)
+        .take(paging.limit.unwrap_or(usize::MAX))
+        .collect();
+    if shown.is_empty() {
+        return terminal.line(&format!(
+            "No entries at offset {} ({total} available).",
+            paging.offset
+        ));
+    }
+    print_lines(terminal, browse::browse_lines(&shown))?;
+    if paging.limit.is_some() || paging.offset > 0 {
+        terminal.line(&format!(
+            "Showing {}-{} of {total} entries.",
+            paging.offset + 1,
+            paging.offset + shown.len()
+        ))?;
     }
     Ok(())
 }
