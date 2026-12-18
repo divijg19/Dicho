@@ -26,6 +26,15 @@ pub struct Defaults {
     pub direction: Option<Direction>,
 }
 
+/// How a review invocation should behave.
+#[derive(Clone, Copy, Default)]
+pub(super) struct ReviewOptions {
+    pub days: u32,
+    pub limit: usize,
+    pub mode: Option<LessonMode>,
+    pub list: bool,
+}
+
 /// How a lesson invocation should behave.
 #[derive(Clone, Copy)]
 #[allow(clippy::struct_excessive_bools)]

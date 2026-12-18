@@ -268,6 +268,12 @@ pub enum Command {
         /// Review at most this many activities
         #[arg(long, default_value_t = 5)]
         limit: usize,
+        /// Only review this activity
+        #[arg(long, value_enum)]
+        mode: Option<LessonMode>,
+        /// List what would be reviewed without starting
+        #[arg(long)]
+        list: bool,
     },
     /// Show today's entry without a prompt
     #[command(

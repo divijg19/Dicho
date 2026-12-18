@@ -16,10 +16,17 @@ pub enum EventKind {
     Lesson,
     Save,
     Unsave,
+    Review,
 }
 
 impl EventKind {
-    pub const ALL: [Self; 4] = [Self::Daily, Self::Lesson, Self::Save, Self::Unsave];
+    pub const ALL: [Self; 5] = [
+        Self::Daily,
+        Self::Lesson,
+        Self::Save,
+        Self::Unsave,
+        Self::Review,
+    ];
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -27,6 +34,7 @@ impl EventKind {
             Self::Lesson => "lesson",
             Self::Save => "save",
             Self::Unsave => "unsave",
+            Self::Review => "review",
         }
     }
 }
@@ -194,6 +202,7 @@ mod tests {
         assert_eq!(EventKind::Lesson.as_str(), "lesson");
         assert_eq!(EventKind::Save.as_str(), "save");
         assert_eq!(EventKind::Unsave.as_str(), "unsave");
+        assert_eq!(EventKind::Review.as_str(), "review");
     }
 
     #[test]

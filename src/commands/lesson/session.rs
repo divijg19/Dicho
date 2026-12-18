@@ -184,18 +184,24 @@ pub(super) fn run_activity(
 
 /// Revisit material missed in recent lessons.
 pub(crate) fn review(
-    days: u32,
-    limit: usize,
+    options: ReviewOptions,
     entries: &[Entry],
     pool: &[Entry],
     source: Option<&Path>,
     terminal: &mut Terminal,
 ) -> Result<()> {
+    let ReviewOptions {
+        days,
+        limit,
+        mode,
+        list,
+    } = options;
     let date = daily::today()?;
     let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
     let weak = store.weak(days)?;
     let chosen: Vec<(WeakActivity, &Entry)> = weak
         .into_iter()
+        .filter(|item| mode.is_none_or(|mode| item.activity == mode))
         .filter_map(|item| {
             entries
                 .iter()
@@ -209,8 +215,20 @@ pub(crate) fn review(
             "Nothing to review from the last {days} days. Finish a lesson first."
         ));
     }
+    if list {
+        for (item, _) in &chosen {
+            terminal.line(&format!(
+                "  {}  {}  {}",
+                item.entry_id,
+                item.activity.name(),
+                item.date
+            ))?;
+        }
+        return Ok(());
+    }
     let total = chosen.len();
     let (mut finished, mut correct) = (0, 0);
+    let mut recorded: Vec<String> = Vec::new();
     for (index, (item, entry)) in chosen.iter().enumerate() {
         let outcome = run_activity(
             item.activity,
@@ -229,6 +247,13 @@ pub(crate) fn review(
         finished += 1;
         if matches!(outcome, Outcome::Correct | Outcome::Assisted) {
             correct += 1;
+        }
+        if !recorded.contains(&item.entry_id) {
+            recorded.push(item.entry_id.clone());
+            if let Err(error) = history::append(history::EventKind::Review, &item.entry_id, source)
+            {
+                terminal.line(&format!("History was not updated: {error}"))?;
+            }
         }
         terminal.blank()?;
     }
