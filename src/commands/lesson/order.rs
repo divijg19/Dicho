@@ -13,7 +13,7 @@ pub(super) fn order(entry: &Entry, date: &str, terminal: &mut Terminal) -> Resul
     let shuffled = shuffled_order(tokens.len(), &format!("{date}:{}", entry.id));
 
     let show = |terminal: &mut Terminal| {
-        begin_activity(terminal, "Daily Spanish Ordena")?;
+        begin_activity(terminal, presentation::activity_label(LessonMode::Order))?;
         terminal.line("Put the words back in order.")?;
         terminal.blank()?;
         for (position, index) in shuffled.iter().enumerate() {

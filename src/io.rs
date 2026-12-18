@@ -372,12 +372,14 @@ mod tests {
     fn heading_includes_activity_progress() {
         let (mut terminal, buffer) = Terminal::scripted(&[]);
         terminal.set_progress(Some((1, 3)));
-        terminal.heading("Daily Spanish choice").expect("heading");
+        terminal
+            .heading("Elige · Choose the translation")
+            .expect("heading");
         terminal.set_progress(None);
         terminal.heading("Repaso").expect("heading");
         assert_eq!(
             buffer.text(),
-            "Activity 2/3: Daily Spanish choice\nRepaso\n"
+            "Activity 2/3: Elige · Choose the translation\nRepaso\n"
         );
     }
 

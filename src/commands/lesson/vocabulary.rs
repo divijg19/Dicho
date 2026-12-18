@@ -17,7 +17,10 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
     let prompt = "What does the term mean in English? (q to quit, ? for a hint):";
     let Some((answer, assisted)) =
         presentation::hinted_answer(terminal, prompt, &featured.meaning, |terminal| {
-            begin_activity(terminal, "Daily Spanish vocabulary")?;
+            begin_activity(
+                terminal,
+                presentation::activity_label(LessonMode::Vocabulary),
+            )?;
             terminal.line(&format!("  {}", entry.es))?;
             terminal.line(&format!("  Featured term: {}", featured.term))?;
             draft_notice(terminal, entry)?;

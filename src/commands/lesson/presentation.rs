@@ -1,5 +1,20 @@
 use super::*;
 
+/// Spanish-first name for an activity, with a short English cue.
+pub(super) fn activity_label(mode: LessonMode) -> &'static str {
+    match mode {
+        LessonMode::Read => "Lectura · Read",
+        LessonMode::Recall => "Recuerda · Translate",
+        LessonMode::Vocabulary => "Vocabulario · Recall the meaning",
+        LessonMode::Choice => "Elige · Choose the translation",
+        LessonMode::Cloze => "Completa · Fill the gap",
+        LessonMode::Matching => "Empareja · Match the pairs",
+        LessonMode::Order => "Ordena · Rebuild the sentence",
+        LessonMode::Guess => "Adivina · Guess the word",
+        LessonMode::Mixed => "Lección · Lesson",
+    }
+}
+
 pub(super) fn board_notice(terminal: &mut Terminal, entries: &[&Entry]) -> Result<()> {
     if let Some(draft) = entries
         .iter()

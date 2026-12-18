@@ -23,7 +23,7 @@ pub(super) fn recall(
 
     let Some((answer, assisted)) =
         presentation::hinted_answer(terminal, prompt, reference, |terminal| {
-            begin_activity(terminal, "Daily Spanish recall")?;
+            begin_activity(terminal, presentation::activity_label(LessonMode::Recall))?;
             terminal.line(&format!("  {shown}"))?;
             draft_notice(terminal, entry)?;
             terminal.blank()
