@@ -771,6 +771,17 @@ fn lesson_decks_and_explicit_entries_choose_new_lessons() {
             "already in progress with entry refran-002",
         ));
 
+    // Saved or linked ids that the loaded collection lacks are named distinctly.
+    let other = dir.join("other.jsonl");
+    write_source(&other, "other-entry");
+    command()
+        .args(["lesson", "--from", "saved", "--source"])
+        .arg(&other)
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "Saved entries are not in this collection",
+        ));
     command()
         .args(["lesson", "--from", "vocab"])
         .assert()

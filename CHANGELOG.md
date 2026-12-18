@@ -398,4 +398,10 @@
 - Record saved entries, vocabulary links and history events with their content source.
 - Keep legacy unqualified references visible and safe, and restrict `vocab clean` to the active collection.
 
+## v0.5.45: Improve recovery from invalid and stale state
+
+- Validate lesson progress against its activities and point to the state file and restart.
+- Distinguish empty decks from saved or linked entries missing in the loaded collection.
+- Keep history failures from hiding a completed save, unsave or lesson.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

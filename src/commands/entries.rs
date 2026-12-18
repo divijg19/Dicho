@@ -112,8 +112,10 @@ pub(super) fn run(
             find_entry(entries, &id)?;
             let store = saved::Store::new(saved::Store::default_path()?);
             if store.add(source, &id)? {
-                history::append(history::EventKind::Save, &id, source)?;
                 terminal.line(&format!("Saved {id}."))?;
+                if let Err(error) = history::append(history::EventKind::Save, &id, source) {
+                    terminal.line(&format!("History was not updated: {error}"))?;
+                }
             } else {
                 terminal.line(&format!("Already saved {id}."))?;
             }
@@ -134,8 +136,10 @@ pub(super) fn run(
 pub(super) fn unsave(id: &str, source: Option<&Path>, terminal: &mut io::Terminal) -> Result<()> {
     let store = saved::Store::new(saved::Store::default_path()?);
     if store.remove(source, id)? {
-        history::append(history::EventKind::Unsave, id, source)?;
         terminal.line(&format!("Removed {id}."))?;
+        if let Err(error) = history::append(history::EventKind::Unsave, id, source) {
+            terminal.line(&format!("History was not updated: {error}"))?;
+        }
     } else {
         terminal.line(&format!("No saved entry with id '{id}'."))?;
     }
