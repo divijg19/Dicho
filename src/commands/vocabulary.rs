@@ -4,7 +4,7 @@ use anyhow::{Result, anyhow, bail};
 
 use crate::cli::VocabCommand;
 use crate::content::Entry;
-use crate::{daily, io, storage, vocab};
+use crate::{daily, io, search, storage, vocab};
 
 use super::{find_entry, print_lines};
 
@@ -30,7 +30,43 @@ pub fn run(
             example,
             notes,
             entry_ids,
+            from_entry,
+            term_filter,
         } => {
+            let mut captured = None;
+            let (term, meaning, example) = if let Some(entry_id) = from_entry {
+                let entry = find_entry(entries, &entry_id)?;
+                let featured = match &term_filter {
+                    Some(wanted) => entry
+                        .vocabulary
+                        .iter()
+                        .find(|item| search::fold(&item.term) == search::fold(wanted))
+                        .ok_or_else(|| {
+                            anyhow!(
+                                "no featured term '{wanted}'; available: {}",
+                                entry
+                                    .vocabulary
+                                    .iter()
+                                    .map(|item| item.term.as_str())
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            )
+                        })?,
+                    None => &entry.vocabulary[0],
+                };
+                captured = Some(entry_id);
+                (
+                    featured.term.clone(),
+                    featured.meaning.clone(),
+                    example.or_else(|| Some(entry.es.clone())),
+                )
+            } else {
+                (
+                    term.unwrap_or_default(),
+                    meaning.unwrap_or_default(),
+                    example,
+                )
+            };
             let term = term.trim().to_owned();
             let meaning = meaning.trim().to_owned();
             if term.is_empty() {
@@ -44,6 +80,7 @@ pub fn run(
             }
             let links: Vec<vocab::EntryLink> = entry_ids
                 .into_iter()
+                .chain(captured)
                 .map(|id| vocab::EntryLink {
                     source: key.clone(),
                     id,
