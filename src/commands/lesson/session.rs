@@ -315,7 +315,7 @@ pub(super) fn play(
         LessonMode::Vocabulary => vocabulary::vocabulary(entry, terminal),
         LessonMode::Choice => choice::choice(entry, entries, date, terminal),
         LessonMode::Cloze => cloze::cloze(entry, date, direction, terminal),
-        LessonMode::Matching => matching::matching(entry, pool, date, terminal),
+        LessonMode::Matching => matching::matching(entry, entries, pool, date, terminal),
         LessonMode::Order => order::order(entry, date, terminal),
         LessonMode::Guess => guess::guess(entry, terminal),
         LessonMode::Mixed => unreachable!("mixed lessons run a plan of activities"),

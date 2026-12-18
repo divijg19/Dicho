@@ -64,20 +64,41 @@ pub(super) fn choice(
     Ok(None)
 }
 
-/// The reference followed by up to two distinct alternatives.
+/// The reference followed by up to two distinct alternatives. Alternatives
+/// that are near-identical to the reference are only used when nothing else
+/// exists, so a choice is always a real decision.
 fn choice_options<'a>(entry: &'a Entry, entries: &'a [Entry], date: &str) -> Vec<&'a Entry> {
-    let mut options = vec![entry];
-    let mut seen = HashSet::from([translation_key(&entry.en)]);
+    let reference = translation_key(&entry.en);
+    let mut seen = HashSet::from([reference.clone()]);
     let start = id::fnv1a(&format!("{date}:{}:options", entry.id)) as usize % entries.len();
-    options.extend(
-        (0..entries.len())
-            .map(|offset| &entries[(start + offset) % entries.len()])
-            .filter(|candidate| {
-                candidate.id != entry.id && seen.insert(translation_key(&candidate.en))
-            })
-            .take(2),
-    );
+    let candidates: Vec<&Entry> = (0..entries.len())
+        .map(|offset| &entries[(start + offset) % entries.len()])
+        .filter(|candidate| candidate.id != entry.id && seen.insert(translation_key(&candidate.en)))
+        .collect();
+    let reference_words = gloss_words(&reference);
+    let (near, far): (Vec<&Entry>, Vec<&Entry>) = candidates.into_iter().partition(|candidate| {
+        let words = gloss_words(&translation_key(&candidate.en));
+        let shared = reference_words
+            .iter()
+            .zip(&words)
+            .take_while(|(left, right)| left == right)
+            .count();
+        shared >= 2 && shared == reference_words.len().min(words.len())
+    });
+    let mut options = vec![entry];
+    options.extend(far.into_iter().take(2));
+    if options.len() < 2 {
+        options.extend(near.into_iter().take(1));
+    }
     options
+}
+
+/// Words of a translation without punctuation, for near-duplicate checks.
+fn gloss_words(key: &str) -> Vec<String> {
+    key.split_whitespace()
+        .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()).to_owned())
+        .filter(|word| !word.is_empty())
+        .collect()
 }
 
 pub(super) fn translation_key(text: &str) -> String {
@@ -138,6 +159,22 @@ mod tests {
                 .contains(&format!("Correct: option {number}."))
         );
         assert!(output.text().contains("Reference: The reference."));
+    }
+
+    #[test]
+    fn choice_avoids_near_identical_translations() {
+        let mut entries: Vec<_> = content::load()
+            .expect("embedded content")
+            .into_iter()
+            .take(3)
+            .collect();
+        entries[0].en = "Better late than never.".to_owned();
+        entries[1].en = "Better late than never at all.".to_owned();
+        entries[2].en = "Practice makes perfect.".to_owned();
+        let options = choice_options(&entries[0], &entries, "2026-12-11");
+        assert_eq!(options.len(), 2);
+        assert_eq!(options[0].id, entries[0].id);
+        assert_eq!(options[1].id, entries[2].id);
     }
 
     #[test]

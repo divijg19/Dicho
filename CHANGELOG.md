@@ -414,4 +414,9 @@
 - Suggest the next command when a lesson is complete or not yet started.
 - Report how far an interrupted practice got and how to retry it.
 
+## v0.5.48: Improve choice and matching quality
+
+- Fill matching boards from the lesson pool and then the collection, so one-entry practice still works.
+- Prefer clearly different translations in multiple choice and keep the reference anchored.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
