@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import pty
+import re
 import subprocess
 import tempfile
 import unittest
@@ -13,8 +14,10 @@ import unittest
 CLEAR = "\x1b[H\x1b[2J"
 
 
-def lesson(mode, answers, *, stdin=True, stdout=True, display="pages", term="xterm"):
-    with tempfile.TemporaryDirectory() as directory:
+def run(args, answers="", *, directory=None, stdin=True, stdout=True,
+        display="pages", term="xterm"):
+    with tempfile.TemporaryDirectory() as temporary:
+        directory = directory or temporary
         Path(directory, "config.json").write_text(json.dumps({"display": display}))
         env = dict(os.environ, DICHO_CONFIG_DIR=directory, DICHO_DATA_DIR=directory,
                    TERM=term, NO_COLOR="1")
@@ -23,7 +26,7 @@ def lesson(mode, answers, *, stdin=True, stdout=True, display="pages", term="xte
             if stdin:
                 os.write(master, answers.encode())
             result = subprocess.run(
-                ["target/debug/dicho", "lesson", "--practice", "--mode", mode],
+                ["target/debug/dicho", *args],
                 env=env, stdin=slave if stdin else None,
                 input=None if stdin else answers.encode(),
                 stdout=slave if stdout else subprocess.PIPE,
@@ -47,7 +50,24 @@ def lesson(mode, answers, *, stdin=True, stdout=True, display="pages", term="xte
             os.close(master)
 
 
+def lesson(mode, answers, **options):
+    return run(["lesson", "--practice", "--mode", mode], answers, **options)
+
+
 class LessonScreens(unittest.TestCase):
+    def test_encounters_offer_next_steps(self):
+        with tempfile.TemporaryDirectory() as directory:
+            text = run(["daily"], directory=directory)
+            entry = re.search(r"Entry: (\S+)", text).group(1)
+            self.assertIn(f"Next: dicho save {entry} · dicho lesson --entry {entry}", text)
+            run(["save", entry], directory=directory)
+            text = run(["daily"], directory=directory)
+            self.assertIn(f"Next: dicho lesson --entry {entry}", text)
+            self.assertNotIn("dicho save", text)
+        text = run(["daily"], stdout=False)
+        self.assertIn("Entry: ", text)
+        self.assertNotIn("Next:", text)
+
     def test_word_games_keep_the_board(self):
         order = lesson("order", "0\nq\n").split(CLEAR)
         for token in order[1].splitlines():

@@ -17,6 +17,9 @@ fn redirected_root_shows_a_daily_entry_without_starting_a_lesson() {
     assert!(!text.contains("License:"));
     assert!(!text.contains("Tags:"));
     assert!(!text.contains("Press Enter"));
+    assert!(text.contains("Entry: "));
+    // Save and practice hints are for interactive terminals only.
+    assert!(!text.contains("Next:"));
     assert!(!dir.join("lessons.json").exists());
     fs::remove_dir_all(&dir).ok();
 }
