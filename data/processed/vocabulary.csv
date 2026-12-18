@@ -1,10 +1,54 @@
 id,term,meaning,alternatives,note
 expr-001,preocupes,worry,[],From preocuparse.
 expr-002,bien,well,"[""good""]",
+expr-003,cansado,tired,[],
+expr-004,hambre,hunger,[],
+expr-004,poco,little,[],
+expr-005,alegría,joy,[],
+expr-005,verte,to see you,[],
+expr-006,pasa,happens,[],From pasar.
+expr-006,tranquilo,calm,[],
+expr-007,elige,choose,[],From elegir.
+expr-007,igual,the same,"[""equal""]",
+expr-008,lloviendo,raining,[],From llover.
+expr-009,cabeza,head,[],
+expr-009,duele,hurts,[],From doler.
+expr-010,médico,doctor,[],
+expr-011,farmacia,pharmacy,[],
+expr-012,policía,police,[],
+expr-012,socorro,help,[],
+expr-013,todo,everything,[],
+expr-013,va,goes,[],From ir.
+expr-014,plaza,square,[],
+expr-015,llave,key,[],
+expr-015,olvidó,forgot,[],From olvidar.
 grade-001,hace,makes,[],Used for weather.
 grade-001,sol,sun,[],
 grade-002,hermano,brother,[],
 grade-002,lee,reads,[],From leer.
+grade-003,levanto,I get up,[],From levantarse.
+grade-003,mañana,morning,"[""tomorrow""]",
+grade-004,antes,before,[],
+grade-004,desayuno,I have breakfast,[],Also a noun.
+grade-005,trabajo,I work,[],Also a noun.
+grade-006,lunes,Monday,[],
+grade-006,mercado,market,[],
+grade-007,familia,family,[],
+grade-007,noche,night,[],
+grade-008,duermo,I sleep,[],From dormir.
+grade-008,horas,hours,[],
+grade-009,cincuenta,fifty,[],
+grade-009,doce,twelve,[],
+grade-009,euros,euros,[],
+grade-010,pago,I pay,[],
+grade-010,posible,possible,[],
+grade-010,tarjeta,card,[],
+grade-011,hermano,brother,[],
+grade-011,vive,lives,[],From vivir.
+grade-012,frío,cold,[],
+grade-012,viento,wind,[],
+grade-013,estudio,I study,[],
+grade-013,semana,week,[],
 lit-001,acordarme,to remember,[],From acordarse.
 lit-001,lugar,place,[],
 lit-002,astillero,rack,"[""shipyard""]",
@@ -102,3 +146,51 @@ use-001,despacio,slowly,[],
 use-001,por favor,please,[],
 use-002,gustaría,would like,[],From gustar.
 use-002,practicar,to practise,[],
+use-003,estás,you are,[],Informal form of estar.
+use-004,llamo,I am called,[],From llamarse.
+use-005,conocerte,to meet you,[],From conocer.
+use-005,gusto,pleasure,[],
+use-006,dónde,where,[],
+use-006,eres,you are,[],From ser.
+use-007,hablo,I speak,[],From hablar.
+use-008,luego,later,[],
+use-008,vemos,we see,[],From ver.
+use-009,ayudar,to help,[],
+use-009,perdón,sorry,[],
+use-010,baño,bathroom,[],
+use-010,disculpe,excuse me,[],Formal form of disculpar.
+use-011,cuenta,bill,[],
+use-011,trae,brings,[],From traer.
+use-012,despacio,slowly,[],
+use-012,repetirlo,to repeat it,[],Repetir plus lo.
+use-013,entiendo,I understand,[],
+use-013,inglés,English,[],
+use-014,ayuda,help,[],
+use-014,gracias,thank you,[],
+use-015,estación,station,[],
+use-015,llego,I arrive,[],From llegar.
+use-016,derecha,right,[],
+use-016,esquina,corner,[],
+use-016,gira,turn,[],From girar.
+use-017,andando,walking,[],From andar.
+use-017,cerca,close,[],
+use-018,billete,ticket,[],
+use-018,ida,outward trip,[],
+use-018,vuelta,return,[],
+use-019,hora,time,"[""hour""]",
+use-019,sale,leaves,[],From salir.
+use-019,tren,train,[],
+use-020,camino,way,"[""path""]",
+use-020,perdido,lost,[],
+use-021,café,coffee,[],
+use-021,sopa,soup,[],
+use-022,cuesta,costs,[],From costar.
+use-022,cuánto,how much,[],
+use-023,carne,meat,[],
+use-023,tienen,you have,[],Formal plural of tener.
+use-024,comida,food,[],
+use-024,deliciosa,delicious,[],
+use-025,enviar,to send,[],
+use-025,mensaje,message,[],
+use-026,día,day,[],
+use-026,tengas,you have,[],Subjunctive of tener.

@@ -257,7 +257,7 @@ mod tests {
     #[test]
     fn collection_is_well_formed() {
         let entries = load().expect("embedded collection should parse");
-        assert_eq!(entries.len(), 52);
+        assert_eq!(entries.len(), 100);
     }
 
     #[test]

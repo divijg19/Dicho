@@ -1,8 +1,32 @@
 id,es,en,category,author,source,license,translation_status,difficulty
 expr-001,No te preocupes.,Don't worry.,expression,,Original learning material for dicho,Original learning material,draft,0.2
 expr-002,¡Qué bien!,How nice!,expression,,Original learning material for dicho,Original learning material,draft,0.15
+expr-003,Estoy muy cansado hoy.,I am very tired today.,expression,,Original learning material for dicho,Original learning material,draft,0.1
+expr-004,Tengo un poco de hambre.,I am a little hungry.,expression,,Original learning material for dicho,Original learning material,draft,0.15
+expr-005,¡Qué alegría verte!,How happy I am to see you!,expression,,Original learning material for dicho,Original learning material,draft,0.2
+expr-006,"No pasa nada, tranquilo.","It is all right, take it easy.",expression,,Original learning material for dicho,Original learning material,draft,0.2
+expr-007,"Me da igual, elige tú.","I do not mind, you choose.",expression,,Original learning material for dicho,Original learning material,draft,0.25
+expr-008,Está lloviendo mucho.,It is raining a lot.,expression,,Original learning material for dicho,Original learning material,draft,0.2
+expr-009,Me duele la cabeza.,My head hurts.,expression,,Original learning material for dicho,Original learning material,draft,0.2
+expr-010,"Necesito un médico, por favor.","I need a doctor, please.",expression,,Original learning material for dicho,Original learning material,draft,0.15
+expr-011,¿Dónde hay una farmacia?,Where is a pharmacy?,expression,,Original learning material for dicho,Original learning material,draft,0.15
+expr-012,¡Socorro! Llamen a la policía.,Help! Call the police.,expression,,Original learning material for dicho,Original learning material,draft,0.3
+expr-013,"Todo va bien, gracias.","Everything is going well, thanks.",expression,,Original learning material for dicho,Original learning material,draft,0.1
+expr-014,Nos vemos en la plaza a las ocho.,We will meet at the square at eight.,expression,,Original learning material for dicho,Original learning material,draft,0.2
+expr-015,Se me olvidó la llave.,I forgot the key.,expression,,Original learning material for dicho,Original learning material,draft,0.3
 grade-001,Hoy hace mucho sol.,Today it is very sunny.,graded_material,,Original learning material for dicho,Original learning material,draft,0.15
 grade-002,Mi hermano lee un libro.,My brother reads a book.,graded_material,,Original learning material for dicho,Original learning material,draft,0.2
+grade-003,Me levanto a las siete de la mañana.,I get up at seven in the morning.,graded_material,,Original learning material for dicho,Original learning material,draft,0.2
+grade-004,Desayuno pan con café antes de salir.,I have bread with coffee for breakfast before going out.,graded_material,,Original learning material for dicho,Original learning material,draft,0.25
+grade-005,Trabajo de nueve a cinco.,I work from nine to five.,graded_material,,Original learning material for dicho,Original learning material,draft,0.15
+grade-006,Los lunes voy al mercado.,On Mondays I go to the market.,graded_material,,Original learning material for dicho,Original learning material,draft,0.2
+grade-007,Esta noche ceno con mi familia.,Tonight I have dinner with my family.,graded_material,,Original learning material for dicho,Original learning material,draft,0.15
+grade-008,Duermo ocho horas todos los días.,I sleep eight hours every day.,graded_material,,Original learning material for dicho,Original learning material,draft,0.2
+grade-009,Cuesta doce euros con cincuenta.,It costs twelve euros fifty.,graded_material,,Original learning material for dicho,Original learning material,draft,0.25
+grade-010,"Pago con tarjeta, ¿es posible?","I am paying by card, is that possible?",graded_material,,Original learning material for dicho,Original learning material,draft,0.2
+grade-011,Mi hermano vive en Madrid.,My brother lives in Madrid.,graded_material,,Original learning material for dicho,Original learning material,draft,0.1
+grade-012,Hoy hace frío y viento.,Today it is cold and windy.,graded_material,,Original learning material for dicho,Original learning material,draft,0.2
+grade-013,Estudio español dos veces por semana.,I study Spanish twice a week.,graded_material,,Original learning material for dicho,Original learning material,draft,0.2
 lit-001,"En un lugar de la Mancha, de cuyo nombre no quiero acordarme.","In a place in La Mancha, whose name I do not wish to recall.",literary_quote,,"Miguel de Cervantes, Don Quijote, 1605",Public domain,draft,0.55
 lit-002,"En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero.","In a place in La Mancha, whose name I do not wish to recall, not long ago there lived a gentleman with his lance in the rack.",literary_excerpt,,"Miguel de Cervantes, Don Quijote, 1605",Public domain,draft,0.7
 lit-003,"Aprended, flores, en mí lo que va de ayer a hoy, que ayer maravilla fui y hoy sombra mía aun no soy.","Learn from me, flowers, what passes from yesterday to today, for yesterday I was a marvel and today I am hardly my own shadow.",literary_quote,,"Luis de Góngora (1561-1627), Aprended, flores, en mí",Public domain,draft,0.65
@@ -51,3 +75,27 @@ refran-039,"Quien abrojos siembra, espinas coge.",Whoever sows thorns gathers pr
 refran-040,"Aceituna, una es oro, dos plata, y la tercera, mata.","One olive is gold, two are silver, and the third kills you.",proverb,,"Sbarbi y Osuna, Diccionario de refranes (1922); traditional refrán, anonymous",Public domain,draft,0.45
 use-001,"¿Puedes hablar más despacio, por favor?","Could you speak more slowly, please?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.35
 use-002,Me gustaría practicar español.,I would like to practise Spanish.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.3
+use-003,"Hola, ¿cómo estás?","Hello, how are you?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.1
+use-004,"Buenos días, me llamo Ana.","Good morning, my name is Ana.",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.1
+use-005,Mucho gusto en conocerte.,Nice to meet you.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-006,¿De dónde eres?,Where are you from?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-007,Soy de México y hablo español.,I am from Mexico and I speak Spanish.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-008,"Hasta luego, nos vemos mañana.","See you later, we will see each other tomorrow.",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-009,"Perdón, ¿me puedes ayudar?","Sorry, can you help me?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-010,"Disculpe, ¿dónde está el baño?","Excuse me, where is the bathroom?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-011,"¿Me trae la cuenta, por favor?","Could you bring me the bill, please?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.25
+use-012,¿Puedes repetirlo más despacio?,Can you repeat it more slowly?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.3
+use-013,"No entiendo, ¿hablas inglés?","I do not understand, do you speak English?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-014,Muchas gracias por tu ayuda.,Thank you very much for your help.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.1
+use-015,¿Cómo llego a la estación?,How do I get to the station?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-016,Gira a la derecha en la esquina.,Turn right at the corner.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-017,"Está cerca, a diez minutos andando.","It is close, ten minutes on foot.",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.25
+use-018,Quisiera un billete de ida y vuelta.,I would like a round-trip ticket.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.3
+use-019,¿A qué hora sale el tren?,What time does the train leave?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-020,"Me he perdido, ¿me puede indicar el camino?","I am lost, can you show me the way?",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.3
+use-021,"Para mí, una sopa y un café, por favor.","For me, a soup and a coffee, please.",useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-022,¿Cuánto cuesta esto?,How much does this cost?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-023,¿Tienen algo sin carne?,Do you have anything without meat?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.25
+use-024,La comida está deliciosa.,The food is delicious.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.15
+use-025,¿Me puedes enviar un mensaje?,Can you send me a message?,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.2
+use-026,Que tengas un buen día.,Have a good day.,useful_sentence,,Original learning material for dicho,Original learning material,draft,0.25
