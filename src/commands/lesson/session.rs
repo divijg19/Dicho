@@ -30,6 +30,7 @@ pub(super) fn run_session(
             entry,
             theme.unwrap_or_default(),
         )?;
+        let direction = direction.unwrap_or_default();
         if run_practice(&plan, entry, entries, pool, &date, direction, terminal)? == plan.len() {
             terminal.line("Practice complete.")?;
         } else {
@@ -50,11 +51,34 @@ pub(super) fn run_session(
             saved.entry_id
         );
     }
+    let requested_direction = direction;
     let (mut lesson, entry) = if restart {
-        store.restart(pool, requested_mode, default_mode, theme)?
+        store.restart(
+            pool,
+            requested_mode,
+            default_mode,
+            theme,
+            requested_direction.unwrap_or_default(),
+        )?
     } else {
-        store.start(entries, pool, requested_mode, default_mode, theme)?
+        store.start(
+            entries,
+            pool,
+            requested_mode,
+            default_mode,
+            theme,
+            requested_direction.unwrap_or_default(),
+        )?
     };
+    // A resume keeps the prompt language and entry pool it started with.
+    let direction = requested_direction.unwrap_or(lesson.direction());
+    let restored: Vec<Entry> = lesson
+        .pool_ids()
+        .iter()
+        .filter_map(|id| entries.iter().find(|entry| entry.id == *id))
+        .cloned()
+        .collect();
+    let pool = if restored.is_empty() { pool } else { &restored };
     if lesson.completed {
         return if is_bare {
             entries::encounter(entries, source, terminal, true)
