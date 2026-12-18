@@ -225,6 +225,17 @@ impl Lesson {
         &self.pool_ids
     }
 
+    /// Reject records that cannot be resumed safely.
+    fn check(&self) -> Result<()> {
+        if self.position > self.plan().len() || self.outcomes.len() != self.position {
+            bail!("lesson progress does not match its activities");
+        }
+        if self.replay_outcomes.len() > self.missed().len() {
+            bail!("review progress does not match the missed activities");
+        }
+        Ok(())
+    }
+
     /// Activities that were missed and can be replayed. Recovered or hinted
     /// answers count as finished, not missed.
     pub fn missed(&self) -> Vec<LessonMode> {
@@ -276,6 +287,7 @@ impl LessonStore {
             .and_then(|lessons| lessons.get(&self.source))
             .cloned();
         if let Some(lesson) = &saved {
+            self.check_lesson(lesson)?;
             if !lesson.completed {
                 if let Some(requested) = requested_mode
                     && requested != lesson.mode
@@ -314,11 +326,24 @@ impl LessonStore {
     /// Report today's lesson without creating or changing it.
     pub fn status(&self) -> Result<Option<Lesson>> {
         let state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
-        Ok(state
+        let lesson = state
             .days
             .get(&self.date)
             .and_then(|lessons| lessons.get(&self.source))
-            .cloned())
+            .cloned();
+        if let Some(lesson) = &lesson {
+            self.check_lesson(lesson)?;
+        }
+        Ok(lesson)
+    }
+
+    fn check_lesson(&self, lesson: &Lesson) -> Result<()> {
+        lesson.check().with_context(|| {
+            format!(
+                "inconsistent lesson state in {}; run 'dicho lesson --restart'",
+                self.path.display()
+            )
+        })
     }
 
     /// Discard today's lesson and start a new one.
@@ -488,6 +513,7 @@ impl LessonStore {
         if lesson.entry_id != started.entry_id || lesson.plan() != started.plan() {
             bail!("the daily lesson changed; start it again");
         }
+        self.check_lesson(lesson)?;
         let result = change(lesson)?;
         save_versioned(&self.path, STATE_VERSION, &state)?;
         Ok(result)
@@ -525,6 +551,36 @@ mod tests {
                 .map(|entry| entry.id.clone())
                 .collect::<Vec<_>>()
         );
+        fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn inconsistent_lesson_state_is_reported_and_restart_repairs_it() {
+        let dir = std::env::temp_dir().join(format!("dicho-lesson-check-{}", std::process::id()));
+        fs::create_dir_all(&dir).ok();
+        let path = dir.join("lessons.json");
+        fs::write(
+            &path,
+            r#"{"version":1,"days":{"2026-12-01":{"embedded":{"entry_id":"refran-001","mode":"read","completed":false,"activities":["read"],"position":2,"outcomes":["done"],"replayed":false,"theme":"daily","direction":"en_es","pool_ids":[]}}}}"#,
+        )
+        .unwrap();
+        let entries = content::load().expect("embedded content");
+        let store = LessonStore::new(&dir, "2026-12-01".to_owned(), None).unwrap();
+
+        for error in [
+            store.status().unwrap_err().to_string(),
+            store
+                .start(&entries, &entries, None, None, None, Direction::EnEs)
+                .unwrap_err()
+                .to_string(),
+        ] {
+            assert!(error.contains("inconsistent lesson state"));
+            assert!(error.contains("--restart"));
+        }
+        store
+            .restart(&entries, None, None, None, Direction::EnEs)
+            .unwrap();
+        assert!(store.status().unwrap().is_some());
         fs::remove_dir_all(dir).ok();
     }
 

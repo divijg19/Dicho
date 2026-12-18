@@ -133,8 +133,10 @@ pub(super) fn run_session(
     }
     let replayed = lesson.replay_outcomes();
 
-    if store.complete(&lesson)? {
-        history::append(history::EventKind::Lesson, &lesson.entry_id, source)?;
+    if store.complete(&lesson)?
+        && let Err(error) = history::append(history::EventKind::Lesson, &lesson.entry_id, source)
+    {
+        terminal.line(&format!("History was not updated: {error}"))?;
     }
     for line in summary(entry, &lesson, &plan, replayed) {
         terminal.line(&line)?;

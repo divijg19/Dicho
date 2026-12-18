@@ -128,9 +128,15 @@ fn lesson_entries(
         .collect();
     if found.is_empty() {
         bail!(match deck {
-            Deck::Saved => "No saved entries. Save one with 'dicho save <id>'.",
-            Deck::Vocab => {
+            Deck::Saved if ids.is_empty() => "No saved entries. Save one with 'dicho save <id>'.",
+            Deck::Saved => {
+                "Saved entries are not in this collection. Check '--source' or save an entry from it."
+            }
+            Deck::Vocab if ids.is_empty() => {
                 "No vocabulary items are linked to curated entries. Link one with 'dicho vocab add <term> --meaning <text> --entry <id>'."
+            }
+            Deck::Vocab => {
+                "Vocabulary links do not match this collection. Check '--source' or link an entry with 'dicho vocab edit <id> --add-entry <entry>'."
             }
         });
     }
