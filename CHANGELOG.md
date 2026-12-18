@@ -450,4 +450,9 @@
 - Add `vocab practice` with `--saved` and `--limit` for standalone personal terms.
 - Share the vocabulary question, hints and feedback with lessons, and suggest practice when no entries are linked.
 
+## v0.5.55: Complete configuration and discoverability
+
+- Add `direction` and `lesson_theme` preferences, rejecting conflicting or unknown keys.
+- Document the flag, saved-lesson, config, default precedence and show every setting in `dicho config`.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
