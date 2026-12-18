@@ -112,27 +112,30 @@ pub(super) fn run_session(
         }
     }
 
-    let mut replayed = Vec::new();
     let missed = lesson.missed();
     if !lesson.replayed() && !missed.is_empty() {
-        terminal.heading("Repaso")?;
-        terminal.blank()?;
-        for (index, activity) in missed.iter().enumerate() {
+        if lesson.replay_outcomes().is_empty() {
+            terminal.heading("Repaso")?;
+            terminal.blank()?;
+        }
+        let finished = lesson.replay_outcomes().len();
+        for (index, activity) in missed.iter().enumerate().skip(finished) {
             let review = repaso(*activity);
             terminal.line(&format!("Review {}/{}", index + 1, missed.len()))?;
             terminal.blank()?;
             match play(review, entry, entries, pool, &date, direction, terminal)? {
-                Some(outcome) => replayed.push(outcome),
+                Some(outcome) => lesson = store.record_replay(&lesson, outcome)?,
                 None => return incomplete(&lesson, &plan, terminal),
             }
             terminal.blank()?;
         }
         lesson = store.mark_replayed(&lesson)?;
     }
+    let replayed = lesson.replay_outcomes();
 
     store.complete(&lesson)?;
     history::append(history::EventKind::Lesson, &lesson.entry_id)?;
-    for line in summary(entry, &lesson, &plan, &replayed) {
+    for line in summary(entry, &lesson, &plan, replayed) {
         terminal.line(&line)?;
     }
     Ok(())
@@ -220,8 +223,11 @@ pub(super) fn incomplete(
     terminal: &mut Terminal,
 ) -> Result<()> {
     if lesson.position() == plan.len() && !lesson.missed().is_empty() && !lesson.replayed() {
-        return terminal
-            .line("Lesson left incomplete during Repaso. Run 'dicho lesson' to continue.");
+        return terminal.line(&format!(
+            "Lesson left incomplete during Repaso. {}/{} reviews finished. Run 'dicho lesson' to continue.",
+            lesson.replay_outcomes().len(),
+            lesson.missed().len()
+        ));
     }
     terminal.line(&format!(
         "Lesson left incomplete. {}/{} activities finished. Run 'dicho lesson' to resume.",
@@ -331,6 +337,13 @@ pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<(
                 lesson_label(&lesson)
             ))?;
             terminal.line(&activity_sequence(&lesson))?;
+            if !lesson.replayed() && !lesson.missed().is_empty() {
+                terminal.line(&format!(
+                    "  Repaso: {}/{} reviews finished.",
+                    lesson.replay_outcomes().len(),
+                    lesson.missed().len()
+                ))?;
+            }
         }
     }
     let noun = if streak == 1 { "day" } else { "days" };

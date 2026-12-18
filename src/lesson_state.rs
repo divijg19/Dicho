@@ -170,6 +170,9 @@ pub struct Lesson {
     /// Whether missed activities have been replayed.
     #[serde(default)]
     replayed: bool,
+    /// Outcomes of Repaso activities completed so far.
+    #[serde(default)]
+    replay_outcomes: Vec<Outcome>,
     /// Theme used when this mixed session was composed.
     #[serde(default)]
     theme: LessonTheme,
@@ -204,6 +207,10 @@ impl Lesson {
 
     pub fn replayed(&self) -> bool {
         self.replayed
+    }
+
+    pub fn replay_outcomes(&self) -> &[Outcome] {
+        &self.replay_outcomes
     }
 
     pub fn theme(&self) -> LessonTheme {
@@ -371,6 +378,7 @@ impl LessonStore {
             position: 0,
             outcomes: Vec::new(),
             replayed: false,
+            replay_outcomes: Vec::new(),
             theme,
             direction,
             pool_ids: pool.iter().map(|entry| entry.id.clone()).collect(),
@@ -437,9 +445,26 @@ impl LessonStore {
         })
     }
 
+    /// Record the outcome of the next Repaso activity.
+    pub fn record_replay(&self, started: &Lesson, outcome: Outcome) -> Result<Lesson> {
+        self.update(started, |lesson| {
+            if lesson.replayed
+                || lesson.replay_outcomes.len() != started.replay_outcomes.len()
+                || lesson.replay_outcomes.len() >= lesson.missed().len()
+            {
+                bail!("the review activities changed; start the lesson again");
+            }
+            lesson.replay_outcomes.push(outcome);
+            Ok(lesson.clone())
+        })
+    }
+
     /// Mark the missed-activity replay as done.
     pub fn mark_replayed(&self, started: &Lesson) -> Result<Lesson> {
         self.update(started, |lesson| {
+            if lesson.replay_outcomes.len() < lesson.missed().len() {
+                bail!("the review activities are not finished");
+            }
             lesson.replayed = true;
             Ok(lesson.clone())
         })
@@ -718,6 +743,34 @@ mod tests {
     }
 
     #[test]
+    fn replay_progress_is_saved_between_runs() {
+        let dir = std::env::temp_dir().join(format!("dicho-lesson-replay-{}", std::process::id()));
+        let entries = content::load().expect("embedded content");
+        let store = LessonStore::new(&dir, "2026-12-01".to_owned(), None).unwrap();
+        let (started, _) = store
+            .start(
+                &entries,
+                &entries,
+                Some(LessonMode::Read),
+                None,
+                None,
+                Direction::EnEs,
+            )
+            .unwrap();
+        let after = store.record(&started, Outcome::Incorrect).unwrap();
+        let reviewed = store.record_replay(&after, Outcome::Correct).unwrap();
+        assert!(store.record_replay(&reviewed, Outcome::Correct).is_err());
+
+        let (resumed, _) = store
+            .start(&entries, &entries, None, None, None, Direction::EnEs)
+            .unwrap();
+        assert_eq!(resumed.replay_outcomes(), &[Outcome::Correct]);
+        let replayed = store.mark_replayed(&resumed).unwrap();
+        store.complete(&replayed).unwrap();
+        fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
     fn completion_requires_a_finished_plan_and_resolved_replay() {
         let dir = std::env::temp_dir().join(format!("dicho-lesson-gate-{}", std::process::id()));
         let entries = content::load().expect("embedded content");
@@ -736,7 +789,9 @@ mod tests {
         assert!(store.complete(&started).is_err());
         let after = store.record(&started, Outcome::Incorrect).unwrap();
         assert!(store.complete(&after).is_err());
-        let replayed = store.mark_replayed(&after).unwrap();
+        assert!(store.mark_replayed(&after).is_err());
+        let reviewed = store.record_replay(&after, Outcome::Correct).unwrap();
+        let replayed = store.mark_replayed(&reviewed).unwrap();
         store.complete(&replayed).unwrap();
         fs::remove_dir_all(dir).ok();
     }
