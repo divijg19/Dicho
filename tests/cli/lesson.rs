@@ -867,17 +867,37 @@ fn review_revisits_missed_activities() {
         .assert()
         .success();
 
-    let mut review = dicho();
-    review
-        .env("DICHO_DATA_DIR", &dir)
-        .args(["review", "--source"])
-        .arg(&source);
-    review
+    let review = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .args(["review", "--source"])
+            .arg(&source)
+            .args(args);
+        command
+    };
+    // Listing shows what would run without prompting; a mode filter can exclude it.
+    review(&["--list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("review-entry  recall  "))
+        .stdout(predicate::str::contains("Activity 1/1").not());
+    review(&["--mode", "choice"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Nothing to review"));
+    review(&[])
         .write_stdin("Custom phrase.\n")
         .assert()
         .success()
         .stdout(predicate::str::contains("Recuerda"))
         .stdout(predicate::str::contains("Review complete. 1/1 correct."));
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["history", "--kind", "review"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("review  review-entry"));
     fs::remove_dir_all(dir).ok();
 }
 

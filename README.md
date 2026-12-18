@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.6.1. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.6.2. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -76,7 +76,7 @@ Lessons wrap long lines to the terminal width and print a page normally when it 
 - An interrupted lesson resumes at the next activity. Missed activities are replayed once under `Repaso` with a different game where one fits; answers that were recovered or hinted count as finished instead.
 - `dicho lesson --status` also shows the consecutive-day streak. After completion, bare `dicho` shows rotating encounters that avoid the last ten seen items.
 - Encounters print the entry id. In a terminal they also show the save and practice commands for it, so you never have to search for the id.
-- `dicho review` revisits activities you missed (incorrect, hinted or recovered) in the last `--days` (default 7), newest first and at most `--limit` (default 5). It never changes lesson progress.
+- `dicho review` revisits activities you missed (incorrect, hinted or recovered) in the last `--days` (default 7), newest first and at most `--limit` (default 5). `--mode` restricts the activity and `--list` shows the queue without starting. It never changes lesson progress, and finished reviews are recorded in history.
 - With redirected input or output, bare `dicho` never prompts: the first encounter on a UTC date shows the deterministic daily entry, and later encounters rotate.
 
 ## Configuration and state
@@ -153,7 +153,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho vocab save <id>` | Mark a vocabulary item as saved |
 | `dicho vocab unsave <id>` | Remove the saved flag |
 
-The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, and `--max-difficulty`. `history` accepts `--limit`, `--kind daily|lesson|save|unsave`, `--entry <id>`, `--since <YYYY-MM-DD>`, and `--stats` for counts by kind. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries, or `--from-entry <id>` (optionally with `--term`) to capture a curated term, meaning and sentence. `vocab practice` quizzes personal terms without touching lesson progress. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, `--entry`, `--limit`, and `--offset`, and prints items in term order.
+The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, and `--max-difficulty`. `history` accepts `--limit`, `--kind daily|lesson|save|unsave|review`, `--entry <id>`, `--since <YYYY-MM-DD>`, and `--stats` for counts by kind. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries, or `--from-entry <id>` (optionally with `--term`) to capture a curated term, meaning and sentence. `vocab practice` quizzes personal terms without touching lesson progress. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, `--entry`, `--limit`, and `--offset`, and prints items in term order.
 
 Search is case insensitive and ignores Spanish accents, so `abarca` finds `abarca` in either form. Punctuation is ignored too. Matching is by whole word by default. Add `--substring` to match inside words. Vocabulary search matches inside words instead.
 

@@ -81,9 +81,25 @@ pub fn run(
             )
         }
         Some(Command::Vocab { command }) => run_vocab(command, source, load, terminal),
-        Some(Command::Review { days, limit }) => {
+        Some(Command::Review {
+            days,
+            limit,
+            mode,
+            list,
+        }) => {
             let collection = load()?;
-            lesson::review(days, limit, &collection, &collection, source, terminal)
+            lesson::review(
+                lesson::ReviewOptions {
+                    days,
+                    limit,
+                    mode,
+                    list,
+                },
+                &collection,
+                &collection,
+                source,
+                terminal,
+            )
         }
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {

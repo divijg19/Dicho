@@ -490,4 +490,9 @@
 - Add `--entry`, `--since` and `--stats` to `history` alongside `--limit` and `--kind`.
 - Report no matching events separately from an empty history and validate UTC dates.
 
+## v0.6.2: Extend review sessions
+
+- Add `review --mode` to focus one activity and `--list` to preview the queue.
+- Record finished reviews in history so they can be filtered with `history --kind review`.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
