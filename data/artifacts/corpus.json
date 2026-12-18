@@ -1018,6 +1018,301 @@
       ]
     },
     {
+      "category": "expression",
+      "difficulty": 0.1,
+      "en": "I am very tired today.",
+      "es": "Estoy muy cansado hoy.",
+      "id": "expr-003",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "feelings"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "tired",
+          "term": "cansado"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.15,
+      "en": "I am a little hungry.",
+      "es": "Tengo un poco de hambre.",
+      "id": "expr-004",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "feelings",
+        "food"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "hunger",
+          "term": "hambre"
+        },
+        {
+          "meaning": "little",
+          "term": "poco"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.2,
+      "en": "How happy I am to see you!",
+      "es": "¡Qué alegría verte!",
+      "id": "expr-005",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "feelings",
+        "greeting"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "joy",
+          "term": "alegría"
+        },
+        {
+          "meaning": "to see you",
+          "term": "verte"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.2,
+      "en": "It is all right, take it easy.",
+      "es": "No pasa nada, tranquilo.",
+      "id": "expr-006",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "feelings",
+        "conversation"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "happens",
+          "note": "From pasar.",
+          "term": "pasa"
+        },
+        {
+          "meaning": "calm",
+          "term": "tranquilo"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.25,
+      "en": "I do not mind, you choose.",
+      "es": "Me da igual, elige tú.",
+      "id": "expr-007",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "conversation"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "alternatives": [
+            "equal"
+          ],
+          "meaning": "the same",
+          "term": "igual"
+        },
+        {
+          "meaning": "choose",
+          "note": "From elegir.",
+          "term": "elige"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.2,
+      "en": "It is raining a lot.",
+      "es": "Está lloviendo mucho.",
+      "id": "expr-008",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "weather"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "raining",
+          "note": "From llover.",
+          "term": "lloviendo"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.2,
+      "en": "My head hurts.",
+      "es": "Me duele la cabeza.",
+      "id": "expr-009",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "health",
+        "body"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "hurts",
+          "note": "From doler.",
+          "term": "duele"
+        },
+        {
+          "meaning": "head",
+          "term": "cabeza"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.15,
+      "en": "I need a doctor, please.",
+      "es": "Necesito un médico, por favor.",
+      "id": "expr-010",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "health",
+        "emergency"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "doctor",
+          "term": "médico"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.15,
+      "en": "Where is a pharmacy?",
+      "es": "¿Dónde hay una farmacia?",
+      "id": "expr-011",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "health",
+        "travel"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "pharmacy",
+          "term": "farmacia"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.3,
+      "en": "Help! Call the police.",
+      "es": "¡Socorro! Llamen a la policía.",
+      "id": "expr-012",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "emergency"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "help",
+          "term": "socorro"
+        },
+        {
+          "meaning": "police",
+          "term": "policía"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.1,
+      "en": "Everything is going well, thanks.",
+      "es": "Todo va bien, gracias.",
+      "id": "expr-013",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "conversation"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "everything",
+          "term": "todo"
+        },
+        {
+          "meaning": "goes",
+          "note": "From ir.",
+          "term": "va"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.2,
+      "en": "We will meet at the square at eight.",
+      "es": "Nos vemos en la plaza a las ocho.",
+      "id": "expr-014",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "time",
+        "conversation"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "square",
+          "term": "plaza"
+        }
+      ]
+    },
+    {
+      "category": "expression",
+      "difficulty": 0.3,
+      "en": "I forgot the key.",
+      "es": "Se me olvidó la llave.",
+      "id": "expr-015",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "everyday"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "forgot",
+          "note": "From olvidar.",
+          "term": "olvidó"
+        },
+        {
+          "meaning": "key",
+          "term": "llave"
+        }
+      ]
+    },
+    {
       "category": "useful_sentence",
       "difficulty": 0.35,
       "en": "Could you speak more slowly, please?",
@@ -1063,6 +1358,603 @@
         {
           "meaning": "to practise",
           "term": "practicar"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.1,
+      "en": "Hello, how are you?",
+      "es": "Hola, ¿cómo estás?",
+      "id": "use-003",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "greeting",
+        "conversation"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "you are",
+          "note": "Informal form of estar.",
+          "term": "estás"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.1,
+      "en": "Good morning, my name is Ana.",
+      "es": "Buenos días, me llamo Ana.",
+      "id": "use-004",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "greeting",
+        "introductions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I am called",
+          "note": "From llamarse.",
+          "term": "llamo"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "Nice to meet you.",
+      "es": "Mucho gusto en conocerte.",
+      "id": "use-005",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "greeting",
+        "introductions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "pleasure",
+          "term": "gusto"
+        },
+        {
+          "meaning": "to meet you",
+          "note": "From conocer.",
+          "term": "conocerte"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "Where are you from?",
+      "es": "¿De dónde eres?",
+      "id": "use-006",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "introductions",
+        "questions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "where",
+          "term": "dónde"
+        },
+        {
+          "meaning": "you are",
+          "note": "From ser.",
+          "term": "eres"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "I am from Mexico and I speak Spanish.",
+      "es": "Soy de México y hablo español.",
+      "id": "use-007",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "introductions",
+        "conversation"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I speak",
+          "note": "From hablar.",
+          "term": "hablo"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "See you later, we will see each other tomorrow.",
+      "es": "Hasta luego, nos vemos mañana.",
+      "id": "use-008",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "greeting",
+        "farewell"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "later",
+          "term": "luego"
+        },
+        {
+          "meaning": "we see",
+          "note": "From ver.",
+          "term": "vemos"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "Sorry, can you help me?",
+      "es": "Perdón, ¿me puedes ayudar?",
+      "id": "use-009",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "politeness",
+        "questions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "sorry",
+          "term": "perdón"
+        },
+        {
+          "meaning": "to help",
+          "term": "ayudar"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "Excuse me, where is the bathroom?",
+      "es": "Disculpe, ¿dónde está el baño?",
+      "id": "use-010",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "politeness",
+        "travel"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "excuse me",
+          "note": "Formal form of disculpar.",
+          "term": "disculpe"
+        },
+        {
+          "meaning": "bathroom",
+          "term": "baño"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.25,
+      "en": "Could you bring me the bill, please?",
+      "es": "¿Me trae la cuenta, por favor?",
+      "id": "use-011",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "restaurant",
+        "politeness"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "brings",
+          "note": "From traer.",
+          "term": "trae"
+        },
+        {
+          "meaning": "bill",
+          "term": "cuenta"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.3,
+      "en": "Can you repeat it more slowly?",
+      "es": "¿Puedes repetirlo más despacio?",
+      "id": "use-012",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "conversation",
+        "politeness"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "to repeat it",
+          "note": "Repetir plus lo.",
+          "term": "repetirlo"
+        },
+        {
+          "meaning": "slowly",
+          "term": "despacio"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "I do not understand, do you speak English?",
+      "es": "No entiendo, ¿hablas inglés?",
+      "id": "use-013",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "conversation",
+        "questions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I understand",
+          "term": "entiendo"
+        },
+        {
+          "meaning": "English",
+          "term": "inglés"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.1,
+      "en": "Thank you very much for your help.",
+      "es": "Muchas gracias por tu ayuda.",
+      "id": "use-014",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "politeness",
+        "gratitude"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "thank you",
+          "term": "gracias"
+        },
+        {
+          "meaning": "help",
+          "term": "ayuda"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "How do I get to the station?",
+      "es": "¿Cómo llego a la estación?",
+      "id": "use-015",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "travel",
+        "directions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I arrive",
+          "note": "From llegar.",
+          "term": "llego"
+        },
+        {
+          "meaning": "station",
+          "term": "estación"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "Turn right at the corner.",
+      "es": "Gira a la derecha en la esquina.",
+      "id": "use-016",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "travel",
+        "directions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "turn",
+          "note": "From girar.",
+          "term": "gira"
+        },
+        {
+          "meaning": "right",
+          "term": "derecha"
+        },
+        {
+          "meaning": "corner",
+          "term": "esquina"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.25,
+      "en": "It is close, ten minutes on foot.",
+      "es": "Está cerca, a diez minutos andando.",
+      "id": "use-017",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "travel",
+        "directions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "close",
+          "term": "cerca"
+        },
+        {
+          "meaning": "walking",
+          "note": "From andar.",
+          "term": "andando"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.3,
+      "en": "I would like a round-trip ticket.",
+      "es": "Quisiera un billete de ida y vuelta.",
+      "id": "use-018",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "travel"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "ticket",
+          "term": "billete"
+        },
+        {
+          "meaning": "outward trip",
+          "term": "ida"
+        },
+        {
+          "meaning": "return",
+          "term": "vuelta"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "What time does the train leave?",
+      "es": "¿A qué hora sale el tren?",
+      "id": "use-019",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "travel",
+        "time"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "alternatives": [
+            "hour"
+          ],
+          "meaning": "time",
+          "term": "hora"
+        },
+        {
+          "meaning": "leaves",
+          "note": "From salir.",
+          "term": "sale"
+        },
+        {
+          "meaning": "train",
+          "term": "tren"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.3,
+      "en": "I am lost, can you show me the way?",
+      "es": "Me he perdido, ¿me puede indicar el camino?",
+      "id": "use-020",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "travel",
+        "directions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "lost",
+          "term": "perdido"
+        },
+        {
+          "alternatives": [
+            "path"
+          ],
+          "meaning": "way",
+          "term": "camino"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "For me, a soup and a coffee, please.",
+      "es": "Para mí, una sopa y un café, por favor.",
+      "id": "use-021",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "restaurant",
+        "food"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "soup",
+          "term": "sopa"
+        },
+        {
+          "meaning": "coffee",
+          "term": "café"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "How much does this cost?",
+      "es": "¿Cuánto cuesta esto?",
+      "id": "use-022",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "shopping",
+        "questions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "how much",
+          "term": "cuánto"
+        },
+        {
+          "meaning": "costs",
+          "note": "From costar.",
+          "term": "cuesta"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.25,
+      "en": "Do you have anything without meat?",
+      "es": "¿Tienen algo sin carne?",
+      "id": "use-023",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "restaurant",
+        "food"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "you have",
+          "note": "Formal plural of tener.",
+          "term": "tienen"
+        },
+        {
+          "meaning": "meat",
+          "term": "carne"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.15,
+      "en": "The food is delicious.",
+      "es": "La comida está deliciosa.",
+      "id": "use-024",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "restaurant",
+        "food"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "food",
+          "term": "comida"
+        },
+        {
+          "meaning": "delicious",
+          "term": "deliciosa"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.2,
+      "en": "Can you send me a message?",
+      "es": "¿Me puedes enviar un mensaje?",
+      "id": "use-025",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "conversation",
+        "questions"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "to send",
+          "term": "enviar"
+        },
+        {
+          "meaning": "message",
+          "term": "mensaje"
+        }
+      ]
+    },
+    {
+      "category": "useful_sentence",
+      "difficulty": 0.25,
+      "en": "Have a good day.",
+      "es": "Que tengas un buen día.",
+      "id": "use-026",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "greeting",
+        "farewell"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "you have",
+          "note": "Subjunctive of tener.",
+          "term": "tengas"
+        },
+        {
+          "meaning": "day",
+          "term": "día"
         }
       ]
     },
@@ -1113,6 +2005,291 @@
           "meaning": "reads",
           "note": "From leer.",
           "term": "lee"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.2,
+      "en": "I get up at seven in the morning.",
+      "es": "Me levanto a las siete de la mañana.",
+      "id": "grade-003",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "routine",
+        "time",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I get up",
+          "note": "From levantarse.",
+          "term": "levanto"
+        },
+        {
+          "alternatives": [
+            "tomorrow"
+          ],
+          "meaning": "morning",
+          "term": "mañana"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.25,
+      "en": "I have bread with coffee for breakfast before going out.",
+      "es": "Desayuno pan con café antes de salir.",
+      "id": "grade-004",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "routine",
+        "food",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I have breakfast",
+          "note": "Also a noun.",
+          "term": "desayuno"
+        },
+        {
+          "meaning": "before",
+          "term": "antes"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.15,
+      "en": "I work from nine to five.",
+      "es": "Trabajo de nueve a cinco.",
+      "id": "grade-005",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "routine",
+        "work",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I work",
+          "note": "Also a noun.",
+          "term": "trabajo"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.2,
+      "en": "On Mondays I go to the market.",
+      "es": "Los lunes voy al mercado.",
+      "id": "grade-006",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "routine",
+        "shopping",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "Monday",
+          "term": "lunes"
+        },
+        {
+          "meaning": "market",
+          "term": "mercado"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.15,
+      "en": "Tonight I have dinner with my family.",
+      "es": "Esta noche ceno con mi familia.",
+      "id": "grade-007",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "routine",
+        "family",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "night",
+          "term": "noche"
+        },
+        {
+          "meaning": "family",
+          "term": "familia"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.2,
+      "en": "I sleep eight hours every day.",
+      "es": "Duermo ocho horas todos los días.",
+      "id": "grade-008",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "routine",
+        "time",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I sleep",
+          "note": "From dormir.",
+          "term": "duermo"
+        },
+        {
+          "meaning": "hours",
+          "term": "horas"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.25,
+      "en": "It costs twelve euros fifty.",
+      "es": "Cuesta doce euros con cincuenta.",
+      "id": "grade-009",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "shopping",
+        "numbers",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "twelve",
+          "term": "doce"
+        },
+        {
+          "meaning": "euros",
+          "term": "euros"
+        },
+        {
+          "meaning": "fifty",
+          "term": "cincuenta"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.2,
+      "en": "I am paying by card, is that possible?",
+      "es": "Pago con tarjeta, ¿es posible?",
+      "id": "grade-010",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "shopping",
+        "money",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I pay",
+          "term": "pago"
+        },
+        {
+          "meaning": "card",
+          "term": "tarjeta"
+        },
+        {
+          "meaning": "possible",
+          "term": "posible"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.1,
+      "en": "My brother lives in Madrid.",
+      "es": "Mi hermano vive en Madrid.",
+      "id": "grade-011",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "family",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "brother",
+          "term": "hermano"
+        },
+        {
+          "meaning": "lives",
+          "note": "From vivir.",
+          "term": "vive"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.2,
+      "en": "Today it is cold and windy.",
+      "es": "Hoy hace frío y viento.",
+      "id": "grade-012",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "weather",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "cold",
+          "term": "frío"
+        },
+        {
+          "meaning": "wind",
+          "term": "viento"
+        }
+      ]
+    },
+    {
+      "category": "graded_material",
+      "difficulty": 0.2,
+      "en": "I study Spanish twice a week.",
+      "es": "Estudio español dos veces por semana.",
+      "id": "grade-013",
+      "license": "Original learning material",
+      "source": "Original learning material for dicho",
+      "tags": [
+        "study",
+        "routine",
+        "beginner"
+      ],
+      "translation_status": "draft",
+      "vocabulary": [
+        {
+          "meaning": "I study",
+          "term": "estudio"
+        },
+        {
+          "meaning": "week",
+          "term": "semana"
         }
       ]
     },
@@ -1269,5 +2446,5 @@
     }
   ],
   "schema_version": 1,
-  "source_sha256": "1636e036fa83e815222076a8f96f68a0d960cd67a100a2a4264d90c930c03330"
+  "source_sha256": "200cc4e356ff8b8c3af78b49051e780cc4d1f3447898aca3be3fe87cd3c1ec20"
 }

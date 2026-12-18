@@ -470,4 +470,9 @@
 - Report featured terms missing from the Spanish text and translations that merely repeat it.
 - Write the vocabulary and translation audit rules into the provenance policy; the corpus has no new findings.
 
+## v0.5.59: Expand practical everyday spanish
+
+- Grow the curated collection from 52 to 100 entries with greetings, travel, food, shopping, health and routine sentences.
+- Give every new entry provenance, tags, honest difficulty and featured vocabulary with alternatives and notes.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

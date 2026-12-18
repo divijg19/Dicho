@@ -56,14 +56,14 @@ class SchemaTest(unittest.TestCase):
         path = repo_root() / "data" / "curated" / "entries.jsonl"
         report = validate_file(path)
         self.assertTrue(report.ok)
-        self.assertEqual(len(report.entries), 52)
+        self.assertEqual(len(report.entries), 100)
         self.assertEqual(len(report.errors), 0)
 
     def test_embedded_collection_reports_known_debt(self):
         path = repo_root() / "data" / "curated" / "entries.jsonl"
         report = validate_file(path)
         kinds = [finding.kind for finding in report.findings]
-        self.assertEqual(kinds.count("draft_translation"), 52)
+        self.assertEqual(kinds.count("draft_translation"), 100)
         self.assertEqual(kinds.count("source_citation_missing"), 20)
 
     def test_sample_is_valid(self):

@@ -5,7 +5,7 @@ fn browse_lists_all_entries() {
     let output = dicho().arg("browse").output().expect("command should run");
     assert!(output.status.success());
     let text = String::from_utf8_lossy(&output.stdout);
-    assert_eq!(text.lines().count(), 52);
+    assert_eq!(text.lines().count(), 100);
     assert!(text.contains("expr-001  "));
     assert!(text.contains("refran-001  "));
     assert!(text.contains("refran-040  "));
@@ -84,13 +84,13 @@ fn browse_pages_results_with_a_footer() {
         String::from_utf8_lossy(&output.stdout).into_owned()
     };
     let all = text(&["browse"]);
-    assert_eq!(all.lines().count(), 52);
+    assert_eq!(all.lines().count(), 100);
     let page = text(&["browse", "--limit", "5", "--offset", "2"]);
     assert_eq!(page.lines().count(), 6);
     assert_eq!(page.lines().next(), all.lines().nth(2));
-    assert!(page.ends_with("Showing 3-7 of 52 entries.\n"));
+    assert!(page.ends_with("Showing 3-7 of 100 entries.\n"));
     assert!(
-        text(&["browse", "--offset", "99"]).contains("No entries at offset 99 (52 available).")
+        text(&["browse", "--offset", "200"]).contains("No entries at offset 200 (100 available).")
     );
 }
 

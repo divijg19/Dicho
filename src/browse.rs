@@ -64,7 +64,7 @@ mod tests {
     #[test]
     fn browse_lines_cover_every_entry() {
         let lines = browse_lines(&entries());
-        assert_eq!(lines.len(), 52);
+        assert_eq!(lines.len(), 100);
         assert!(lines[0].starts_with("expr-001  "));
         assert!(lines[0].contains("[expression]"));
     }
@@ -74,7 +74,7 @@ mod tests {
         let lines = category_lines(&entries());
         assert_eq!(lines.len(), 7);
         assert!(lines[0].starts_with("expression "));
-        assert!(lines[0].ends_with("2 entries"));
+        assert!(lines[0].ends_with("15 entries"));
         assert!(lines[1].starts_with("graded_material "));
         assert!(
             lines
