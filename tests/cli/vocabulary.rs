@@ -1,6 +1,46 @@
 use super::*;
 
 #[test]
+fn vocab_practice_runs_personal_terms() {
+    let dir = temp_data_dir("vocab-practice");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    command()
+        .args(["vocab", "practice"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("No personal vocabulary."));
+    for (term, meaning) in [("uno", "one"), ("dos", "two")] {
+        command()
+            .args(["vocab", "add", term, "--meaning", meaning])
+            .assert()
+            .success();
+    }
+    // Items run in term order: dos, then uno.
+    command()
+        .args(["vocab", "practice"])
+        .write_stdin("two\none\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Vocabulario · Recall the meaning").count(2))
+        .stdout(predicate::str::contains("Practice complete. 2/2 correct."));
+    command()
+        .args(["vocab", "practice", "--limit", "1"])
+        .write_stdin("two\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Practice complete. 1/1 correct."));
+    command()
+        .args(["vocab", "practice", "--saved"])
+        .assert()
+        .failure();
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn vocab_captures_a_curated_term() {
     let dir = temp_data_dir("vocab-from-entry");
     let command = || {

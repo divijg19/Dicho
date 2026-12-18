@@ -51,6 +51,7 @@ use coach::*;
 use session::*;
 
 pub(super) use session::status;
+pub(super) use vocabulary::hinted_gloss;
 
 pub(super) fn run(
     source: Option<&Path>,
