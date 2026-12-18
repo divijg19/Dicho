@@ -137,6 +137,8 @@ pub enum Outcome {
     Incorrect,
     /// Finished correctly after using a hint.
     Assisted,
+    /// Finished after a retry or a mistake, without a hint.
+    Recovered,
 }
 
 impl Outcome {
@@ -146,6 +148,7 @@ impl Outcome {
             Self::Correct => "correct",
             Self::Incorrect => "to review",
             Self::Assisted => "with hint",
+            Self::Recovered => "recovered",
         }
     }
 }
@@ -200,7 +203,8 @@ impl Lesson {
         self.theme
     }
 
-    /// Activities that were missed and can be replayed.
+    /// Activities that were missed and can be replayed. Recovered or hinted
+    /// answers count as finished, not missed.
     pub fn missed(&self) -> Vec<LessonMode> {
         self.plan()
             .into_iter()

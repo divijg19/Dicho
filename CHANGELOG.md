@@ -373,4 +373,9 @@
 - Skip leading punctuation in hints, handle one-letter answers, and pluralize the letter count.
 - Name the matching option by number in choice feedback and label the Spanish word in cloze prompts.
 
+## v0.5.40: Refine activity outcomes and repaso eligibility
+
+- Record games solved after retries as recovered rather than incorrect, and keep them out of Repaso.
+- Count recovered activities separately in the lesson summary and keep existing outcome values readable.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

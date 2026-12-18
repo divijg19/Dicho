@@ -252,6 +252,10 @@ pub(super) fn summary(
     if assisted > 0 {
         text.push_str(&format!(" {assisted} answered with hints."));
     }
+    let recovered = count(Outcome::Recovered);
+    if recovered > 0 {
+        text.push_str(&format!(" {recovered} solved after retries."));
+    }
     vec![
         text,
         format!("  Entry: {}  {}", entry.id, entry.es),
