@@ -334,6 +334,15 @@ pub enum Command {
         /// Only events of this kind
         #[arg(long, value_enum)]
         kind: Option<EventKind>,
+        /// Only events for this entry
+        #[arg(long, value_name = "ID")]
+        entry: Option<String>,
+        /// Only events on or after this UTC date
+        #[arg(long, value_name = "YYYY-MM-DD")]
+        since: Option<String>,
+        /// Count events by kind instead of listing them
+        #[arg(long)]
+        stats: bool,
     },
     /// Show resolved paths and settings
     Config,

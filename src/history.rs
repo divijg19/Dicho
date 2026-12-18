@@ -19,6 +19,8 @@ pub enum EventKind {
 }
 
 impl EventKind {
+    pub const ALL: [Self; 4] = [Self::Daily, Self::Lesson, Self::Save, Self::Unsave];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Daily => "daily",
@@ -104,18 +106,55 @@ pub fn record_daily_if_new(date: &str, id: &str, source: Option<&Path>) -> Resul
     Ok(true)
 }
 
-pub fn recent(limit: usize, kind: Option<EventKind>) -> Result<Vec<Event>> {
+/// Events matching the optional kind, entry and start date.
+fn selected(
+    kind: Option<EventKind>,
+    entry: Option<&str>,
+    since: Option<&str>,
+) -> Result<Vec<Event>> {
     let path = path()?;
     if !path.exists() {
         return Ok(Vec::new());
     }
     let _lock = lock_state(&path)?;
-    let events: Vec<Event> = read_events(&path)?
+    Ok(read_events(&path)?
         .into_iter()
-        .filter(|event| kind.is_none_or(|kind| event.kind == kind))
-        .collect();
+        .filter(|event| {
+            kind.is_none_or(|kind| event.kind == kind)
+                && entry.is_none_or(|entry| event.id == entry)
+                && since.is_none_or(|since| event.time.get(0..10).is_some_and(|date| date >= since))
+        })
+        .collect())
+}
+
+pub fn recent(
+    limit: usize,
+    kind: Option<EventKind>,
+    entry: Option<&str>,
+    since: Option<&str>,
+) -> Result<Vec<Event>> {
+    let events = selected(kind, entry, since)?;
     let start = events.len().saturating_sub(limit);
     Ok(events[start..].to_vec())
+}
+
+/// Nonzero event counts per kind, in a fixed order.
+pub fn stats(
+    kind: Option<EventKind>,
+    entry: Option<&str>,
+    since: Option<&str>,
+) -> Result<Vec<(EventKind, usize)>> {
+    let events = selected(kind, entry, since)?;
+    Ok(EventKind::ALL
+        .into_iter()
+        .map(|kind| {
+            (
+                kind,
+                events.iter().filter(|event| event.kind == kind).count(),
+            )
+        })
+        .filter(|(_, count)| *count > 0)
+        .collect())
 }
 
 pub fn lines(events: &[Event]) -> Vec<String> {

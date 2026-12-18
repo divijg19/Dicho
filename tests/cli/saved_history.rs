@@ -1,6 +1,52 @@
 use super::*;
 
 #[test]
+fn history_filters_and_summarises_events() {
+    let dir = temp_data_dir("history-filters");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    command().arg("daily").assert().success();
+    command().args(["save", "refran-001"]).assert().success();
+    command().args(["unsave", "refran-001"]).assert().success();
+
+    command()
+        .args(["history", "--kind", "save"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("save  refran-001"))
+        .stdout(predicate::str::contains("daily").not());
+    let output = command()
+        .args(["history", "--entry", "refran-001"])
+        .output()
+        .expect("command should run");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("save  refran-001"));
+    assert!(text.contains("unsave  refran-001"));
+    assert!(text.lines().all(|line| line.contains("refran-001")));
+    command()
+        .args(["history", "--since", "2999-01-01"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("No matching history events."));
+    command()
+        .args(["history", "--since", "yesterday"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("UTC date"));
+    command()
+        .args(["history", "--stats"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("daily: 1"))
+        .stdout(predicate::str::contains("save: 1"))
+        .stdout(predicate::str::contains("unsave: 1"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn search_can_restrict_itself_to_saved_entries() {
     let dir = temp_data_dir("search-saved");
     let command = || {
@@ -282,7 +328,7 @@ fn history_can_filter_by_event_kind() {
         .args(["history", "--kind", "unsave"])
         .assert()
         .success()
-        .stdout("No history yet.\n");
+        .stdout("No matching history events.\n");
     fs::remove_dir_all(dir).ok();
 }
 

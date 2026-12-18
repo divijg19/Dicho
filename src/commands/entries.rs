@@ -184,14 +184,40 @@ pub(super) fn unsave(id: &str, source: Option<&Path>, terminal: &mut io::Termina
 pub(super) fn show_history(
     limit: usize,
     kind: Option<history::EventKind>,
+    entry: Option<&str>,
+    since: Option<&str>,
+    stats: bool,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
     if limit == 0 {
         return Err(anyhow!("history limit must be at least 1"));
     }
-    let events = history::recent(limit, kind)?;
+    if let Some(since) = since
+        && (since.len() != 10
+            || !since.split('-').map(str::len).eq([4, 2, 2])
+            || !since.chars().all(|c| c.is_ascii_digit() || c == '-'))
+    {
+        return Err(anyhow!("since must be a UTC date like 2026-12-01"));
+    }
+    let filtered = kind.is_some() || entry.is_some() || since.is_some();
+    let empty = if filtered {
+        "No matching history events."
+    } else {
+        "No history yet."
+    };
+    if stats {
+        let counts = history::stats(kind, entry, since)?;
+        if counts.is_empty() {
+            return terminal.line(empty);
+        }
+        for (kind, count) in counts {
+            terminal.line(&format!("{}: {count}", kind.as_str()))?;
+        }
+        return Ok(());
+    }
+    let events = history::recent(limit, kind, entry, since)?;
     if events.is_empty() {
-        terminal.line("No history yet.")
+        terminal.line(empty)
     } else {
         print_lines(terminal, history::lines(&events))
     }

@@ -80,39 +80,60 @@ pub fn run(
                 },
             )
         }
-        Some(Command::Vocab { command }) => {
-            let needs_collection = match &command {
-                VocabCommand::Add {
-                    entry_ids,
-                    from_entry,
-                    ..
-                } => !entry_ids.is_empty() || from_entry.is_some(),
-                VocabCommand::Edit { add_entries, .. } => !add_entries.is_empty(),
-                VocabCommand::Clean => true,
-                VocabCommand::List { .. }
-                | VocabCommand::Search { .. }
-                | VocabCommand::Show { .. }
-                | VocabCommand::Practice { .. }
-                | VocabCommand::Remove { .. }
-                | VocabCommand::Save { .. }
-                | VocabCommand::Unsave { .. } => false,
-            };
-            let entries = if needs_collection {
-                load()?
-            } else {
-                Vec::new()
-            };
-            vocabulary::run(command, &entries, source, terminal)
-        }
+        Some(Command::Vocab { command }) => run_vocab(command, source, load, terminal),
         Some(Command::Review { days, limit }) => {
             let collection = load()?;
             lesson::review(days, limit, &collection, &collection, source, terminal)
         }
         Some(Command::Config) => show_config(terminal),
-        Some(Command::History { limit, kind }) => entries::show_history(limit, kind, terminal),
+        Some(Command::History {
+            limit,
+            kind,
+            entry,
+            since,
+            stats,
+        }) => entries::show_history(
+            limit,
+            kind,
+            entry.as_deref(),
+            since.as_deref(),
+            stats,
+            terminal,
+        ),
         Some(Command::Unsave { id }) => entries::unsave(&id, source, terminal),
         Some(command) => entries::run(command, &load()?, source, terminal),
     }
+}
+
+/// Load content only for vocabulary commands that look entries up.
+fn run_vocab(
+    command: VocabCommand,
+    source: Option<&Path>,
+    load: impl Fn() -> Result<Vec<Entry>>,
+    terminal: &mut Terminal,
+) -> Result<()> {
+    let needs_collection = match &command {
+        VocabCommand::Add {
+            entry_ids,
+            from_entry,
+            ..
+        } => !entry_ids.is_empty() || from_entry.is_some(),
+        VocabCommand::Edit { add_entries, .. } => !add_entries.is_empty(),
+        VocabCommand::Clean => true,
+        VocabCommand::List { .. }
+        | VocabCommand::Search { .. }
+        | VocabCommand::Show { .. }
+        | VocabCommand::Practice { .. }
+        | VocabCommand::Remove { .. }
+        | VocabCommand::Save { .. }
+        | VocabCommand::Unsave { .. } => false,
+    };
+    let entries = if needs_collection {
+        load()?
+    } else {
+        Vec::new()
+    };
+    vocabulary::run(command, &entries, source, terminal)
 }
 
 /// Restrict a new lesson to a chosen entry or personal deck.
