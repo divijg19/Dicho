@@ -635,9 +635,7 @@ fn order_reprompts_and_completes_with_the_correct_sequence() {
         .write_stdin(format!("1\n{}\n", answer.join(" ")))
         .assert()
         .success()
-        .stdout(predicate::str::contains(
-            "Enter each number from 1 to 3 exactly once.",
-        ))
+        .stdout(predicate::str::contains("Enter all 3 numbers; you gave 1."))
         .stdout(predicate::str::contains(
             "Your order matches the reference.",
         ))

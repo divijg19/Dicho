@@ -419,4 +419,9 @@
 - Fill matching boards from the lesson pool and then the collection, so one-entry practice still works.
 - Prefer clearly different translations in multiple choice and keep the reference anchored.
 
+## v0.5.49: Refine sentence and word games
+
+- Explain whether order input is non-numeric, out of range, incomplete or repeated, and accept commas.
+- Switch very long sentences to recall instead of numbering every word.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
