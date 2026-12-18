@@ -138,6 +138,38 @@ fn parse(raw: &str) -> Result<Vec<Entry>> {
 
 fn validate(entry: &Entry, line_number: usize) -> Result<()> {
     let required = |field: &str| anyhow!("line {line_number}: {field} must not be empty");
+    // Displayed text must not carry escape sequences or other control bytes.
+    let clean = |field: &str, value: &str| -> Result<()> {
+        if value.chars().any(char::is_control) {
+            bail!("line {line_number}: {field} must not contain control characters");
+        }
+        Ok(())
+    };
+    for (field, value) in [
+        ("id", entry.id.as_str()),
+        ("es", &entry.es),
+        ("en", &entry.en),
+        ("source", &entry.source),
+        ("license", &entry.license),
+    ] {
+        clean(field, value)?;
+    }
+    if let Some(author) = &entry.author {
+        clean("author", author)?;
+    }
+    for item in &entry.vocabulary {
+        clean("vocabulary term", &item.term)?;
+        clean("vocabulary meaning", &item.meaning)?;
+        for alternative in &item.alternatives {
+            clean("vocabulary alternative", alternative)?;
+        }
+        if let Some(note) = &item.note {
+            clean("vocabulary note", note)?;
+        }
+    }
+    for tag in &entry.tags {
+        clean("tag", tag)?;
+    }
 
     if entry.id.trim().is_empty() {
         return Err(required("id"));
@@ -200,6 +232,17 @@ mod tests {
     use super::*;
 
     const SAMPLE: &str = r#"{"id":"test-001","es":"Hola.","en":"Hello.","category":"proverb","source":"Test","license":"Public domain","translation_status":"draft","vocabulary":[{"term":"hola","meaning":"hello"}]}"#;
+
+    #[test]
+    fn control_characters_are_rejected() {
+        let mut entry = load().unwrap().remove(0);
+        entry.es = "Hola\u{1b}[31m.".into();
+        let error = validate(&entry, 1).expect_err("escape sequence should be rejected");
+        assert!(error.to_string().contains("control characters"));
+        entry.es = "Hola.".into();
+        entry.vocabulary[0].term = "vale\ttab".into();
+        assert!(validate(&entry, 1).is_err());
+    }
 
     #[test]
     fn vocabulary_alternatives_must_be_distinct_and_nonempty() {

@@ -26,6 +26,11 @@ def line(**changes):
 
 
 class SchemaTest(unittest.TestCase):
+    def test_control_characters_are_rejected(self):
+        report = validate_text(line(es="Hola\x1b[31m."))
+        self.assertFalse(report.ok)
+        self.assertEqual([error.kind for error in report.errors], ["control_character"])
+
     def test_vocabulary_alternatives(self):
         word = {"term": "hola", "meaning": "hello", "note": "Greeting."}
         for alternatives in ([""], ["hello"], ["hi", " HI "], [None], "hi"):

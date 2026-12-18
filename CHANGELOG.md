@@ -460,4 +460,9 @@
 - Wrap long lesson text to the terminal width, including styled and dimmed lines.
 - Print a page normally instead of clearing when it is taller than the screen, with PTY coverage at several sizes.
 
+## v0.5.57: Complete accessibility and terminal compatibility
+
+- Reject control characters in curated text so content cannot inject terminal escapes.
+- Document the terminal support matrix and cover broken-pipe output with a unit test.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
