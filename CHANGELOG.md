@@ -475,4 +475,9 @@
 - Grow the curated collection from 52 to 100 entries with greetings, travel, food, shopping, health and routine sentences.
 - Give every new entry provenance, tags, honest difficulty and featured vocabulary with alternatives and notes.
 
+## v0.5.60: Consolidate the learning milestone
+
+- Finish the v0.5.x learner-experience roadmap with a full activity, theme and deck audit.
+- Record the completed v0.5 scope in the roadmap; review sessions and learning history begin in v0.6.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
