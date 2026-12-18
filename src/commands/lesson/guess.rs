@@ -60,7 +60,7 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
             return Ok(Some(if mistakes == 0 {
                 Outcome::Correct
             } else {
-                Outcome::Incorrect
+                Outcome::Recovered
             }));
         }
         if mistakes >= GUESS_LIMIT {

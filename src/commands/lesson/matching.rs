@@ -73,7 +73,7 @@ pub(super) fn matching(
     Ok(Some(if mistakes == 0 {
         Outcome::Correct
     } else {
-        Outcome::Incorrect
+        Outcome::Recovered
     }))
 }
 
@@ -139,7 +139,7 @@ mod tests {
         let (mut terminal, output) = Terminal::scripted(&scripted);
         let outcome =
             matching(entry, &entries, "2026-12-11", &mut terminal).expect("matching game");
-        assert_eq!(outcome, Some(Outcome::Incorrect));
+        assert_eq!(outcome, Some(Outcome::Recovered));
         let output = output.text();
         assert!(output.contains("Not a match. Try again."));
         assert!(output.contains("All pairs matched. 1 mistake."));
