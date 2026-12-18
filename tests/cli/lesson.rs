@@ -891,7 +891,13 @@ fn review_revisits_missed_activities() {
         .assert()
         .success()
         .stdout(predicate::str::contains("Recuerda"))
+        .stdout(predicate::str::contains("Next review:"))
         .stdout(predicate::str::contains("Review complete. 1/1 correct."));
+    // The reviewed item is scheduled ahead instead of repeating immediately.
+    review(&["--list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Nothing to review"));
     dicho()
         .env("DICHO_DATA_DIR", &dir)
         .args(["history", "--kind", "review"])

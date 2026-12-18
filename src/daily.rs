@@ -123,6 +123,15 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
 
 /// Format the UTC date before `date` as YYYY-MM-DD.
 pub fn previous_date(date: &str) -> Option<String> {
+    shift_date(date, -1)
+}
+
+/// Format the UTC date `days` after `date` as YYYY-MM-DD.
+pub fn add_days(date: &str, days: u32) -> Option<String> {
+    shift_date(date, i64::from(days))
+}
+
+fn shift_date(date: &str, shift: i64) -> Option<String> {
     let mut parts = date.split('-');
     let year = parts.next()?.parse().ok()?;
     let month = parts.next()?.parse().ok()?;
@@ -130,7 +139,7 @@ pub fn previous_date(date: &str) -> Option<String> {
     if parts.next().is_some() {
         return None;
     }
-    let days = days_from_civil(year, month, day) - 1;
+    let days = days_from_civil(year, month, day) + shift;
     let (year, month, day) = civil_from_days(days);
     Some(format!("{year:04}-{month:02}-{day:02}"))
 }
@@ -157,6 +166,10 @@ mod tests {
         assert_eq!(previous_date("2026-01-01").as_deref(), Some("2025-12-31"));
         assert_eq!(previous_date("2026-03-01").as_deref(), Some("2026-02-28"));
         assert_eq!(previous_date("not-a-date"), None);
+        assert_eq!(add_days("2026-12-12", 7).as_deref(), Some("2026-12-19"));
+        assert_eq!(add_days("2026-12-31", 1).as_deref(), Some("2027-01-01"));
+        assert_eq!(add_days("2024-02-28", 1).as_deref(), Some("2024-02-29"));
+        assert_eq!(add_days("not-a-date", 1), None);
     }
 
     #[test]

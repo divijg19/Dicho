@@ -183,6 +183,7 @@ pub(super) fn run_activity(
 }
 
 /// Revisit material missed in recent lessons.
+#[allow(clippy::too_many_lines)]
 pub(crate) fn review(
     options: ReviewOptions,
     entries: &[Entry],
@@ -197,16 +198,51 @@ pub(crate) fn review(
         list,
     } = options;
     let date = daily::today()?;
-    let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
+    let data_dir = storage::data_dir()?;
+    let store = LessonStore::new(&data_dir, date.clone(), source)?;
+    let cards = crate::review::ReviewStore::new(&data_dir, source)?;
     let weak = store.weak(days)?;
-    let chosen: Vec<(WeakActivity, &Entry)> = weak
+    let saved = cards.cards()?;
+
+    // Scheduled cards that are due come first, then new weak activities.
+    let mut queue: Vec<(WeakActivity, Option<crate::review::Card>)> = Vec::new();
+    let mut due: Vec<(String, LessonMode, crate::review::Card)> = saved
+        .iter()
+        .filter(|(_, _, card)| card.due.as_str() <= date.as_str())
+        .cloned()
+        .collect();
+    due.sort_by(|left, right| left.2.due.cmp(&right.2.due).then(left.0.cmp(&right.0)));
+    for (entry_id, activity, card) in due {
+        let direction = weak
+            .iter()
+            .find(|item| item.entry_id == entry_id && item.activity == activity)
+            .map_or(Direction::EnEs, |item| item.direction);
+        queue.push((
+            WeakActivity {
+                entry_id,
+                activity,
+                direction,
+                date: date.clone(),
+            },
+            Some(card),
+        ));
+    }
+    for item in weak {
+        let scheduled = saved.iter().any(|(entry_id, activity, _)| {
+            *entry_id == item.entry_id && *activity == item.activity
+        });
+        if !scheduled {
+            queue.push((item, None));
+        }
+    }
+    let chosen: Vec<(WeakActivity, Option<crate::review::Card>, &Entry)> = queue
         .into_iter()
-        .filter(|item| mode.is_none_or(|mode| item.activity == mode))
-        .filter_map(|item| {
+        .filter(|(item, _)| mode.is_none_or(|mode| item.activity == mode))
+        .filter_map(|(item, card)| {
             entries
                 .iter()
                 .find(|entry| entry.id == item.entry_id)
-                .map(|entry| (item, entry))
+                .map(|entry| (item, card, entry))
         })
         .take(limit.max(1))
         .collect();
@@ -216,12 +252,15 @@ pub(crate) fn review(
         ));
     }
     if list {
-        for (item, _) in &chosen {
+        for (item, card, _) in &chosen {
+            let state = match card {
+                Some(card) => format!("due {}  level {}", card.due, card.level),
+                None => format!("new  from {}", item.date),
+            };
             terminal.line(&format!(
-                "  {}  {}  {}",
+                "  {}  {}  {state}",
                 item.entry_id,
-                item.activity.name(),
-                item.date
+                item.activity.name()
             ))?;
         }
         return Ok(());
@@ -229,7 +268,7 @@ pub(crate) fn review(
     let total = chosen.len();
     let (mut finished, mut correct) = (0, 0);
     let mut recorded: Vec<String> = Vec::new();
-    for (index, (item, entry)) in chosen.iter().enumerate() {
+    for (index, (item, _, entry)) in chosen.iter().enumerate() {
         let outcome = run_activity(
             item.activity,
             index,
@@ -248,6 +287,11 @@ pub(crate) fn review(
         if matches!(outcome, Outcome::Correct | Outcome::Assisted) {
             correct += 1;
         }
+        let card = cards.record(&item.entry_id, item.activity, outcome, &date)?;
+        terminal.line(&format!(
+            "  Next review: {}  level {}",
+            card.due, card.level
+        ))?;
         if !recorded.contains(&item.entry_id) {
             recorded.push(item.entry_id.clone());
             if let Err(error) = history::append(history::EventKind::Review, &item.entry_id, source)
