@@ -106,6 +106,7 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
         Command::Save { id } => {
             find_entry(entries, &id)?;
             let store = saved::Store::new(saved::Store::default_path()?);
+            let _lock = store.lock()?;
             let mut ids = store.load()?;
             if ids.contains(&id) {
                 terminal.line(&format!("Already saved {id}."))?;
@@ -131,6 +132,7 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
 
 pub(super) fn unsave(id: &str, terminal: &mut io::Terminal) -> Result<()> {
     let store = saved::Store::new(saved::Store::default_path()?);
+    let _lock = store.lock()?;
     let mut ids = store.load()?;
     if let Some(position) = ids.iter().position(|saved| saved == id) {
         ids.remove(position);

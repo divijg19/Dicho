@@ -133,8 +133,9 @@ pub(super) fn run_session(
     }
     let replayed = lesson.replay_outcomes();
 
-    store.complete(&lesson)?;
-    history::append(history::EventKind::Lesson, &lesson.entry_id)?;
+    if store.complete(&lesson)? {
+        history::append(history::EventKind::Lesson, &lesson.entry_id)?;
+    }
     for line in summary(entry, &lesson, &plan, replayed) {
         terminal.line(&line)?;
     }

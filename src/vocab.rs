@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::fs::File;
 use std::path::PathBuf;
 
 use anyhow::Result;
@@ -6,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::id::stable_id;
 use crate::search::fold;
-use crate::storage::{data_dir, load_versioned, save_versioned};
+use crate::storage::{data_dir, load_versioned, lock_state, save_versioned};
 
 const STATE_VERSION: u32 = 1;
 
@@ -61,6 +62,11 @@ impl VocabStore {
 
     pub fn new(path: PathBuf) -> Self {
         Self { path }
+    }
+
+    /// Hold the state lock across a read-modify-write.
+    pub fn lock(&self) -> Result<File> {
+        lock_state(&self.path)
     }
 
     pub fn load(&self) -> Result<Vec<VocabItem>> {

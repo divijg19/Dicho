@@ -420,7 +420,8 @@ impl LessonStore {
         Ok(streak)
     }
 
-    pub fn complete(&self, started: &Lesson) -> Result<()> {
+    /// Finish the lesson, reporting whether this run completed it first.
+    pub fn complete(&self, started: &Lesson) -> Result<bool> {
         self.update(started, |lesson| {
             if lesson.position < lesson.plan().len() {
                 bail!("the daily lesson is not finished");
@@ -428,8 +429,9 @@ impl LessonStore {
             if !lesson.replayed && !lesson.missed().is_empty() {
                 bail!("the missed activities have not been replayed");
             }
+            let newly = !lesson.completed;
             lesson.completed = true;
-            Ok(())
+            Ok(newly)
         })
     }
 
