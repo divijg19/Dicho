@@ -11,6 +11,13 @@ use crate::storage::{data_dir, load_versioned, lock_state, save_versioned};
 
 const STATE_VERSION: u32 = 1;
 
+/// A curated entry association tied to its content source.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntryLink {
+    pub source: String,
+    pub id: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VocabItem {
     pub id: String,
@@ -18,7 +25,11 @@ pub struct VocabItem {
     pub meaning: String,
     pub example: Option<String>,
     pub notes: Option<String>,
+    /// Links saved before entries were tied to a content source.
     pub entry_ids: Vec<String>,
+    /// Links qualified by content source.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub entry_links: Vec<EntryLink>,
     pub saved: bool,
     pub created_at: String,
 }
@@ -40,9 +51,23 @@ impl VocabItem {
             example,
             notes,
             entry_ids,
+            entry_links: Vec::new(),
             saved: false,
             created_at,
         }
+    }
+
+    /// Every linked entry id, whatever its source.
+    pub fn linked_ids(&self) -> impl Iterator<Item = &str> {
+        self.entry_ids
+            .iter()
+            .map(String::as_str)
+            .chain(self.entry_links.iter().map(|link| link.id.as_str()))
+    }
+
+    /// Whether this item links the entry from any source.
+    pub fn linked_to(&self, id: &str) -> bool {
+        self.linked_ids().any(|linked| linked == id)
     }
 }
 
@@ -99,7 +124,7 @@ pub fn matches(item: &VocabItem, query: &str) -> bool {
     if let Some(notes) = &item.notes {
         fields.push(notes);
     }
-    fields.extend(item.entry_ids.iter().map(String::as_str));
+    fields.extend(item.linked_ids());
     fields.iter().any(|field| fold(field).contains(&needle))
 }
 
@@ -127,6 +152,13 @@ pub fn detail_lines(item: &VocabItem) -> Vec<String> {
     }
     if !item.entry_ids.is_empty() {
         lines.push(format!("  Entries: {}", item.entry_ids.join(", ")));
+    }
+    for link in &item.entry_links {
+        lines.push(format!(
+            "  Entry: {} ({})",
+            link.id,
+            crate::storage::source_display(&link.source)
+        ));
     }
     lines.push(format!("  Added: {}", item.created_at));
     lines.push(format!("  Saved: {}", item.saved));

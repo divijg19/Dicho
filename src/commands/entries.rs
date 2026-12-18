@@ -36,25 +36,30 @@ pub(super) fn encounter(
     };
     display::print_entry(terminal, chosen, heading)?;
     if is_daily {
-        history::record_daily_if_new(&date, &chosen.id)?;
+        history::record_daily_if_new(&date, &chosen.id, source)?;
     }
     Ok(())
 }
 
-pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Terminal) -> Result<()> {
+pub(super) fn run(
+    command: Command,
+    entries: &[Entry],
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
     match command {
         Command::Daily => {
             let date = daily::today()?;
             let entry = daily::daily(entries, &date);
             display::print_entry(terminal, entry, "Daily Spanish")?;
-            history::record_daily_if_new(&date, &entry.id)?;
+            history::record_daily_if_new(&date, &entry.id, source)?;
         }
         Command::Random => {
             let entry = daily::random(entries, &daily::today()?);
             display::print_entry(terminal, entry, "Random Spanish")?;
         }
         Command::Browse { saved, filters } => {
-            list_entries(entries, &filters, saved, terminal)?;
+            list_entries(entries, &filters, saved, source, terminal)?;
         }
         Command::Show { id } => {
             let entry = find_entry(entries, &id)?;
@@ -64,7 +69,7 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
             let linked: Vec<vocab::VocabItem> = store
                 .load()?
                 .into_iter()
-                .filter(|item| item.entry_ids.contains(&entry.id))
+                .filter(|item| item.linked_to(&entry.id))
                 .collect();
             if !linked.is_empty() {
                 terminal.blank()?;
@@ -106,19 +111,15 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
         Command::Save { id } => {
             find_entry(entries, &id)?;
             let store = saved::Store::new(saved::Store::default_path()?);
-            let _lock = store.lock()?;
-            let mut ids = store.load()?;
-            if ids.contains(&id) {
-                terminal.line(&format!("Already saved {id}."))?;
-            } else {
-                ids.push(id.clone());
-                store.save(&ids)?;
-                history::append(history::EventKind::Save, &id)?;
+            if store.add(source, &id)? {
+                history::append(history::EventKind::Save, &id, source)?;
                 terminal.line(&format!("Saved {id}."))?;
+            } else {
+                terminal.line(&format!("Already saved {id}."))?;
             }
         }
         // `dicho saved` is the old spelling of `dicho browse --saved`.
-        Command::Saved => list_entries(entries, &Filters::default(), true, terminal)?,
+        Command::Saved => list_entries(entries, &Filters::default(), true, source, terminal)?,
         Command::History { .. }
         | Command::Unsave { .. }
         | Command::Lesson { .. }
@@ -130,14 +131,10 @@ pub(super) fn run(command: Command, entries: &[Entry], terminal: &mut io::Termin
     Ok(())
 }
 
-pub(super) fn unsave(id: &str, terminal: &mut io::Terminal) -> Result<()> {
+pub(super) fn unsave(id: &str, source: Option<&Path>, terminal: &mut io::Terminal) -> Result<()> {
     let store = saved::Store::new(saved::Store::default_path()?);
-    let _lock = store.lock()?;
-    let mut ids = store.load()?;
-    if let Some(position) = ids.iter().position(|saved| saved == id) {
-        ids.remove(position);
-        store.save(&ids)?;
-        history::append(history::EventKind::Unsave, id)?;
+    if store.remove(source, id)? {
+        history::append(history::EventKind::Unsave, id, source)?;
         terminal.line(&format!("Removed {id}."))?;
     } else {
         terminal.line(&format!("No saved entry with id '{id}'."))?;
@@ -166,11 +163,12 @@ fn list_entries(
     entries: &[Entry],
     filters: &Filters,
     only_saved: bool,
+    source: Option<&Path>,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
     let found = filter::apply(entries, filters)?;
     let found = if only_saved {
-        let ids = saved::Store::new(saved::Store::default_path()?).load()?;
+        let ids = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
         if ids.is_empty() {
             return terminal.line("No saved entries.");
         }

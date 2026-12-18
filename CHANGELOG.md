@@ -393,4 +393,9 @@
 - Hold the existing state lock across saved-entry and vocabulary read-modify-write operations.
 - Keep read-only vocabulary commands lock-free and record a lesson completion event only once.
 
+## v0.5.44: Qualify saved entries and vocabulary links by source
+
+- Record saved entries, vocabulary links and history events with their content source.
+- Keep legacy unqualified references visible and safe, and restrict `vocab clean` to the active collection.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

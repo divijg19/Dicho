@@ -1,12 +1,19 @@
+use std::path::Path;
+
 use anyhow::{Result, anyhow, bail};
 
 use crate::cli::VocabCommand;
 use crate::content::Entry;
-use crate::{daily, io, vocab};
+use crate::{daily, io, storage, vocab};
 
 use super::{find_entry, print_lines};
 
-pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal) -> Result<()> {
+pub fn run(
+    command: VocabCommand,
+    entries: &[Entry],
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
     let store = vocab::VocabStore::new(vocab::VocabStore::default_path()?);
     // Reads run without the lock; every mutation holds it across load and save.
     let _lock = match &command {
@@ -14,6 +21,7 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
         _ => Some(store.lock()?),
     };
     let mut items = store.load()?;
+    let key = storage::source_key(source)?;
     match command {
         VocabCommand::Add {
             term,
@@ -33,19 +41,26 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
             for id in &entry_ids {
                 find_entry(entries, id)?;
             }
+            let links: Vec<vocab::EntryLink> = entry_ids
+                .into_iter()
+                .map(|id| vocab::EntryLink {
+                    source: key.clone(),
+                    id,
+                })
+                .collect();
             let item = vocab::VocabItem::new(
                 term,
                 meaning,
                 example,
                 notes,
-                entry_ids,
+                Vec::new(),
                 daily::timestamp()?,
             );
             if let Some(position) = items.iter().position(|existing| existing.id == item.id) {
                 let mut changed = false;
-                for id in &item.entry_ids {
-                    if !items[position].entry_ids.contains(id) {
-                        items[position].entry_ids.push(id.clone());
+                for link in links {
+                    if !items[position].linked_to(&link.id) {
+                        items[position].entry_links.push(link);
                         changed = true;
                     }
                 }
@@ -66,6 +81,8 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                 }
             } else {
                 let id = item.id.clone();
+                let mut item = item;
+                item.entry_links = links;
                 items.push(item);
                 store.save(&items)?;
                 terminal.line(&format!("Added {id}."))?;
@@ -137,29 +154,45 @@ pub fn run(command: VocabCommand, entries: &[Entry], terminal: &mut io::Terminal
                 items[position].notes = None;
             }
             for entry_id in add_entries {
-                if !items[position].entry_ids.contains(&entry_id) {
-                    items[position].entry_ids.push(entry_id);
+                if !items[position].linked_to(&entry_id) {
+                    items[position].entry_links.push(vocab::EntryLink {
+                        source: key.clone(),
+                        id: entry_id,
+                    });
                 }
             }
             items[position]
                 .entry_ids
                 .retain(|entry_id| !remove_entries.contains(entry_id));
+            items[position]
+                .entry_links
+                .retain(|link| !remove_entries.contains(&link.id));
             store.save(&items)?;
             terminal.line(&format!("Updated {id}."))?;
         }
         VocabCommand::Clean => {
-            let before: usize = items.iter().map(|item| item.entry_ids.len()).sum();
+            let count = |items: &[vocab::VocabItem]| -> usize {
+                items.iter().map(|item| item.entry_links.len()).sum()
+            };
+            let before = count(&items);
             for item in &mut items {
-                item.entry_ids
-                    .retain(|entry_id| entries.iter().any(|entry| entry.id == *entry_id));
+                // Only links from this source can be checked against this collection.
+                item.entry_links.retain(|link| {
+                    link.source != key || entries.iter().any(|entry| entry.id == link.id)
+                });
             }
-            let after: usize = items.iter().map(|item| item.entry_ids.len()).sum();
-            let removed = before - after;
+            let removed = before - count(&items);
             if removed == 0 {
                 terminal.line("No stale references.")?;
             } else {
                 store.save(&items)?;
                 terminal.line(&format!("Cleaned {removed} stale references."))?;
+            }
+            let legacy: usize = items.iter().map(|item| item.entry_ids.len()).sum();
+            if legacy > 0 {
+                terminal.line(&format!(
+                    "{legacy} unqualified references are kept; remove one with 'dicho vocab edit <id> --remove-entry <entry>'."
+                ))?;
             }
         }
         VocabCommand::Remove { id } => {
@@ -218,7 +251,7 @@ fn list(
         shown.retain(|item| item.saved);
     }
     if let Some(entry) = entry {
-        shown.retain(|item| item.entry_ids.iter().any(|id| id == &entry));
+        shown.retain(|item| item.linked_to(&entry));
     }
     shown.sort_by_key(|item| vocab::sort_key(item));
     if shown.is_empty() {
