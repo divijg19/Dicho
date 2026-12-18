@@ -440,4 +440,9 @@
 - Page results with `--limit` and `--offset` on browse, search and vocab list, with a shown-range footer.
 - Let search filter saved entries, document saved ordering, and suggest how to recover from empty results.
 
+## v0.5.53: Capture vocabulary from curated entries
+
+- Add `vocab add --from-entry` to reuse a curated term, meaning and sentence.
+- Choose a specific featured term with `--term`, reject unknown terms with the available list, and keep repeats idempotent.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

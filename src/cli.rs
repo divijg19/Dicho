@@ -80,10 +80,15 @@ pub enum VocabCommand {
     /// Add a word or expression
     Add {
         /// Spanish word or expression
-        term: String,
+        #[arg(conflicts_with = "from_entry")]
+        term: Option<String>,
         /// Meaning in English
-        #[arg(long)]
-        meaning: String,
+        #[arg(
+            long,
+            required_unless_present = "from_entry",
+            conflicts_with = "from_entry"
+        )]
+        meaning: Option<String>,
         /// Example sentence
         #[arg(long)]
         example: Option<String>,
@@ -93,6 +98,12 @@ pub enum VocabCommand {
         /// Curated entry identifier to associate
         #[arg(long = "entry")]
         entry_ids: Vec<String>,
+        /// Capture a featured term from this curated entry
+        #[arg(long, value_name = "ID", conflicts_with = "entry_ids")]
+        from_entry: Option<String>,
+        /// Featured term to capture with --from-entry
+        #[arg(long = "term", value_name = "TERM", requires = "from_entry")]
+        term_filter: Option<String>,
     },
     /// List personal vocabulary
     #[command(after_help = "Shorthand: 'dicho vocab search <query>' filters by text.")]

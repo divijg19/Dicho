@@ -77,7 +77,11 @@ pub fn run(
         }
         Some(Command::Vocab { command }) => {
             let needs_collection = match &command {
-                VocabCommand::Add { entry_ids, .. } => !entry_ids.is_empty(),
+                VocabCommand::Add {
+                    entry_ids,
+                    from_entry,
+                    ..
+                } => !entry_ids.is_empty() || from_entry.is_some(),
                 VocabCommand::Edit { add_entries, .. } => !add_entries.is_empty(),
                 VocabCommand::Clean => true,
                 VocabCommand::List { .. }

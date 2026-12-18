@@ -1,6 +1,60 @@
 use super::*;
 
 #[test]
+fn vocab_captures_a_curated_term() {
+    let dir = temp_data_dir("vocab-from-entry");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    let added = command()
+        .args(["vocab", "add", "--from-entry", "refran-001"])
+        .output()
+        .expect("command should run");
+    assert!(added.status.success());
+    let id = added_id(&added.stdout);
+    let shown = command()
+        .args(["vocab", "show", &id])
+        .output()
+        .expect("command should run");
+    let text = String::from_utf8_lossy(&shown.stdout);
+    assert!(text.contains("Term: vale"));
+    assert!(text.contains("Meaning: it is worth"));
+    assert!(text.contains("Entry: refran-001 (embedded)"));
+
+    command()
+        .args([
+            "vocab",
+            "add",
+            "--from-entry",
+            "refran-001",
+            "--term",
+            "vale",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(format!("Already have {id}.")));
+    command()
+        .args([
+            "vocab",
+            "add",
+            "--from-entry",
+            "refran-001",
+            "--term",
+            "nope",
+        ])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("available: vale"));
+    command()
+        .args(["vocab", "add", "hola", "--from-entry", "refran-001"])
+        .assert()
+        .failure();
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn vocab_list_pages_results() {
     let dir = temp_data_dir("vocab-paging");
     for (term, meaning) in [("uno", "one"), ("dos", "two"), ("tres", "three")] {
