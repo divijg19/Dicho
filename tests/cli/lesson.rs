@@ -24,7 +24,7 @@ fn choice_restarts_with_the_same_options_and_completes_on_a_nonmatching_choice()
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish choice"))
+        .stdout(predicate::str::contains("Elige · Choose the translation"))
         .stdout(predicate::str::contains("Reference:").not());
     let state_path = dir.join("lessons.json");
     let pending = fs::read_to_string(&state_path).unwrap();
@@ -111,7 +111,7 @@ fn vocabulary_restarts_without_revealing_the_gloss_or_changing_personal_vocabula
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish vocabulary"))
+        .stdout(predicate::str::contains("Vocabulario · Recall the meaning"))
         .stdout(predicate::str::contains("Custom phrase."))
         .stdout(predicate::str::contains("Featured term: phrase"))
         .stdout(predicate::str::contains("Custom translation.").not())
@@ -205,7 +205,7 @@ fn interrupted_lesson_restarts_until_completed() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish lesson"))
+        .stdout(predicate::str::contains("Lectura · Read"))
         .stdout(predicate::str::contains("Lesson complete.").not());
     let pending = fs::read(dir.join("lessons.json")).expect("lesson state");
     let second = dicho()
@@ -361,7 +361,7 @@ fn status_is_read_only_and_restart_changes_the_mode() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish recall"));
+        .stdout(predicate::str::contains("Recuerda · Translate"));
     status().assert().success().stdout(predicate::str::contains(
         "in progress, 0/1 activities finished (recall mode)",
     ));
@@ -531,7 +531,7 @@ fn matching_pairs_english_and_spanish_and_completes() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish Empareja"))
+        .stdout(predicate::str::contains("Empareja · Match the pairs"))
         .stdout(predicate::str::contains("Lesson complete.").not());
     let text = String::from_utf8_lossy(&first.get_output().stdout);
     let (mut spanish, mut english) = (Vec::new(), Vec::new());
@@ -602,7 +602,7 @@ fn order_reprompts_and_completes_with_the_correct_sequence() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish Ordena"))
+        .stdout(predicate::str::contains("Ordena · Rebuild the sentence"))
         .stdout(predicate::str::contains("Reference:").not());
     let text = String::from_utf8_lossy(&first.get_output().stdout);
     let words = ["Uno", "dos", "tres"];
@@ -674,7 +674,7 @@ fn guess_hides_the_word_and_completes_when_letters_are_found() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish Adivina"))
+        .stdout(predicate::str::contains("Adivina · Guess the word"))
         .stdout(predicate::str::contains("Clue: house"))
         .stdout(predicate::str::contains("_ _ _ _   mistakes 0/6"))
         .stdout(predicate::str::contains("You guessed it").not());
@@ -846,7 +846,7 @@ fn themes_choose_the_activity_mix_and_status_names_them() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish recall"));
+        .stdout(predicate::str::contains("Recuerda · Translate"));
     fs::remove_dir_all(dir).ok();
 }
 

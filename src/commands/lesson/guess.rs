@@ -34,7 +34,7 @@ pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Out
     let mut first = true;
     loop {
         if first || terminal.can_redraw() {
-            begin_activity(terminal, "Daily Spanish Adivina")?;
+            begin_activity(terminal, presentation::activity_label(LessonMode::Guess))?;
             terminal.line(&format!("  Clue: {}", featured.meaning))?;
             terminal.blank()?;
             first = false;

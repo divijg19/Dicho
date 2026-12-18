@@ -19,7 +19,7 @@ pub(super) fn choice(
     options.swap(0, correct);
 
     let show = |terminal: &mut Terminal| {
-        begin_activity(terminal, "Daily Spanish choice")?;
+        begin_activity(terminal, presentation::activity_label(LessonMode::Choice))?;
         terminal.line(&format!("  {}", entry.es))?;
         terminal.blank()?;
         for (index, option) in options.iter().enumerate() {

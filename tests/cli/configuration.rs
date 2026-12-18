@@ -82,7 +82,7 @@ fn config_lesson_mode_is_used_for_new_lessons() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish recall"));
+        .stdout(predicate::str::contains("Recuerda · Translate"));
     for flag in ["--practice", "--restart"] {
         command()
             .args(["lesson", flag, "--theme", "words"])
@@ -90,7 +90,7 @@ fn config_lesson_mode_is_used_for_new_lessons() {
             .assert()
             .success()
             .stdout(predicate::str::contains(
-                "Activity 1/3: Daily Spanish vocabulary",
+                "Activity 1/3: Vocabulario · Recall the meaning",
             ));
     }
     command()
@@ -98,7 +98,7 @@ fn config_lesson_mode_is_used_for_new_lessons() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish recall"));
+        .stdout(predicate::str::contains("Recuerda · Translate"));
     command()
         .args(["lesson", "--theme", "words"])
         .assert()
@@ -114,14 +114,14 @@ fn config_lesson_mode_is_used_for_new_lessons() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish recall"));
+        .stdout(predicate::str::contains("Recuerda · Translate"));
 
     command()
         .args(["lesson", "--restart", "--mode", "read"])
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Daily Spanish lesson"));
+        .stdout(predicate::str::contains("Lectura · Read"));
     fs::remove_dir_all(dir).ok();
 }
 

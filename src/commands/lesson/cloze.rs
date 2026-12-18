@@ -38,7 +38,7 @@ pub(super) fn cloze(
 
     let Some((answer, assisted)) =
         presentation::hinted_answer(terminal, prompt, secret, |terminal| {
-            begin_activity(terminal, "Daily Spanish Completa")?;
+            begin_activity(terminal, presentation::activity_label(LessonMode::Cloze))?;
             terminal.line(&format!("  {blanked}"))?;
             if direction == Direction::EnEs {
                 terminal.line(&format!("  {}", entry.en))?;

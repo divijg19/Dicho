@@ -23,7 +23,7 @@ pub(super) fn matching(
         let mut first = true;
         loop {
             if terminal.can_redraw() || (index == 0 && first) {
-                begin_activity(terminal, "Daily Spanish Empareja")?;
+                begin_activity(terminal, presentation::activity_label(LessonMode::Matching))?;
                 for (i, pair) in pairs.iter().enumerate() {
                     terminal.line(&format!("  {}. {}", i + 1, pair.es))?;
                 }
