@@ -383,4 +383,9 @@
 - Store the prompt language and entry pool with the lesson so a resume matches the original session.
 - Let an explicit direction flag override the saved one and keep older lesson files readable.
 
+## v0.5.42: Checkpoint repaso progress
+
+- Save each Repaso outcome so an interrupted review resumes at the next activity.
+- Show review progress in status and incomplete-session messages, and require every review before completing.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
