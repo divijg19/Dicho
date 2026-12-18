@@ -8,8 +8,7 @@ pub fn browse_lines(entries: &[Entry]) -> Vec<String> {
         .map(|entry| {
             let difficulty = entry
                 .difficulty
-                .map(|value| format!("{value:.2}"))
-                .unwrap_or_else(|| "n/a".to_owned());
+                .map_or_else(|| "n/a".to_owned(), |value| format!("{value:.2}"));
             format!(
                 "{}  {}  [{}]  difficulty {difficulty}",
                 entry.id,

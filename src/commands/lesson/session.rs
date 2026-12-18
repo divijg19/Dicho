@@ -1,5 +1,6 @@
 use super::*;
 
+#[allow(clippy::too_many_lines)]
 pub(super) fn run_session(
     source: Option<&Path>,
     entries: &[Entry],
@@ -33,7 +34,10 @@ pub(super) fn run_session(
         let direction = direction.unwrap_or_default();
         let finished = run_practice(&plan, entry, entries, pool, &date, direction, terminal)?;
         if finished == plan.len() {
-            terminal.line("Practice complete.")?;
+            terminal.line(&format!(
+                "Practice complete. {finished}/{} activities finished.",
+                plan.len()
+            ))?;
         } else {
             terminal.line(&format!(
                 "Practice ended after {finished}/{} activities. Run 'dicho lesson --practice' to try again.",
@@ -142,7 +146,8 @@ pub(super) fn run_session(
     {
         terminal.line(&format!("History was not updated: {error}"))?;
     }
-    for line in summary(entry, &lesson, &plan, replayed) {
+    let streak = store.streak()?;
+    for line in summary(entry, &lesson, &plan, replayed, streak) {
         terminal.line(&line)?;
     }
     Ok(())
@@ -170,14 +175,12 @@ pub(super) fn run_activity(
 /// A different activity for reviewing a missed one.
 pub(super) fn repaso(activity: LessonMode) -> LessonMode {
     match activity {
-        LessonMode::Recall => LessonMode::Cloze,
-        LessonMode::Cloze => LessonMode::Recall,
+        LessonMode::Recall | LessonMode::Guess => LessonMode::Cloze,
         LessonMode::Choice => LessonMode::Vocabulary,
-        LessonMode::Vocabulary => LessonMode::Choice,
-        LessonMode::Matching => LessonMode::Choice,
-        LessonMode::Order => LessonMode::Recall,
-        LessonMode::Guess => LessonMode::Cloze,
-        LessonMode::Read | LessonMode::Mixed => LessonMode::Recall,
+        LessonMode::Vocabulary | LessonMode::Matching => LessonMode::Choice,
+        LessonMode::Cloze | LessonMode::Order | LessonMode::Read | LessonMode::Mixed => {
+            LessonMode::Recall
+        }
     }
 }
 
@@ -248,56 +251,49 @@ pub(super) fn summary(
     lesson: &Lesson,
     plan: &[LessonMode],
     replayed: &[Outcome],
+    streak: u32,
 ) -> Vec<String> {
-    let count = |wanted: Outcome| {
-        lesson
+    let mut lines = vec![
+        format!(
+            "Lesson complete. {}/{} activities finished.",
+            plan.len(),
+            plan.len()
+        ),
+        String::new(),
+        format!("  {}", entry.es),
+        format!("  {}", entry.en),
+        String::new(),
+    ];
+    let mut replay_index = 0;
+    for (index, activity) in plan.iter().enumerate() {
+        let outcome = lesson
             .outcomes()
-            .iter()
-            .filter(|outcome| **outcome == wanted)
-            .count()
-    };
-    let mut text = format!(
-        "Lesson complete. {}/{} activities finished.",
-        plan.len(),
-        plan.len()
-    );
-    if replayed.is_empty() {
-        let correct = count(Outcome::Correct);
-        if correct > 0 {
-            text.push_str(&format!(" {correct} answered correctly."));
+            .get(index)
+            .copied()
+            .unwrap_or(Outcome::Done);
+        let mut state = outcome.name().to_owned();
+        if outcome == Outcome::Incorrect {
+            if let Some(replay) = replayed.get(replay_index) {
+                state.push_str(", reviewed: ");
+                state.push_str(replay.name());
+            }
+            replay_index += 1;
         }
-    } else {
-        let correct = replayed
-            .iter()
-            .filter(|outcome| **outcome == Outcome::Correct)
-            .count();
-        let noun = if replayed.len() == 1 {
-            "missed activity was"
-        } else {
-            "missed activities were"
-        };
-        text.push_str(&format!(" {} {noun} replayed", replayed.len()));
-        if correct == replayed.len() {
-            text.push_str(", all correctly.");
-        } else if correct > 0 {
-            text.push_str(&format!(", {correct} correctly."));
-        } else {
-            text.push('.');
-        }
+        lines.push(format!(
+            "  {:<13} {state}",
+            presentation::activity_name(*activity)
+        ));
     }
-    let assisted = count(Outcome::Assisted);
-    if assisted > 0 {
-        text.push_str(&format!(" {assisted} answered with hints."));
-    }
-    let recovered = count(Outcome::Recovered);
-    if recovered > 0 {
-        text.push_str(&format!(" {recovered} solved after retries."));
-    }
-    vec![
-        text,
-        format!("  Entry: {}  {}", entry.id, entry.es),
-        activity_sequence(lesson),
-    ]
+    let noun = if streak == 1 { "day" } else { "days" };
+    lines.extend([
+        String::new(),
+        format!("  Entry: {}", entry.id),
+        format!("  Streak: {streak} {noun}"),
+        String::new(),
+        "Next: 'dicho' for a new encounter or 'dicho lesson --practice' to practise again."
+            .to_owned(),
+    ]);
+    lines
 }
 
 pub(super) fn play(
@@ -372,16 +368,14 @@ pub(super) fn activity_sequence(lesson: &Lesson) -> String {
         .iter()
         .enumerate()
         .map(|(index, activity)| {
-            let state = if index < position {
-                lesson
+            let state = match index.cmp(&position) {
+                std::cmp::Ordering::Less => lesson
                     .outcomes()
                     .get(index)
-                    .map(|outcome| outcome.name())
-                    .unwrap_or("done")
-            } else if index == position {
-                "next"
-            } else {
-                "pending"
+                    .copied()
+                    .map_or("done", Outcome::name),
+                std::cmp::Ordering::Equal => "next",
+                std::cmp::Ordering::Greater => "pending",
             };
             format!("{}: {} ({state})", index + 1, activity.name())
         })

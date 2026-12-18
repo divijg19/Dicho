@@ -1,3 +1,6 @@
+// Activity modules deliberately share their parent's imports.
+#![allow(clippy::wildcard_imports)]
+
 use std::{collections::HashSet, path::Path};
 
 use anyhow::{Result, bail};
@@ -14,6 +17,8 @@ use crate::{daily, display, history, id, search, storage};
 use super::entries;
 
 /// How a lesson invocation should behave.
+#[derive(Clone, Copy)]
+#[allow(clippy::struct_excessive_bools)]
 pub(super) struct Options {
     /// Bare `dicho` invocation without an explicit command.
     pub is_bare: bool,

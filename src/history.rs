@@ -176,13 +176,8 @@ mod tests {
                 time: "2026-11-27T10:00:00Z".to_owned(),
                 kind: EventKind::Save,
                 id: "refran-002".to_owned(),
-                source: Some(
-                    "/tmp/collection.jsonl"
-                        .as_bytes()
-                        .iter()
-                        .map(|b| format!("{b:02x}"))
-                        .collect(),
-                ),
+                // Hex-encoded "/tmp/collection.jsonl".
+                source: Some("2f746d702f636f6c6c656374696f6e2e6a736f6e6c".to_owned()),
             },
         ];
         assert_eq!(

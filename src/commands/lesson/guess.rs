@@ -3,6 +3,7 @@ use unicode_normalization::UnicodeNormalization;
 
 const GUESS_LIMIT: u32 = 6;
 
+#[allow(clippy::too_many_lines)]
 pub(super) fn guess(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Outcome>> {
     let Some(featured) = entry
         .vocabulary

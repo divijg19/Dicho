@@ -8,6 +8,7 @@ use crate::{daily, io, storage, vocab};
 
 use super::{find_entry, print_lines};
 
+#[allow(clippy::too_many_lines)]
 pub fn run(
     command: VocabCommand,
     entries: &[Entry],
@@ -65,11 +66,11 @@ pub fn run(
                     }
                 }
                 if items[position].example.is_none() && item.example.is_some() {
-                    items[position].example = item.example.clone();
+                    items[position].example.clone_from(&item.example);
                     changed = true;
                 }
                 if items[position].notes.is_none() && item.notes.is_some() {
-                    items[position].notes = item.notes.clone();
+                    items[position].notes.clone_from(&item.notes);
                     changed = true;
                 }
                 if changed {
@@ -139,7 +140,7 @@ pub fn run(
                 if value.is_empty() {
                     bail!("meaning must not be empty");
                 }
-                items[position].meaning = value.to_owned();
+                value.clone_into(&mut items[position].meaning);
             }
             if let Some(value) = example {
                 items[position].example = Some(value);

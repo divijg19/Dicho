@@ -156,15 +156,13 @@ fn show_config(terminal: &mut Terminal) -> Result<()> {
         config
             .source
             .as_ref()
-            .map(|path| path.display().to_string())
-            .unwrap_or_else(|| "embedded".to_owned())
+            .map_or_else(|| "embedded".to_owned(), |path| path.display().to_string())
     ))?;
     terminal.line(&format!(
         "Lesson mode: {}",
         config
             .lesson_mode
-            .map(|mode| mode.name())
-            .unwrap_or("read (default)")
+            .map_or("read (default)", crate::lesson_state::LessonMode::name)
     ))
 }
 

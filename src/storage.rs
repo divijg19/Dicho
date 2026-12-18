@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::fs::{self, File, OpenOptions};
 use std::path::{Path, PathBuf};
 
@@ -38,12 +39,11 @@ pub fn source_key(source: Option<&Path>) -> Result<String> {
                     .join(path),
             };
             // Encode every byte so non-UTF-8 paths also have distinct keys.
-            Ok(canonical
-                .as_os_str()
-                .as_encoded_bytes()
-                .iter()
-                .map(|byte| format!("{byte:02x}"))
-                .collect())
+            let mut key = String::with_capacity(canonical.as_os_str().len() * 2);
+            for byte in canonical.as_os_str().as_encoded_bytes() {
+                let _ = write!(key, "{byte:02x}");
+            }
+            Ok(key)
         }
     }
 }
@@ -169,7 +169,7 @@ mod tests {
         fs::create_dir_all(&dir).expect("directory should be created");
         fs::write(&path, "{\"version\":1}").expect("fixture should be written");
         let state: Sample = load_versioned(&path, 1).expect("state should load");
-        assert!(state.note.is_empty());
+        assert_eq!(state.note, "");
         fs::remove_dir_all(&dir).ok();
     }
 }
