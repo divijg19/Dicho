@@ -485,4 +485,9 @@
 - Add `dicho review` to revisit missed, hinted or recovered activities from recent lessons.
 - Collect weak activities per content source, newest first and deduplicated, and run them with their saved prompt language.
 
+## v0.6.1: Filter and summarise learning history
+
+- Add `--entry`, `--since` and `--stats` to `history` alongside `--limit` and `--kind`.
+- Report no matching events separately from an empty history and validate UTC dates.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
