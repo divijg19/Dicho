@@ -465,4 +465,9 @@
 - Reject control characters in curated text so content cannot inject terminal escapes.
 - Document the terminal support matrix and cover broken-pipe output with a unit test.
 
+## v0.5.58: Audit the existing learning corpus
+
+- Report featured terms missing from the Spanish text and translations that merely repeat it.
+- Write the vocabulary and translation audit rules into the provenance policy; the corpus has no new findings.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

@@ -20,4 +20,8 @@ Every content item in `dicho` must retain appropriate provenance. This policy ap
 - Do not reproduce copyrighted books or modern literary works beyond what is legally appropriate. Prefer public-domain editions and short, well-attributed excerpts.
 - Record translation status. Where no direct English equivalent exists, distinguish literal meaning, natural translation, and cultural or contextual explanation. Alternative or uncertain translations are permitted.
 - Give vocabulary a concise `meaning`. List other valid answers in the optional `alternatives` array. Put grammatical or contextual explanations in `note`, outside the answer key.
+- A featured term must appear in the entry's Spanish text, compared without case, accents or punctuation, so cloze and guess activities have something to work with.
+- `alternatives` are answer keys and must be real meanings of the term. `note` is explanatory only and is never accepted as an answer.
+- A translation must add information; repeating the Spanish text is reported as `translation_matches_source`.
+- Generated checks never review a translation. Keep `translation_status` as `draft` until a person has read it, and record that review.
 - Provenance fields are part of the entry schema and are validated by the Python pipeline.

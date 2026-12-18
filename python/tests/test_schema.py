@@ -26,6 +26,20 @@ def line(**changes):
 
 
 class SchemaTest(unittest.TestCase):
+    def test_vocabulary_and_translation_quality(self):
+        report = validate_text(line(vocabulary=[{"term": "adiós", "meaning": "goodbye"}]))
+        self.assertEqual([finding.kind for finding in report.findings], ["vocabulary_term_missing"])
+        report = validate_text(line(en="Hola."))
+        self.assertEqual([finding.kind for finding in report.findings], ["translation_matches_source"])
+        report = validate_text(
+            line(
+                es="¿Qué tal?",
+                en="How are you?",
+                vocabulary=[{"term": "QUE", "meaning": "what"}],
+            )
+        )
+        self.assertEqual(report.findings, [])
+
     def test_control_characters_are_rejected(self):
         report = validate_text(line(es="Hola\x1b[31m."))
         self.assertFalse(report.ok)
