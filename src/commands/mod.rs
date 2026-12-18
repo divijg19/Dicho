@@ -92,12 +92,12 @@ pub fn run(
             } else {
                 Vec::new()
             };
-            vocabulary::run(command, &entries, terminal)
+            vocabulary::run(command, &entries, source, terminal)
         }
         Some(Command::Config) => show_config(terminal),
         Some(Command::History { limit, kind }) => entries::show_history(limit, kind, terminal),
-        Some(Command::Unsave { id }) => entries::unsave(&id, terminal),
-        Some(command) => entries::run(command, &load()?, terminal),
+        Some(Command::Unsave { id }) => entries::unsave(&id, source, terminal),
+        Some(command) => entries::run(command, &load()?, source, terminal),
     }
 }
 
@@ -118,7 +118,7 @@ fn lesson_entries(
         Deck::Vocab => vocab::VocabStore::new(vocab::VocabStore::default_path()?)
             .load()?
             .into_iter()
-            .flat_map(|item| item.entry_ids)
+            .flat_map(|item| item.linked_ids().map(str::to_owned).collect::<Vec<_>>())
             .collect(),
     };
     let found: Vec<Entry> = entries

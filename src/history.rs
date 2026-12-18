@@ -7,7 +7,7 @@ use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 
 use crate::daily;
-use crate::storage::{data_dir, lock_state};
+use crate::storage::{data_dir, lock_state, source_display, source_key};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "snake_case")]
@@ -34,6 +34,9 @@ pub struct Event {
     pub time: String,
     pub kind: EventKind,
     pub id: String,
+    /// Content source key, absent in events recorded before sources were kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
 }
 
 fn path() -> Result<PathBuf> {
@@ -58,7 +61,7 @@ fn read_events(path: &Path) -> Result<Vec<Event>> {
     Ok(events)
 }
 
-fn append_event(path: &Path, kind: EventKind, id: &str) -> Result<()> {
+fn append_event(path: &Path, kind: EventKind, id: &str, source: &str) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -66,6 +69,7 @@ fn append_event(path: &Path, kind: EventKind, id: &str) -> Result<()> {
         time: daily::timestamp()?,
         kind,
         id: id.to_owned(),
+        source: Some(source.to_owned()),
     };
     let line = serde_json::to_string(&event)?;
     let mut file = OpenOptions::new()
@@ -77,24 +81,26 @@ fn append_event(path: &Path, kind: EventKind, id: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn append(kind: EventKind, id: &str) -> Result<()> {
+pub fn append(kind: EventKind, id: &str, source: Option<&Path>) -> Result<()> {
     let path = path()?;
     let _lock = lock_state(&path)?;
-    append_event(&path, kind, id)
+    append_event(&path, kind, id, &source_key(source)?)
 }
 
-/// Record a daily encounter once per UTC date.
-pub fn record_daily_if_new(date: &str, id: &str) -> Result<bool> {
+/// Record a daily encounter once per UTC date and content source.
+pub fn record_daily_if_new(date: &str, id: &str, source: Option<&Path>) -> Result<bool> {
     let path = path()?;
     let _lock = lock_state(&path)?;
+    let key = source_key(source)?;
     let events = read_events(&path)?;
-    if events
-        .iter()
-        .any(|event| event.kind == EventKind::Daily && event.time.starts_with(date))
-    {
+    if events.iter().any(|event| {
+        event.kind == EventKind::Daily
+            && event.time.starts_with(date)
+            && event.source.as_deref().unwrap_or("embedded") == key
+    }) {
         return Ok(false);
     }
-    append_event(&path, EventKind::Daily, id)?;
+    append_event(&path, EventKind::Daily, id, &key)?;
     Ok(true)
 }
 
@@ -116,8 +122,12 @@ pub fn lines(events: &[Event]) -> Vec<String> {
     events
         .iter()
         .map(|event| {
+            let source = match event.source.as_deref() {
+                None | Some("embedded") => String::new(),
+                Some(key) => format!("  [{}]", source_display(key)),
+            };
             format!(
-                "{}  {}  {}",
+                "{}  {}  {}{source}",
                 friendly_time(&event.time),
                 event.kind.as_str(),
                 event.id
@@ -155,11 +165,32 @@ mod tests {
 
     #[test]
     fn lines_render_events_compactly() {
-        let events = vec![Event {
-            time: "2026-11-26T09:30:00Z".to_owned(),
-            kind: EventKind::Daily,
-            id: "refran-001".to_owned(),
-        }];
-        assert_eq!(lines(&events), vec!["2026-11-26 09:30  daily  refran-001"]);
+        let events = vec![
+            Event {
+                time: "2026-11-26T09:30:00Z".to_owned(),
+                kind: EventKind::Daily,
+                id: "refran-001".to_owned(),
+                source: Some("embedded".to_owned()),
+            },
+            Event {
+                time: "2026-11-27T10:00:00Z".to_owned(),
+                kind: EventKind::Save,
+                id: "refran-002".to_owned(),
+                source: Some(
+                    "/tmp/collection.jsonl"
+                        .as_bytes()
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect(),
+                ),
+            },
+        ];
+        assert_eq!(
+            lines(&events),
+            vec![
+                "2026-11-26 09:30  daily  refran-001",
+                "2026-11-27 10:00  save  refran-002  [/tmp/collection.jsonl]",
+            ]
+        );
     }
 }

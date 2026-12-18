@@ -405,7 +405,8 @@ fn vocab_clean_removes_stale_references() {
     let path = dir.join("vocabulary.json");
     let text = fs::read_to_string(&path).expect("state should exist");
     let mut value: serde_json::Value = serde_json::from_str(&text).expect("state should parse");
-    value["items"][0]["entry_ids"] = serde_json::json!(["missing"]);
+    value["items"][0]["entry_ids"] = serde_json::json!([]);
+    value["items"][0]["entry_links"] = serde_json::json!([{"source": "embedded", "id": "missing"}]);
     fs::write(
         &path,
         serde_json::to_string_pretty(&value).expect("state should serialise"),

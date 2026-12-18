@@ -29,9 +29,14 @@ pub fn source_key(source: Option<&Path>) -> Result<String> {
     match source {
         None => Ok("embedded".to_owned()),
         Some(path) => {
-            let canonical = path
-                .canonicalize()
-                .with_context(|| format!("cannot resolve content source {}", path.display()))?;
+            // Resolve symlinks when the source exists; a missing source still
+            // gets a stable key so local bookkeeping commands keep working.
+            let canonical = match path.canonicalize() {
+                Ok(canonical) => canonical,
+                Err(_) => std::env::current_dir()
+                    .context("current directory is not available")?
+                    .join(path),
+            };
             // Encode every byte so non-UTF-8 paths also have distinct keys.
             Ok(canonical
                 .as_os_str()
@@ -41,6 +46,24 @@ pub fn source_key(source: Option<&Path>) -> Result<String> {
                 .collect())
         }
     }
+}
+
+/// Human-readable label for a source key, for messages and listings.
+pub fn source_display(key: &str) -> String {
+    if key == "embedded" || !key.is_ascii() || !key.len().is_multiple_of(2) {
+        return key.to_owned();
+    }
+    let mut bytes = Vec::new();
+    for pair in key.as_bytes().chunks(2) {
+        let Ok(hex) = std::str::from_utf8(pair) else {
+            return key.to_owned();
+        };
+        let Ok(byte) = u8::from_str_radix(hex, 16) else {
+            return key.to_owned();
+        };
+        bytes.push(byte);
+    }
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 /// Lock a state file through a sibling lock file.
