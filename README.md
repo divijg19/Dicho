@@ -1,10 +1,10 @@
-# dicho
+# `dicho`
 
 A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.5.38. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.5.39. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -42,7 +42,7 @@ A daily lesson is a short session tied to one curated entry. Completion is track
 | `recall` | Prompt in one language and write the other. |
 | `vocabulary` | Ask for the English meaning of the featured term. |
 | `choice` | Pick the matching translation from up to three options. |
-| `cloze` | Fill the missing word in a sentence, with hints. |
+| `cloze` | Fill in the missing word in a sentence, with hints. |
 | `matching` | Pair Spanish entries with shuffled English translations. |
 | `order` | Rebuild a sentence from shuffled, numbered words. |
 | `guess` | Reveal a hidden word letter by letter. |
