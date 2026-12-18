@@ -409,4 +409,9 @@
 - Name activities in Spanish with a short English cue and drop the repeated Daily Spanish prefix.
 - Keep all activity labels in one place.
 
+## v0.5.47: Guide the learner at lesson boundaries
+
+- Suggest the next command when a lesson is complete or not yet started.
+- Report how far an interrupted practice got and how to retry it.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

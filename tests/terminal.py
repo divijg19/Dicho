@@ -99,7 +99,7 @@ class LessonScreens(unittest.TestCase):
                         dict(display="scroll"), dict(term="dumb")):
             with self.subTest(options=options):
                 text = lesson("read", "q\n", **options)
-                self.assertIn("Practice ended.", text)
+                self.assertIn("Practice ended after", text)
                 self.assertNotIn(CLEAR, text)
 
 

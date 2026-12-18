@@ -334,7 +334,7 @@ fn status_is_read_only_and_restart_changes_the_mode() {
     status()
         .assert()
         .success()
-        .stdout("Content source: embedded\nToday's lesson: not started.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nStreak: 0 days.\n");
     assert!(!dir.join("lessons.json").exists());
 
     dicho()
@@ -399,7 +399,7 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Practice ended."));
+        .stdout(predicate::str::contains("Practice ended after"));
     assert!(!dir.join("lessons.json").exists());
     assert!(!dir.join("daily-state.json").exists());
     assert!(!dir.join("history.jsonl").exists());
@@ -408,7 +408,7 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         .args(["lesson", "--status"])
         .assert()
         .success()
-        .stdout("Content source: embedded\nToday's lesson: not started.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nStreak: 0 days.\n");
     fs::remove_dir_all(dir).ok();
 }
 

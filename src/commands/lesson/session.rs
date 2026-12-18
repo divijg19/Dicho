@@ -31,10 +31,14 @@ pub(super) fn run_session(
             theme.unwrap_or_default(),
         )?;
         let direction = direction.unwrap_or_default();
-        if run_practice(&plan, entry, entries, pool, &date, direction, terminal)? == plan.len() {
+        let finished = run_practice(&plan, entry, entries, pool, &date, direction, terminal)?;
+        if finished == plan.len() {
             terminal.line("Practice complete.")?;
         } else {
-            terminal.line("Practice ended.")?;
+            terminal.line(&format!(
+                "Practice ended after {finished}/{} activities. Run 'dicho lesson --practice' to try again.",
+                plan.len()
+            ))?;
         }
         return Ok(());
     }
@@ -84,7 +88,7 @@ pub(super) fn run_session(
             entries::encounter(entries, source, terminal, true)
         } else {
             terminal.line(
-                "Today's lesson is already complete. Run 'dicho lesson --restart' to start again.",
+                "Today's lesson is already complete. Run 'dicho lesson --restart' to start again or 'dicho lesson --practice' to keep practising.",
             )
         };
     }
@@ -324,7 +328,7 @@ pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<(
     let source = source.map_or("embedded".to_owned(), |path| path.display().to_string());
     terminal.line(&format!("Content source: {source}"))?;
     match store.status()? {
-        None => terminal.line("Today's lesson: not started.")?,
+        None => terminal.line("Today's lesson: not started. Run 'dicho lesson' to begin.")?,
         Some(lesson) if lesson.completed => {
             terminal.line(&format!(
                 "Today's lesson: complete in {}.",
