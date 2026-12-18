@@ -4,10 +4,11 @@ use super::*;
 pub(super) fn matching(
     entry: &Entry,
     entries: &[Entry],
+    pool: &[Entry],
     date: &str,
     terminal: &mut Terminal,
 ) -> Result<Option<Outcome>> {
-    let pairs = matching_pairs(entry, entries, date);
+    let pairs = matching_pairs(entry, pool, entries, date);
     if pairs.len() < 2 {
         return Ok(read_fallback(
             entry,
@@ -77,14 +78,24 @@ pub(super) fn matching(
     }))
 }
 
-/// Up to four pairs, starting with the daily entry and then distinct entries.
-fn matching_pairs<'a>(entry: &'a Entry, entries: &'a [Entry], date: &str) -> Vec<&'a Entry> {
-    let start = id::fnv1a(date) as usize % entries.len();
-    let ordered = std::iter::once(entry)
-        .chain((0..entries.len()).map(|offset| &entries[(start + offset) % entries.len()]));
+/// Up to four pairs: the daily entry, then the lesson pool, then the rest of
+/// the collection so a narrow deck still fills the board.
+fn matching_pairs<'a>(
+    entry: &'a Entry,
+    pool: &'a [Entry],
+    entries: &'a [Entry],
+    date: &str,
+) -> Vec<&'a Entry> {
+    let rotated = |list: &'a [Entry], seed: u64| {
+        let start = (id::fnv1a(&format!("{date}:{seed}")) as usize) % list.len().max(1);
+        (0..list.len()).map(move |offset| &list[(start + offset) % list.len()])
+    };
     let mut seen = HashSet::new();
     let mut pairs = Vec::new();
-    for candidate in ordered {
+    for candidate in std::iter::once(entry)
+        .chain(rotated(pool, 1))
+        .chain(rotated(entries, 2))
+    {
         if seen.insert(translation_key(&candidate.en)) {
             pairs.push(candidate);
             if pairs.len() == 4 {
@@ -103,12 +114,12 @@ mod tests {
     fn matching_pairs_are_distinct_stable_and_start_with_the_entry() {
         let entries = content::load().expect("embedded content");
         let entry = &entries[5];
-        let pairs = matching_pairs(entry, &entries, "2026-12-11");
+        let pairs = matching_pairs(entry, &entries, &entries, "2026-12-11");
         assert_eq!(pairs.len(), 4);
         assert_eq!(pairs[0].es, entry.es);
         let unique: HashSet<_> = pairs.iter().map(|pair| translation_key(&pair.en)).collect();
         assert_eq!(unique.len(), pairs.len());
-        let again = matching_pairs(entry, &entries, "2026-12-11");
+        let again = matching_pairs(entry, &entries, &entries, "2026-12-11");
         assert!(pairs.iter().map(|p| &p.id).eq(again.iter().map(|p| &p.id)));
 
         let order = shuffled_order(pairs.len(), "2026-12-11");
@@ -122,10 +133,19 @@ mod tests {
     }
 
     #[test]
+    fn a_single_entry_pool_still_fills_the_board() {
+        let entries = content::load().expect("embedded content");
+        let entry = &entries[0];
+        let pairs = matching_pairs(entry, std::slice::from_ref(entry), &entries, "2026-12-11");
+        assert_eq!(pairs.len(), 4);
+        assert_eq!(pairs[0].id, entry.id);
+    }
+
+    #[test]
     fn matching_requires_correct_pairs_and_counts_mistakes() {
         let entries = content::load().expect("embedded content");
         let entry = &entries[5];
-        let pairs = matching_pairs(entry, &entries, "2026-12-11");
+        let pairs = matching_pairs(entry, &entries, &entries, "2026-12-11");
         let order = shuffled_order(pairs.len(), "2026-12-11");
         let number_of = |index: usize| order.iter().position(|value| *value == index).unwrap() + 1;
 
@@ -137,8 +157,8 @@ mod tests {
         let scripted: Vec<&str> = lines.iter().map(String::as_str).collect();
 
         let (mut terminal, output) = Terminal::scripted(&scripted);
-        let outcome =
-            matching(entry, &entries, "2026-12-11", &mut terminal).expect("matching game");
+        let outcome = matching(entry, &entries, &entries, "2026-12-11", &mut terminal)
+            .expect("matching game");
         assert_eq!(outcome, Some(Outcome::Recovered));
         let output = output.text();
         assert!(output.contains("Not a match. Try again."));
