@@ -445,4 +445,9 @@
 - Add `vocab add --from-entry` to reuse a curated term, meaning and sentence.
 - Choose a specific featured term with `--term`, reject unknown terms with the available list, and keep repeats idempotent.
 
+## v0.5.54: Practise personal vocabulary
+
+- Add `vocab practice` with `--saved` and `--limit` for standalone personal terms.
+- Share the vocabulary question, hints and feedback with lessons, and suggest practice when no entries are linked.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

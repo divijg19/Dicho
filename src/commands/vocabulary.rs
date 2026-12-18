@@ -4,6 +4,7 @@ use anyhow::{Result, anyhow, bail};
 
 use crate::cli::VocabCommand;
 use crate::content::Entry;
+use crate::lesson_state::Outcome;
 use crate::{daily, io, search, storage, vocab};
 
 use super::{find_entry, print_lines};
@@ -18,7 +19,10 @@ pub fn run(
     let store = vocab::VocabStore::new(vocab::VocabStore::default_path()?);
     // Reads run without the lock; every mutation holds it across load and save.
     let _lock = match &command {
-        VocabCommand::List { .. } | VocabCommand::Search { .. } | VocabCommand::Show { .. } => None,
+        VocabCommand::List { .. }
+        | VocabCommand::Search { .. }
+        | VocabCommand::Show { .. }
+        | VocabCommand::Practice { .. } => None,
         _ => Some(store.lock()?),
     };
     let mut items = store.load()?;
@@ -125,6 +129,50 @@ pub fn run(
                 store.save(&items)?;
                 terminal.line(&format!("Added {id}."))?;
             }
+        }
+        VocabCommand::Practice { saved, limit } => {
+            let mut chosen: Vec<&vocab::VocabItem> =
+                items.iter().filter(|item| !saved || item.saved).collect();
+            chosen.sort_by_key(|item| vocab::sort_key(item));
+            if chosen.is_empty() {
+                bail!(
+                    "No personal vocabulary. Add one with 'dicho vocab add <term> --meaning <text>'."
+                );
+            }
+            let planned = chosen.len().min(limit.unwrap_or(usize::MAX));
+            let (mut done, mut correct) = (0, 0);
+            for item in chosen.into_iter().take(planned) {
+                let outcome = super::lesson::hinted_gloss(
+                    terminal,
+                    &item.term,
+                    &item.meaning,
+                    &[],
+                    item.notes.as_deref(),
+                    |terminal| {
+                        terminal.heading("Vocabulario · Recall the meaning")?;
+                        terminal.blank()?;
+                        if let Some(example) = &item.example {
+                            terminal.line(&format!("  {example}"))?;
+                        }
+                        terminal.line(&format!("  Featured term: {}", item.term))?;
+                        terminal.blank()
+                    },
+                )?;
+                let Some(outcome) = outcome else {
+                    break;
+                };
+                done += 1;
+                if matches!(outcome, Outcome::Correct | Outcome::Assisted) {
+                    correct += 1;
+                }
+                terminal.blank()?;
+            }
+            let closing = if done == planned {
+                "Practice complete."
+            } else {
+                "Practice ended."
+            };
+            terminal.line(&format!("{closing} {correct}/{done} correct."))?;
         }
         VocabCommand::List {
             search,

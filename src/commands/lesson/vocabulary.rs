@@ -14,9 +14,13 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
         .then_some(Outcome::Done));
     };
 
-    let prompt = "What does the term mean in English? (q to quit, ? for a hint):";
-    let Some((answer, assisted)) =
-        presentation::hinted_answer(terminal, prompt, &featured.meaning, |terminal| {
+    hinted_gloss(
+        terminal,
+        &featured.term,
+        &featured.meaning,
+        &featured.alternatives,
+        featured.note.as_deref(),
+        |terminal| {
             begin_activity(
                 terminal,
                 presentation::activity_label(LessonMode::Vocabulary),
@@ -25,11 +29,32 @@ pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Optio
             terminal.line(&format!("  Featured term: {}", featured.term))?;
             draft_notice(terminal, entry)?;
             terminal.blank()
-        })?
+        },
+    )
+}
+
+/// Ask for the English meaning of a term, sharing hints and feedback between
+/// the lesson activity and personal vocabulary practice.
+pub(crate) fn hinted_gloss(
+    terminal: &mut Terminal,
+    term: &str,
+    meaning: &str,
+    alternatives: &[String],
+    note: Option<&str>,
+    show: impl Fn(&mut Terminal) -> Result<()>,
+) -> Result<Option<Outcome>> {
+    let prompt = "What does the term mean in English? (q to quit, ? for a hint):";
+    let Some((answer, assisted)) = presentation::hinted_answer(terminal, prompt, meaning, show)?
     else {
         return Ok(None);
     };
-    let outcome = gloss_feedback(terminal, &answer, featured)?;
+    let item = crate::content::Vocabulary {
+        term: term.to_owned(),
+        meaning: meaning.to_owned(),
+        alternatives: alternatives.to_vec(),
+        note: note.map(str::to_owned),
+    };
+    let outcome = gloss_feedback(terminal, &answer, &item)?;
     Ok(Some(if assisted && outcome == Outcome::Correct {
         Outcome::Assisted
     } else {

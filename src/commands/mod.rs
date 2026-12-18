@@ -87,6 +87,7 @@ pub fn run(
                 VocabCommand::List { .. }
                 | VocabCommand::Search { .. }
                 | VocabCommand::Show { .. }
+                | VocabCommand::Practice { .. }
                 | VocabCommand::Remove { .. }
                 | VocabCommand::Save { .. }
                 | VocabCommand::Unsave { .. } => false,
@@ -137,7 +138,7 @@ fn lesson_entries(
                 "Saved entries are not in this collection. Check '--source' or save an entry from it."
             }
             Deck::Vocab if ids.is_empty() => {
-                "No vocabulary items are linked to curated entries. Link one with 'dicho vocab add <term> --meaning <text> --entry <id>'."
+                "No vocabulary items are linked to curated entries. Link one with 'dicho vocab add <term> --meaning <text> --entry <id>', or practise your own terms with 'dicho vocab practice'."
             }
             Deck::Vocab => {
                 "Vocabulary links do not match this collection. Check '--source' or link an entry with 'dicho vocab edit <id> --add-entry <entry>'."

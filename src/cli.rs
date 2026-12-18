@@ -105,6 +105,15 @@ pub enum VocabCommand {
         #[arg(long = "term", value_name = "TERM", requires = "from_entry")]
         term_filter: Option<String>,
     },
+    /// Practise personal vocabulary
+    Practice {
+        /// Only saved items
+        #[arg(long)]
+        saved: bool,
+        /// Practise at most this many items
+        #[arg(long, value_name = "N")]
+        limit: Option<usize>,
+    },
     /// List personal vocabulary
     #[command(after_help = "Shorthand: 'dicho vocab search <query>' filters by text.")]
     List {
