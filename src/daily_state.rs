@@ -95,7 +95,7 @@ impl Rotation {
     /// Record one invocation and return its count for the given date.
     pub fn advance(&mut self, date: &str) -> u32 {
         if self.data.date != date {
-            self.data.date = date.to_owned();
+            date.clone_into(&mut self.data.date);
             self.data.count = 0;
         }
         self.data.count += 1;
@@ -162,7 +162,7 @@ mod tests {
         fs::create_dir_all(path.parent().expect("parent")).expect("directory");
         fs::write(&path, "{\"version\":1,\"date\":\"2026-11-29\",\"count\":1}").expect("fixture");
         let mut rotation = Rotation::from_path(path.clone(), None).expect("state should load");
-        assert!(rotation.recent().is_empty());
+        assert_eq!(rotation.recent(), Vec::<String>::new());
         for index in 0..12 {
             rotation.remember(&format!("entry-{index}"));
         }

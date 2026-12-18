@@ -424,4 +424,10 @@
 - Explain whether order input is non-numeric, out of range, incomplete or repeated, and accept commas.
 - Switch very long sentences to recall instead of numbering every word.
 
+## v0.5.50: Redesign the lesson recap and status
+
+- End lessons with the entry, its translation, each activity outcome and any review result.
+- Show the streak and next commands, and align status wording with the recap.
+- Report practice progress, and make the codebase pass Clippy with pedantic lints.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

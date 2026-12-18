@@ -15,7 +15,7 @@ pub(super) fn choice(
         )?
         .then_some(Outcome::Done));
     }
-    let correct = (id::fnv1a(&format!("{date}:{}", entry.id)) % options.len() as u64) as usize;
+    let correct = id::index(id::fnv1a(&format!("{date}:{}", entry.id)), options.len());
     options.swap(0, correct);
 
     let show = |terminal: &mut Terminal| {
@@ -70,7 +70,10 @@ pub(super) fn choice(
 fn choice_options<'a>(entry: &'a Entry, entries: &'a [Entry], date: &str) -> Vec<&'a Entry> {
     let reference = translation_key(&entry.en);
     let mut seen = HashSet::from([reference.clone()]);
-    let start = id::fnv1a(&format!("{date}:{}:options", entry.id)) as usize % entries.len();
+    let start = id::index(
+        id::fnv1a(&format!("{date}:{}:options", entry.id)),
+        entries.len(),
+    );
     let candidates: Vec<&Entry> = (0..entries.len())
         .map(|offset| &entries[(start + offset) % entries.len()])
         .filter(|candidate| candidate.id != entry.id && seen.insert(translation_key(&candidate.en)))

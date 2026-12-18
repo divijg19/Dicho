@@ -15,6 +15,14 @@ pub(super) fn activity_label(mode: LessonMode) -> &'static str {
     }
 }
 
+/// Short Spanish name of an activity, for recaps.
+pub(super) fn activity_name(mode: LessonMode) -> &'static str {
+    activity_label(mode)
+        .split(" · ")
+        .next()
+        .unwrap_or("Lección")
+}
+
 pub(super) fn board_notice(terminal: &mut Terminal, entries: &[&Entry]) -> Result<()> {
     if let Some(draft) = entries
         .iter()

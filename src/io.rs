@@ -83,7 +83,7 @@ fn use_redraw(display: DisplayPolicy, dumb: bool, terminal: bool) -> bool {
     display == DisplayPolicy::Pages
 }
 
-/// Decide whether ANSI styling is used. NO_COLOR and dumb terminals always
+/// Decide whether ANSI styling is used. `NO_COLOR` and dumb terminals always
 /// win over the configured policy.
 fn use_styling(policy: ColorPolicy, no_color: bool, dumb: bool, terminal: bool) -> bool {
     if no_color || dumb {
@@ -128,9 +128,7 @@ impl Terminal {
     }
 
     pub fn system(policy: ColorPolicy, display: DisplayPolicy) -> Self {
-        let dumb = std::env::var("TERM")
-            .map(|term| term == "dumb")
-            .unwrap_or(false);
+        let dumb = std::env::var("TERM").is_ok_and(|term| term == "dumb");
         let terminal = io::stdout().is_terminal();
         Self {
             input: Box::new(StdinInput),
@@ -355,7 +353,7 @@ mod tests {
         let (mut terminal, buffer) = redraw_terminal(&[]);
         terminal.begin_page();
         terminal.end_page().expect("end page");
-        assert!(buffer.text().is_empty());
+        assert_eq!(buffer.text(), "");
     }
 
     #[test]
@@ -363,7 +361,7 @@ mod tests {
         let (mut terminal, buffer) = redraw_terminal(&[]);
         terminal.begin_page();
         terminal.line("summary").expect("line");
-        assert!(buffer.text().is_empty());
+        assert_eq!(buffer.text(), "");
         terminal.end_page().expect("end page");
         assert_eq!(buffer.text(), "\x1b[H\x1b[2Jsummary\n");
     }

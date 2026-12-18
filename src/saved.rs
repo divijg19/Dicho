@@ -161,7 +161,7 @@ mod tests {
         store.add(Some(&second), "shared").expect("save second");
         assert_eq!(store.load_for(Some(&first)).unwrap(), ["shared"]);
         store.remove(Some(&first), "shared").expect("remove first");
-        assert!(store.load_for(Some(&first)).unwrap().is_empty());
+        assert_eq!(store.load_for(Some(&first)).unwrap(), Vec::<String>::new());
         assert_eq!(store.load_for(Some(&second)).unwrap(), ["shared"]);
         // Legacy unqualified ids stay visible for every source.
         fs::remove_dir_all(&dir).ok();
@@ -170,7 +170,10 @@ mod tests {
     #[test]
     fn missing_file_loads_as_empty() {
         let store = Store::new(test_dir("missing").join("missing.json"));
-        assert!(store.load().expect("load should succeed").is_empty());
+        assert_eq!(
+            store.load().expect("load should succeed"),
+            Vec::<String>::new()
+        );
     }
 
     #[test]

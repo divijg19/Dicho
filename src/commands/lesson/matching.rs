@@ -87,7 +87,7 @@ fn matching_pairs<'a>(
     date: &str,
 ) -> Vec<&'a Entry> {
     let rotated = |list: &'a [Entry], seed: u64| {
-        let start = (id::fnv1a(&format!("{date}:{seed}")) as usize) % list.len().max(1);
+        let start = id::index(id::fnv1a(&format!("{date}:{seed}")), list.len());
         (0..list.len()).map(move |offset| &list[(start + offset) % list.len()])
     };
     let mut seen = HashSet::new();

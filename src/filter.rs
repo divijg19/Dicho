@@ -21,15 +21,14 @@ pub fn apply(entries: &[Entry], filters: &Filters) -> Result<Vec<Entry>> {
         bail!("min difficulty must not exceed max difficulty");
     }
 
-    let category = match &filters.category {
-        Some(value) => match Category::parse(&fold(value)) {
-            Some(category) => Some(category),
-            None => {
-                let expected = Category::ALL.map(Category::as_str).join(", ");
-                bail!("unknown category '{value}' (expected one of: {expected})")
-            }
-        },
-        None => None,
+    let category = if let Some(value) = &filters.category {
+        let Some(category) = Category::parse(&fold(value)) else {
+            let expected = Category::ALL.map(Category::as_str).join(", ");
+            bail!("unknown category '{value}' (expected one of: {expected})")
+        };
+        Some(category)
+    } else {
+        None
     };
     let tag = filters.tag.as_ref().map(|value| fold(value));
 

@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use anyhow::{Context, Result};
 
 use crate::content::Entry;
-use crate::id::fnv1a;
+use crate::id::{fnv1a, index};
 
 /// Select the entry for a given date from the sorted collection.
 ///
@@ -14,7 +14,7 @@ pub fn daily<'a>(entries: &'a [Entry], date: &str) -> &'a Entry {
 }
 
 fn daily_index(entries: &[Entry], date: &str) -> usize {
-    fnv1a(date) as usize % entries.len()
+    index(fnv1a(date), entries.len())
 }
 
 /// Pick a rotating entry that avoids recently seen ids and the daily entry.
@@ -46,14 +46,15 @@ pub fn rotating_excluding<'a>(
 pub fn random<'a>(entries: &'a [Entry], date: &str) -> &'a Entry {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_nanos() as u64)
-        .unwrap_or(0);
-    let mut state = nanos ^ (std::process::id() as u64);
+        .map_or(0, |duration| {
+            u64::try_from(duration.as_nanos()).unwrap_or(u64::MAX)
+        });
+    let mut state = nanos ^ u64::from(std::process::id());
     state ^= state << 13;
     state ^= state >> 7;
     state ^= state << 17;
 
-    let mut index = (state as usize) % entries.len();
+    let mut index = index(state, entries.len());
     if entries.len() > 1 && index == daily_index(entries, date) {
         index = (index + 1) % entries.len();
     }
@@ -83,10 +84,12 @@ pub fn timestamp() -> Result<String> {
 }
 
 fn current_seconds() -> Result<i64> {
-    Ok(SystemTime::now()
+    SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .context("system clock is before the Unix epoch")?
-        .as_secs() as i64)
+        .as_secs()
+        .try_into()
+        .context("system clock is out of range")
 }
 
 fn civil_from_days(days: i64) -> (i64, i64, i64) {
@@ -104,7 +107,7 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     let month_prime = (5 * day_of_year + 2) / 153;
     let day = day_of_year - (153 * month_prime + 2) / 5 + 1;
     let month = month_prime + if month_prime < 10 { 3 } else { -9 };
-    let year = year + if month <= 2 { 1 } else { 0 };
+    let year = year + i64::from(month <= 2);
     (year, month, day)
 }
 

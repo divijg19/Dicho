@@ -147,7 +147,7 @@ impl Outcome {
         match self {
             Self::Done => "done",
             Self::Correct => "correct",
-            Self::Incorrect => "to review",
+            Self::Incorrect => "needs review",
             Self::Assisted => "with hint",
             Self::Recovered => "recovered",
         }
@@ -700,9 +700,6 @@ mod tests {
 
     #[test]
     fn themes_compose_their_own_activity_mixes() {
-        let dir = std::env::temp_dir().join(format!("dicho-lesson-themes-{}", std::process::id()));
-        let entries = content::load().expect("embedded content");
-        let store = LessonStore::new(&dir, "2026-12-01".to_owned(), None).unwrap();
         fn plan(store: &LessonStore, entries: &[Entry], theme: LessonTheme) -> Vec<LessonMode> {
             store
                 .restart(entries, None, None, Some(theme), Direction::EnEs)
@@ -710,6 +707,9 @@ mod tests {
                 .0
                 .plan()
         }
+        let dir = std::env::temp_dir().join(format!("dicho-lesson-themes-{}", std::process::id()));
+        let entries = content::load().expect("embedded content");
+        let store = LessonStore::new(&dir, "2026-12-01".to_owned(), None).unwrap();
 
         assert_eq!(
             plan(&store, &entries, LessonTheme::Words),
