@@ -35,8 +35,31 @@ pub(super) fn encounter(
         "Spanish encounter"
     };
     display::print_entry(terminal, chosen, heading)?;
+    show_next_steps(chosen, source, terminal)?;
     if is_daily {
         history::record_daily_if_new(&date, &chosen.id, source)?;
+    }
+    Ok(())
+}
+
+/// Identify an encountered entry and, in a terminal, how to act on it.
+fn show_next_steps(
+    entry: &Entry,
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
+    terminal.line(&format!("  Entry: {}", entry.id))?;
+    if !io::Terminal::is_interactive() {
+        return Ok(());
+    }
+    let saved = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
+    if saved.contains(&entry.id) {
+        terminal.line(&format!("Next: dicho lesson --entry {}", entry.id))?;
+    } else {
+        terminal.line(&format!(
+            "Next: dicho save {} · dicho lesson --entry {}",
+            entry.id, entry.id
+        ))?;
     }
     Ok(())
 }
@@ -52,11 +75,13 @@ pub(super) fn run(
             let date = daily::today()?;
             let entry = daily::daily(entries, &date);
             display::print_entry(terminal, entry, "Daily Spanish")?;
+            show_next_steps(entry, source, terminal)?;
             history::record_daily_if_new(&date, &entry.id, source)?;
         }
         Command::Random => {
             let entry = daily::random(entries, &daily::today()?);
             display::print_entry(terminal, entry, "Random Spanish")?;
+            show_next_steps(entry, source, terminal)?;
         }
         Command::Browse { saved, filters } => {
             list_entries(entries, &filters, saved, source, terminal)?;

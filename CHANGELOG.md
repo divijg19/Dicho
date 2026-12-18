@@ -430,4 +430,9 @@
 - Show the streak and next commands, and align status wording with the recap.
 - Report practice progress, and make the codebase pass Clippy with pedantic lints.
 
+## v0.5.51: Make encountered entries actionable
+
+- Show the entry id in daily, random and rotating encounters.
+- In a terminal, offer the save and practice commands, omitting save when the entry is already saved.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
