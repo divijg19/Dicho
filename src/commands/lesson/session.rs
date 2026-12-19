@@ -236,7 +236,8 @@ pub(crate) fn review(
             queue.push((item, None));
         }
     }
-    let chosen: Vec<(WeakActivity, Option<crate::review::Card>, &Entry)> = queue
+    let queued = queue.len();
+    let selected: Vec<(WeakActivity, Option<crate::review::Card>, &Entry)> = queue
         .into_iter()
         .filter(|(item, _)| mode.is_none_or(|mode| item.activity == mode))
         .filter_map(|(item, card)| {
@@ -245,13 +246,28 @@ pub(crate) fn review(
                 .find(|entry| entry.id == item.entry_id)
                 .map(|entry| (item, card, entry))
         })
-        .take(limit.max(1))
         .collect();
-    if chosen.is_empty() {
+    if selected.is_empty() {
+        if let Some(mode) = mode.filter(|_| queued > 0) {
+            return terminal.line(&format!("Nothing to review in {} mode.", mode.name()));
+        }
+        if !saved.is_empty() {
+            let next = saved
+                .iter()
+                .map(|(_, _, card)| card.due.clone())
+                .filter(|due| due.as_str() > date.as_str())
+                .min();
+            return terminal.line(&match next {
+                Some(next) => format!("Nothing due. Next review: {next}."),
+                None => "Nothing due.".to_owned(),
+            });
+        }
         return terminal.line(&format!(
             "Nothing to review from the last {days} days. Finish a lesson first."
         ));
     }
+    let available = selected.len();
+    let chosen: Vec<_> = selected.into_iter().take(limit.max(1)).collect();
     if list {
         for (item, card, _) in &chosen {
             let state = match card {
@@ -263,6 +279,9 @@ pub(crate) fn review(
                 item.entry_id,
                 item.activity.name()
             ))?;
+        }
+        if chosen.len() < available {
+            terminal.line(&format!("{available} activities available."))?;
         }
         return Ok(());
     }
@@ -302,7 +321,14 @@ pub(crate) fn review(
         }
         terminal.blank()?;
     }
-    terminal.line(&format!("Review complete. {correct}/{finished} correct."))
+    terminal.line(&format!("Review complete. {correct}/{finished} correct."))?;
+    let remaining = available.saturating_sub(finished);
+    if remaining > 0 {
+        terminal.line(&format!(
+            "{remaining} more to review. Run 'dicho review' to continue."
+        ))?;
+    }
+    Ok(())
 }
 
 /// A different activity for reviewing a missed one.
