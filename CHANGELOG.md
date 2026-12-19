@@ -500,4 +500,9 @@
 - Keep spaced review cards per source in `review.json` and include due cards in the review queue.
 - Move correct answers forward, repeat hinted or recovered ones, and reset after a mistake.
 
+## v0.6.4: Surface scheduled reviews
+
+- Show scheduled review cards and due counts in `lesson --status` and after completing a lesson.
+- Consolidate the remaining v0.6.x scope into this release and record the completed milestone in the roadmap.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

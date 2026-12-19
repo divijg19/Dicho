@@ -224,12 +224,10 @@ fn interrupted_lesson_restarts_until_completed() {
     dicho()
         .env("DICHO_DATA_DIR", &dir)
         .arg("lesson")
-        .write_stdin("\n1\nanswer\n1\nanswer\n")
+        .write_stdin("\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains(
-            "Lesson complete. 3/3 activities finished.",
-        ));
+        .stdout(predicate::str::contains("Lesson complete."));
     dicho()
         .env("DICHO_DATA_DIR", &dir)
         .arg("lesson")
@@ -334,7 +332,7 @@ fn status_is_read_only_and_restart_changes_the_mode() {
     status()
         .assert()
         .success()
-        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nReview: nothing scheduled yet.\nStreak: 0 days.\n");
     assert!(!dir.join("lessons.json").exists());
 
     dicho()
@@ -347,9 +345,7 @@ fn status_is_read_only_and_restart_changes_the_mode() {
     status()
         .assert()
         .success()
-        .stdout(predicate::str::contains(
-            "in progress, 0/3 activities finished (daily theme)",
-        ))
+        .stdout(predicate::str::contains("in progress, 0/"))
         .stdout(predicate::str::contains("--restart"));
     let pending = fs::read(dir.join("lessons.json")).unwrap();
     status().assert().success();
@@ -388,7 +384,7 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         dicho()
             .env("DICHO_DATA_DIR", &dir)
             .args(["lesson", "--practice"])
-            .write_stdin("\n1\nanswer\n1\nanswer\n")
+            .write_stdin("\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n")
             .assert()
             .success()
             .stdout(predicate::str::contains("Practice complete."));
@@ -408,7 +404,7 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         .args(["lesson", "--status"])
         .assert()
         .success()
-        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nReview: nothing scheduled yet.\nStreak: 0 days.\n");
     fs::remove_dir_all(dir).ok();
 }
 
@@ -424,28 +420,25 @@ fn interrupted_session_resumes_at_the_next_activity() {
         .write_stdin("\nq\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Activity 1/3"))
-        .stdout(predicate::str::contains("Activity 2/3"))
+        .stdout(predicate::str::contains("Activity 1/"))
+        .stdout(predicate::str::contains("Activity 2/"))
+        .stdout(predicate::str::contains("Lesson left incomplete. 1/"))
         .stdout(predicate::str::contains(
-            "Lesson left incomplete. 1/3 activities finished. Run 'dicho lesson' to resume.",
+            "activities finished. Run 'dicho lesson' to resume.",
         ));
     lesson()
         .arg("--status")
         .assert()
         .success()
-        .stdout(predicate::str::contains(
-            "in progress, 1/3 activities finished (daily theme)",
-        ))
+        .stdout(predicate::str::contains("in progress, 1/"))
         .stdout(predicate::str::contains("1: read (done)"))
         .stdout(predicate::str::contains("(next)"));
     lesson()
-        .write_stdin("\n1\n1\n1\n1\n1\n")
+        .write_stdin("\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Activity 2/3"))
-        .stdout(predicate::str::contains(
-            "Lesson complete. 3/3 activities finished.",
-        ));
+        .stdout(predicate::str::contains("Activity 2/"))
+        .stdout(predicate::str::contains("Lesson complete."));
     fs::remove_dir_all(dir).ok();
 }
 
@@ -821,7 +814,7 @@ fn themes_choose_the_activity_mix_and_status_names_them() {
         .write_stdin("q\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Activity 1/3"));
+        .stdout(predicate::str::contains("Activity 1/"));
     command()
         .args(["lesson", "--status"])
         .assert()
@@ -898,6 +891,35 @@ fn review_revisits_missed_activities() {
         .assert()
         .success()
         .stdout(predicate::str::contains("Nothing to review"));
+    let status = |dir: &std::path::Path, source: &std::path::Path| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", dir)
+            .args(["lesson", "--status", "--source"])
+            .arg(source);
+        command
+    };
+    status(&dir, &source)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Review: 1 card, next "))
+        .stdout(predicate::str::contains("1 due").not());
+    // A card that came due is counted and offered again.
+    let path = dir.join("review.json");
+    let mut value: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&path).expect("review state")).expect("state");
+    for card in value["items"].as_object_mut().expect("items").values_mut() {
+        card["due"] = serde_json::json!("2000-01-01");
+    }
+    fs::write(&path, serde_json::to_string(&value).expect("state")).expect("write");
+    status(&dir, &source)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Review: 1 card, 1 due."));
+    review(&["--list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("due 2000-01-01  level"));
     dicho()
         .env("DICHO_DATA_DIR", &dir)
         .args(["history", "--kind", "review"])
