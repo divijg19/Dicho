@@ -47,6 +47,9 @@ pub struct Event {
     /// Content source key, absent in events recorded before sources were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
+    /// Extra context such as the reviewed activity and outcome.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
 }
 
 fn path() -> Result<PathBuf> {
@@ -71,7 +74,13 @@ fn read_events(path: &Path) -> Result<Vec<Event>> {
     Ok(events)
 }
 
-fn append_event(path: &Path, kind: EventKind, id: &str, source: &str) -> Result<()> {
+fn append_event(
+    path: &Path,
+    kind: EventKind,
+    id: &str,
+    source: &str,
+    detail: Option<&str>,
+) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -80,6 +89,7 @@ fn append_event(path: &Path, kind: EventKind, id: &str, source: &str) -> Result<
         kind,
         id: id.to_owned(),
         source: Some(source.to_owned()),
+        detail: detail.map(str::to_owned),
     };
     let line = serde_json::to_string(&event)?;
     let mut file = OpenOptions::new()
@@ -91,10 +101,15 @@ fn append_event(path: &Path, kind: EventKind, id: &str, source: &str) -> Result<
     Ok(())
 }
 
-pub fn append(kind: EventKind, id: &str, source: Option<&Path>) -> Result<()> {
+pub fn append(
+    kind: EventKind,
+    id: &str,
+    source: Option<&Path>,
+    detail: Option<&str>,
+) -> Result<()> {
     let path = path()?;
     let _lock = lock_state(&path)?;
-    append_event(&path, kind, id, &source_key(source)?)
+    append_event(&path, kind, id, &source_key(source)?, detail)
 }
 
 /// Record a daily encounter once per UTC date and content source.
@@ -110,7 +125,7 @@ pub fn record_daily_if_new(date: &str, id: &str, source: Option<&Path>) -> Resul
     }) {
         return Ok(false);
     }
-    append_event(&path, EventKind::Daily, id, &key)?;
+    append_event(&path, EventKind::Daily, id, &key, None)?;
     Ok(true)
 }
 
@@ -173,8 +188,12 @@ pub fn lines(events: &[Event]) -> Vec<String> {
                 None | Some("embedded") => String::new(),
                 Some(key) => format!("  [{}]", source_display(key)),
             };
+            let detail = event
+                .detail
+                .as_ref()
+                .map_or_default(|detail| format!("  ({detail})"));
             format!(
-                "{}  {}  {}{source}",
+                "{}  {}  {}{source}{detail}",
                 friendly_time(&event.time),
                 event.kind.as_str(),
                 event.id
@@ -219,6 +238,7 @@ mod tests {
                 kind: EventKind::Daily,
                 id: "refran-001".to_owned(),
                 source: Some("embedded".to_owned()),
+                detail: None,
             },
             Event {
                 time: "2026-11-27T10:00:00Z".to_owned(),
@@ -226,13 +246,14 @@ mod tests {
                 id: "refran-002".to_owned(),
                 // Hex-encoded "/tmp/collection.jsonl".
                 source: Some("2f746d702f636f6c6c656374696f6e2e6a736f6e6c".to_owned()),
+                detail: Some("recall correct".to_owned()),
             },
         ];
         assert_eq!(
             lines(&events),
             vec![
                 "2026-11-26 09:30  daily  refran-001",
-                "2026-11-27 10:00  save  refran-002  [/tmp/collection.jsonl]",
+                "2026-11-27 10:00  save  refran-002  [/tmp/collection.jsonl]  (recall correct)",
             ]
         );
     }
