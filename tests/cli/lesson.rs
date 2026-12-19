@@ -332,7 +332,7 @@ fn status_is_read_only_and_restart_changes_the_mode() {
     status()
         .assert()
         .success()
-        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nReview: nothing scheduled yet.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nStreak: 0 days.\n");
     assert!(!dir.join("lessons.json").exists());
 
     dicho()
@@ -404,7 +404,7 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         .args(["lesson", "--status"])
         .assert()
         .success()
-        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nReview: nothing scheduled yet.\nStreak: 0 days.\n");
+        .stdout("Content source: embedded\nToday's lesson: not started. Run 'dicho lesson' to begin.\nStreak: 0 days.\n");
     fs::remove_dir_all(dir).ok();
 }
 
@@ -926,6 +926,36 @@ fn review_revisits_missed_activities() {
         .assert()
         .success()
         .stdout(predicate::str::contains("review  review-entry"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn unreadable_review_state_does_not_break_status_or_the_recap() {
+    let dir = temp_data_dir("lesson-review-corrupt");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    command()
+        .arg("lesson")
+        .write_stdin("\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n")
+        .assert()
+        .success();
+    fs::write(dir.join("review.json"), "{\"version\":9}").expect("corrupt state");
+    command()
+        .args(["lesson", "--status"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Review unavailable:"))
+        .stdout(predicate::str::contains("Streak: 1 day."));
+    command()
+        .arg("lesson")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(
+            "Today's lesson is already complete.",
+        ));
     fs::remove_dir_all(dir).ok();
 }
 

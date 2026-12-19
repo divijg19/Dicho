@@ -160,10 +160,7 @@ pub(super) fn run_session(
     for line in summary(entry, &lesson, &plan, replayed, streak) {
         terminal.line(&line)?;
     }
-    let review = review_line(source, &date)?;
-    if !review.starts_with("Review: nothing") {
-        terminal.line(&format!("  {review}"))?;
-    }
+    print_review(source, &date, terminal)?;
     Ok(())
 }
 
@@ -455,22 +452,37 @@ pub(super) fn play(
 }
 
 /// One line about scheduled reviews, shared by status and lesson recaps.
-pub(super) fn review_line(source: Option<&Path>, date: &str) -> Result<String> {
+/// Returns nothing when no cards exist.
+pub(super) fn review_line(source: Option<&Path>, date: &str) -> Result<Option<String>> {
     let (cards, due, next) =
         crate::review::ReviewStore::new(&storage::data_dir()?, source)?.summary(date)?;
+    if cards == 0 {
+        return Ok(None);
+    }
     let noun = if cards == 1 { "card" } else { "cards" };
-    Ok(match (cards, due, next) {
-        (0, _, _) => "Review: nothing scheduled yet.".to_owned(),
-        (_, 0, Some(next)) => format!("Review: {cards} {noun}, next {next}."),
-        (_, due, _) => format!("Review: {cards} {noun}, {due} due."),
-    })
+    Ok(Some(match (due, next) {
+        (0, Some(next)) => format!("Review: {cards} {noun}, next {next}."),
+        (due, _) => format!("Review: {cards} {noun}, {due} due."),
+    }))
+}
+
+/// Print the review line, or a warning when its state cannot be read.
+fn print_review(source: Option<&Path>, date: &str, terminal: &mut Terminal) -> Result<()> {
+    match review_line(source, date) {
+        Ok(Some(line)) => terminal.line(&format!("  {line}")),
+        Ok(None) => Ok(()),
+        Err(error) => terminal.line(&format!("  Review unavailable: {error}")),
+    }
 }
 
 pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<()> {
     let date = daily::today()?;
     let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
     let streak = store.streak()?;
-    let review = review_line(source, &date)?;
+    let review = match review_line(source, &date) {
+        Ok(line) => line,
+        Err(error) => Some(format!("Review unavailable: {error}")),
+    };
     let source = source.map_or("embedded".to_owned(), |path| path.display().to_string());
     terminal.line(&format!("Content source: {source}"))?;
     match store.status()? {
@@ -499,7 +511,9 @@ pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<(
             }
         }
     }
-    terminal.line(&review)?;
+    if let Some(review) = review {
+        terminal.line(&review)?;
+    }
     let noun = if streak == 1 { "day" } else { "days" };
     terminal.line(&format!("Streak: {streak} {noun}."))
 }
