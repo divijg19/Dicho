@@ -515,4 +515,9 @@
 - Distinguish nothing yet, nothing due with the next date, and a mode filter that matched nothing.
 - Report the full queue size when listing and the remaining work after a limited session.
 
+## v0.6.7: Keep each card prompt direction
+
+- Store the prompt language in every review card and reuse it when the card comes due.
+- Keep older cards readable with a default direction.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

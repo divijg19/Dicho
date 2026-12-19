@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
+use crate::cli::Direction;
 use crate::lesson_state::{LessonMode, Outcome};
 use crate::storage::{load_versioned, lock_state, save_versioned, source_key};
 
@@ -22,6 +23,9 @@ pub struct Card {
     pub due: String,
     /// Number of reviews recorded.
     pub seen: u32,
+    /// Prompt language the card was created with.
+    #[serde(default)]
+    pub direction: Direction,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -84,6 +88,7 @@ impl ReviewStore {
         entry_id: &str,
         activity: LessonMode,
         outcome: Outcome,
+        direction: Direction,
         date: &str,
     ) -> Result<Card> {
         let _lock = self.lock()?;
@@ -93,6 +98,7 @@ impl ReviewStore {
             level: 0,
             due: date.to_owned(),
             seen: 0,
+            direction,
         });
         let level = match outcome {
             Outcome::Correct => {
@@ -107,6 +113,7 @@ impl ReviewStore {
             level,
             due: crate::daily::add_days(date, wait).unwrap_or_else(|| date.to_owned()),
             seen: previous.seen + 1,
+            direction: previous.direction,
         };
         state.items.insert(key, card.clone());
         save_versioned(&self.path, STATE_VERSION, &state)?;
@@ -136,6 +143,7 @@ mod tests {
                 "refran-001",
                 LessonMode::Recall,
                 Outcome::Incorrect,
+                Direction::EsEn,
                 "2026-12-01",
             )
             .unwrap();
@@ -148,6 +156,7 @@ mod tests {
                 "refran-001",
                 LessonMode::Recall,
                 Outcome::Correct,
+                Direction::EsEn,
                 "2026-12-02",
             )
             .unwrap();
@@ -157,6 +166,7 @@ mod tests {
                 "refran-001",
                 LessonMode::Recall,
                 Outcome::Assisted,
+                Direction::EsEn,
                 "2026-12-04",
             )
             .unwrap();
@@ -166,10 +176,17 @@ mod tests {
                 "refran-001",
                 LessonMode::Recall,
                 Outcome::Incorrect,
+                Direction::EsEn,
                 "2026-12-06",
             )
             .unwrap();
         assert_eq!((reset.level, reset.due.as_str()), (1, "2026-12-07"));
+        assert_eq!(reset.direction, Direction::EsEn);
+        assert_eq!(
+            store.cards().unwrap()[0].2.direction,
+            Direction::EsEn,
+            "direction survives a reload"
+        );
         fs::remove_dir_all(dir).ok();
     }
 
@@ -187,6 +204,7 @@ mod tests {
                 "shared",
                 LessonMode::Recall,
                 Outcome::Incorrect,
+                Direction::EsEn,
                 "2026-12-01",
             )
             .unwrap();
