@@ -520,4 +520,9 @@
 - Store the prompt language in every review card and reuse it when the card comes due.
 - Keep older cards readable with a default direction.
 
+## v0.6.8: Count review results honestly
+
+- Report hinted, recovered and missed answers separately in the review summary.
+- Record the reviewed activity and outcome in history events and show them alongside the entry.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

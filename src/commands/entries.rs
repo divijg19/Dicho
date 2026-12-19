@@ -140,7 +140,7 @@ pub(super) fn run(
             let store = saved::Store::new(saved::Store::default_path()?);
             if store.add(source, &id)? {
                 terminal.line(&format!("Saved {id}."))?;
-                if let Err(error) = history::append(history::EventKind::Save, &id, source) {
+                if let Err(error) = history::append(history::EventKind::Save, &id, source, None) {
                     terminal.line(&format!("History was not updated: {error}"))?;
                 }
             } else {
@@ -172,7 +172,7 @@ pub(super) fn unsave(id: &str, source: Option<&Path>, terminal: &mut io::Termina
     let store = saved::Store::new(saved::Store::default_path()?);
     if store.remove(source, id)? {
         terminal.line(&format!("Removed {id}."))?;
-        if let Err(error) = history::append(history::EventKind::Unsave, id, source) {
+        if let Err(error) = history::append(history::EventKind::Unsave, id, source, None) {
             terminal.line(&format!("History was not updated: {error}"))?;
         }
     } else {

@@ -927,7 +927,8 @@ fn review_revisits_missed_activities() {
         .args(["history", "--kind", "review"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("review  review-entry"));
+        .stdout(predicate::str::contains("review  review-entry"))
+        .stdout(predicate::str::contains("(recall correct)"));
     fs::remove_dir_all(dir).ok();
 }
 

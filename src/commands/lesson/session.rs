@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use super::*;
 
 #[allow(clippy::too_many_lines)]
@@ -152,7 +154,8 @@ pub(super) fn run_session(
     let replayed = lesson.replay_outcomes();
 
     if store.complete(&lesson)?
-        && let Err(error) = history::append(history::EventKind::Lesson, &lesson.entry_id, source)
+        && let Err(error) =
+            history::append(history::EventKind::Lesson, &lesson.entry_id, source, None)
     {
         terminal.line(&format!("History was not updated: {error}"))?;
     }
@@ -283,7 +286,7 @@ pub(crate) fn review(
         return Ok(());
     }
     let total = chosen.len();
-    let (mut finished, mut correct) = (0, 0);
+    let mut outcomes: Vec<Outcome> = Vec::new();
     let mut recorded: Vec<String> = Vec::new();
     for (index, (item, _, entry)) in chosen.iter().enumerate() {
         let outcome = run_activity(
@@ -300,10 +303,7 @@ pub(crate) fn review(
         let Some(outcome) = outcome else {
             break;
         };
-        finished += 1;
-        if matches!(outcome, Outcome::Correct | Outcome::Assisted) {
-            correct += 1;
-        }
+        outcomes.push(outcome);
         let card = cards.record(
             &item.entry_id,
             item.activity,
@@ -317,21 +317,46 @@ pub(crate) fn review(
         ))?;
         if !recorded.contains(&item.entry_id) {
             recorded.push(item.entry_id.clone());
-            if let Err(error) = history::append(history::EventKind::Review, &item.entry_id, source)
-            {
+            let detail = format!("{} {}", item.activity.name(), outcome.name());
+            if let Err(error) = history::append(
+                history::EventKind::Review,
+                &item.entry_id,
+                source,
+                Some(&detail),
+            ) {
                 terminal.line(&format!("History was not updated: {error}"))?;
             }
         }
         terminal.blank()?;
     }
-    terminal.line(&format!("Review complete. {correct}/{finished} correct."))?;
-    let remaining = available.saturating_sub(finished);
+    terminal.line(&review_summary(&outcomes))?;
+    let remaining = available.saturating_sub(outcomes.len());
     if remaining > 0 {
         terminal.line(&format!(
             "{remaining} more to review. Run 'dicho review' to continue."
         ))?;
     }
     Ok(())
+}
+
+/// Count review results without calling a recovered answer fully correct.
+fn review_summary(outcomes: &[Outcome]) -> String {
+    let count = |wanted: Outcome| outcomes.iter().filter(|o| **o == wanted).count();
+    let mut text = format!(
+        "Review complete. {}/{} correct.",
+        count(Outcome::Correct),
+        outcomes.len()
+    );
+    for (count, label) in [
+        (count(Outcome::Assisted), "with a hint"),
+        (count(Outcome::Recovered), "solved after retries"),
+        (count(Outcome::Incorrect), "to review"),
+    ] {
+        if count > 0 {
+            let _ = write!(text, " {count} {label}.");
+        }
+    }
+    text
 }
 
 /// A different activity for reviewing a missed one.
@@ -607,6 +632,18 @@ pub(super) fn shuffled_order(len: usize, seed: &str) -> Vec<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn review_summary_separates_partial_results() {
+        assert_eq!(
+            review_summary(&[Outcome::Correct, Outcome::Assisted]),
+            "Review complete. 1/2 correct. 1 with a hint."
+        );
+        assert_eq!(
+            review_summary(&[Outcome::Recovered, Outcome::Incorrect]),
+            "Review complete. 0/2 correct. 1 solved after retries. 1 to review."
+        );
+    }
 
     #[test]
     fn repaso_uses_a_different_activity() {
