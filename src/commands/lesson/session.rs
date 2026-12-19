@@ -214,10 +214,7 @@ pub(crate) fn review(
         .collect();
     due.sort_by(|left, right| left.2.due.cmp(&right.2.due).then(left.0.cmp(&right.0)));
     for (entry_id, activity, card) in due {
-        let direction = weak
-            .iter()
-            .find(|item| item.entry_id == entry_id && item.activity == activity)
-            .map_or(Direction::EnEs, |item| item.direction);
+        let direction = card.direction;
         queue.push((
             WeakActivity {
                 entry_id,
@@ -307,7 +304,13 @@ pub(crate) fn review(
         if matches!(outcome, Outcome::Correct | Outcome::Assisted) {
             correct += 1;
         }
-        let card = cards.record(&item.entry_id, item.activity, outcome, &date)?;
+        let card = cards.record(
+            &item.entry_id,
+            item.activity,
+            outcome,
+            item.direction,
+            &date,
+        )?;
         terminal.line(&format!(
             "  Next review: {}  level {}",
             card.due, card.level

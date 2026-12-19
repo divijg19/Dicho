@@ -991,6 +991,60 @@ fn review_list_reports_the_full_queue() {
 }
 
 #[test]
+fn due_cards_keep_their_direction() {
+    let dir = temp_data_dir("lesson-review-direction");
+    let source = dir.join("collection.jsonl");
+    write_source(&source, "direction-review");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .args(["lesson", "--source"])
+            .arg(&source)
+            .args(args);
+        command
+    };
+    command(&["--mode", "recall", "--direction", "es-en"])
+        .write_stdin("wrong\n")
+        .assert()
+        .success();
+
+    let mut review = dicho();
+    review
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["review", "--source"])
+        .arg(&source);
+    review
+        .write_stdin("Custom translation.\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write the English translation"))
+        .stdout(predicate::str::contains("Review complete. 1/1 correct."));
+
+    // Without the lesson history, the card alone must still know its direction.
+    fs::remove_file(dir.join("lessons.json")).ok();
+    let path = dir.join("review.json");
+    let mut value: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&path).expect("review state")).expect("state");
+    for card in value["items"].as_object_mut().expect("items").values_mut() {
+        card["due"] = serde_json::json!("2000-01-01");
+    }
+    fs::write(&path, serde_json::to_string(&value).expect("state")).expect("write");
+    let mut again = dicho();
+    again
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["review", "--source"])
+        .arg(&source);
+    again
+        .write_stdin("Custom translation.\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write the English translation"))
+        .stdout(predicate::str::contains("Review complete. 1/1 correct."));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn review_without_missed_work_says_so() {
     let dir = temp_data_dir("lesson-review-empty");
     dicho()
