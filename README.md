@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.6.4. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.6.5. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -74,7 +74,7 @@ Lessons wrap long lines to the terminal width and print a page normally when it 
 - Vocabulary and English cloze answers accept the listed meaning and its curated alternatives. Notes about word origins are shown after answering.
 - Answers ignore case, incidental punctuation, spacing and missing vowel accents. Lessons distinguish `ñ` from `n` even though search accepts either. Accent-only differences, near misses and hinted answers are called out.
 - An interrupted lesson resumes at the next activity. Missed activities are replayed once under `Repaso` with a different game where one fits; answers that were recovered or hinted count as finished instead.
-- `dicho lesson --status` also shows the consecutive-day streak and scheduled reviews, including how many are due. After completion, bare `dicho` shows rotating encounters that avoid the last ten seen items.
+- `dicho lesson --status` also shows the consecutive-day streak and, when any are scheduled, reviews including how many are due. After completion, bare `dicho` shows rotating encounters that avoid the last ten seen items.
 - Encounters print the entry id. In a terminal they also show the save and practice commands for it, so you never have to search for the id.
 - `dicho review` revisits activities you missed (incorrect, hinted or recovered) in the last `--days` (default 7), newest first and at most `--limit` (default 5). `--mode` restricts the activity and `--list` shows the queue without starting. Reviewed activities are scheduled again after 1, 2, 4, 7, then 14 days, and a mistake resets the interval. It never changes lesson progress, and finished reviews are recorded in history.
 - With redirected input or output, bare `dicho` never prompts: the first encounter on a UTC date shows the deterministic daily entry, and later encounters rotate.

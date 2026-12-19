@@ -505,4 +505,9 @@
 - Show scheduled review cards and due counts in `lesson --status` and after completing a lesson.
 - Consolidate the remaining v0.6.x scope into this release and record the completed milestone in the roadmap.
 
+## v0.6.5: Keep review state from breaking commands
+
+- Show an unavailable-review warning in status and recaps instead of failing.
+- Hide the review line when no cards are scheduled.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
