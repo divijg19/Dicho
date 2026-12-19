@@ -55,8 +55,8 @@ def run(args, answers="", *, directory=None, stdin=True, stdout=True,
             os.close(master)
 
 
-def lesson(mode, answers, **options):
-    return run(["lesson", "--practice", "--mode", mode], answers, **options)
+def lesson(mode, answers, args=(), **options):
+    return run(["lesson", "--practice", "--mode", mode, *args], answers, **options)
 
 
 class LessonScreens(unittest.TestCase):
@@ -89,12 +89,14 @@ class LessonScreens(unittest.TestCase):
         self.assertLess(tall.index(CLEAR), tall.index("Activity 1/1"))
 
     def test_word_games_keep_the_board(self):
-        order = lesson("order", "0\nq\n").split(CLEAR)
+        # A fixed entry keeps the games short whatever the daily entry is.
+        fixed = ["--entry", "refran-001"]
+        order = lesson("order", "0\nq\n", args=fixed).split(CLEAR)
         for token in order[1].splitlines():
             if token.startswith("  1. "):
                 self.assertIn(token, order[2])
         self.assertIn("  1. ", order[2])
-        guess = lesson("guess", "z\nz\nq\n").split(CLEAR)
+        guess = lesson("guess", "z\nz\nq\n", args=fixed).split(CLEAR)
         for page in guess[2:4]:
             self.assertIn("Clue:", page)
             self.assertIn("Guessed: z", page)

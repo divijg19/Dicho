@@ -160,6 +160,10 @@ pub(super) fn run_session(
     for line in summary(entry, &lesson, &plan, replayed, streak) {
         terminal.line(&line)?;
     }
+    let review = review_line(source, &date)?;
+    if !review.starts_with("Review: nothing") {
+        terminal.line(&format!("  {review}"))?;
+    }
     Ok(())
 }
 
@@ -450,9 +454,23 @@ pub(super) fn play(
     }
 }
 
+/// One line about scheduled reviews, shared by status and lesson recaps.
+pub(super) fn review_line(source: Option<&Path>, date: &str) -> Result<String> {
+    let (cards, due, next) =
+        crate::review::ReviewStore::new(&storage::data_dir()?, source)?.summary(date)?;
+    let noun = if cards == 1 { "card" } else { "cards" };
+    Ok(match (cards, due, next) {
+        (0, _, _) => "Review: nothing scheduled yet.".to_owned(),
+        (_, 0, Some(next)) => format!("Review: {cards} {noun}, next {next}."),
+        (_, due, _) => format!("Review: {cards} {noun}, {due} due."),
+    })
+}
+
 pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<()> {
-    let store = LessonStore::new(&storage::data_dir()?, daily::today()?, source)?;
+    let date = daily::today()?;
+    let store = LessonStore::new(&storage::data_dir()?, date.clone(), source)?;
     let streak = store.streak()?;
+    let review = review_line(source, &date)?;
     let source = source.map_or("embedded".to_owned(), |path| path.display().to_string());
     terminal.line(&format!("Content source: {source}"))?;
     match store.status()? {
@@ -481,6 +499,7 @@ pub(crate) fn status(source: Option<&Path>, terminal: &mut Terminal) -> Result<(
             }
         }
     }
+    terminal.line(&review)?;
     let noun = if streak == 1 { "day" } else { "days" };
     terminal.line(&format!("Streak: {streak} {noun}."))
 }

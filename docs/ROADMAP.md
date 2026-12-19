@@ -10,7 +10,7 @@ Milestones describe completed project increments, not promises about exact featu
 | v0.3 | Corpus and data foundation: validation, imports, statistics, quality reports; tagging begins |
 | v0.4 | Vocabulary and personal collection with local persistence |
 | v0.5 | Interactive daily lessons and the finished CLI experience: eight activities, themes, personal decks, answer coaching, adaptive Repaso, streaks, source-aware state, terminal-aware presentation, and a 100-entry curated corpus |
-| v0.6 | Review sessions and learning history |
+| v0.6 | Review sessions and learning history: spaced review of missed material, history filters and summaries |
 | v0.7 | Spanish linguistic analysis |
 | v0.8 | Content representation and discovery |
 | v0.9 | Personalised recommendations |

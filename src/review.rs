@@ -63,6 +63,21 @@ impl ReviewStore {
             .collect())
     }
 
+    /// Card count, due count, and the next date after `date`.
+    pub fn summary(&self, date: &str) -> Result<(usize, usize, Option<String>)> {
+        let cards = self.cards()?;
+        let due = cards
+            .iter()
+            .filter(|(_, _, card)| card.due.as_str() <= date)
+            .count();
+        let next = cards
+            .iter()
+            .map(|(_, _, card)| card.due.clone())
+            .filter(|due| due.as_str() > date)
+            .min();
+        Ok((cards.len(), due, next))
+    }
+
     /// Record a finished review and schedule the next one.
     pub fn record(
         &self,
