@@ -113,6 +113,7 @@ pub fn run(
             kind,
             entry.as_deref(),
             since.as_deref(),
+            source,
             stats,
             terminal,
         ),

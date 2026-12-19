@@ -31,18 +31,40 @@ fn history_filters_and_summarises_events() {
         .assert()
         .success()
         .stdout(predicate::str::contains("No matching history events."));
-    command()
-        .args(["history", "--since", "yesterday"])
-        .assert()
-        .failure()
-        .stderr(predicate::str::contains("UTC date"));
+    for invalid in ["yesterday", "2026-13-99"] {
+        command()
+            .args(["history", "--since", invalid])
+            .assert()
+            .failure()
+            .stderr(predicate::str::contains("UTC date"));
+    }
     command()
         .args(["history", "--stats"])
         .assert()
         .success()
         .stdout(predicate::str::contains("daily: 1"))
         .stdout(predicate::str::contains("save: 1"))
-        .stdout(predicate::str::contains("unsave: 1"));
+        .stdout(predicate::str::contains("unsave: 1"))
+        .stdout(predicate::str::contains("total: 3"));
+    // The global source option restricts history to that collection.
+    let source = dir.join("custom.jsonl");
+    fs::write(
+        &source,
+        "{\"id\":\"custom-001\",\"es\":\"Hola.\",\"en\":\"Hello.\",\"category\":\"proverb\",\"source\":\"Test source\",\"license\":\"Public domain\",\"translation_status\":\"draft\",\"vocabulary\":[{\"term\":\"hola\",\"meaning\":\"hello\"}]}\n",
+    )
+    .expect("source should be written");
+    command()
+        .args(["save", "custom-001", "--source"])
+        .arg(&source)
+        .assert()
+        .success();
+    command()
+        .args(["history", "--source"])
+        .arg(&source)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("save  custom-001"))
+        .stdout(predicate::str::contains("refran-001").not());
     fs::remove_dir_all(dir).ok();
 }
 
