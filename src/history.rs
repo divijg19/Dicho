@@ -129,11 +129,12 @@ pub fn record_daily_if_new(date: &str, id: &str, source: Option<&Path>) -> Resul
     Ok(true)
 }
 
-/// Events matching the optional kind, entry and start date.
+/// Events matching the optional kind, entry, start date and source key.
 fn selected(
     kind: Option<EventKind>,
     entry: Option<&str>,
     since: Option<&str>,
+    source: Option<&str>,
 ) -> Result<Vec<Event>> {
     let path = path()?;
     if !path.exists() {
@@ -146,6 +147,7 @@ fn selected(
             kind.is_none_or(|kind| event.kind == kind)
                 && entry.is_none_or(|entry| event.id == entry)
                 && since.is_none_or(|since| event.time.get(0..10).is_some_and(|date| date >= since))
+                && source.is_none_or(|key| event.source.as_deref().unwrap_or("embedded") == key)
         })
         .collect())
 }
@@ -155,8 +157,9 @@ pub fn recent(
     kind: Option<EventKind>,
     entry: Option<&str>,
     since: Option<&str>,
+    source: Option<&str>,
 ) -> Result<Vec<Event>> {
-    let events = selected(kind, entry, since)?;
+    let events = selected(kind, entry, since, source)?;
     let start = events.len().saturating_sub(limit);
     Ok(events[start..].to_vec())
 }
@@ -166,8 +169,9 @@ pub fn stats(
     kind: Option<EventKind>,
     entry: Option<&str>,
     since: Option<&str>,
+    source: Option<&str>,
 ) -> Result<Vec<(EventKind, usize)>> {
-    let events = selected(kind, entry, since)?;
+    let events = selected(kind, entry, since, source)?;
     Ok(EventKind::ALL
         .into_iter()
         .map(|kind| {

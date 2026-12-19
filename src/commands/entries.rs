@@ -4,7 +4,9 @@ use anyhow::{Result, anyhow};
 
 use crate::cli::{Command, Filters, Paging};
 use crate::content::Entry;
-use crate::{browse, daily, daily_state, display, filter, history, io, saved, search, vocab};
+use crate::{
+    browse, daily, daily_state, display, filter, history, io, saved, search, storage, vocab,
+};
 
 use super::{find_entry, print_lines};
 
@@ -186,6 +188,7 @@ pub(super) fn show_history(
     kind: Option<history::EventKind>,
     entry: Option<&str>,
     since: Option<&str>,
+    source: Option<&Path>,
     stats: bool,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
@@ -193,29 +196,33 @@ pub(super) fn show_history(
         return Err(anyhow!("history limit must be at least 1"));
     }
     if let Some(since) = since
-        && (since.len() != 10
-            || !since.split('-').map(str::len).eq([4, 2, 2])
-            || !since.chars().all(|c| c.is_ascii_digit() || c == '-'))
+        && !daily::is_date(since)
     {
         return Err(anyhow!("since must be a UTC date like 2026-12-01"));
     }
     let filtered = kind.is_some() || entry.is_some() || since.is_some();
+    let source_key = match source {
+        Some(path) => Some(storage::source_key(Some(path))?),
+        None => None,
+    };
     let empty = if filtered {
         "No matching history events."
     } else {
         "No history yet."
     };
     if stats {
-        let counts = history::stats(kind, entry, since)?;
+        let counts = history::stats(kind, entry, since, source_key.as_deref())?;
         if counts.is_empty() {
             return terminal.line(empty);
         }
+        let total: usize = counts.iter().map(|(_, count)| count).sum();
         for (kind, count) in counts {
             terminal.line(&format!("{}: {count}", kind.as_str()))?;
         }
+        terminal.line(&format!("total: {total}"))?;
         return Ok(());
     }
-    let events = history::recent(limit, kind, entry, since)?;
+    let events = history::recent(limit, kind, entry, since, source_key.as_deref())?;
     if events.is_empty() {
         terminal.line(empty)
     } else {

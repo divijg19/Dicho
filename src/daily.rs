@@ -121,6 +121,24 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
+/// Whether `date` is a real calendar date in YYYY-MM-DD form.
+pub fn is_date(date: &str) -> bool {
+    let mut parts = date.split('-');
+    let (Some(year), Some(month), Some(day), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return false;
+    };
+    let (Ok(year), Ok(month), Ok(day)) = (
+        year.parse::<i64>(),
+        month.parse::<i64>(),
+        day.parse::<i64>(),
+    ) else {
+        return false;
+    };
+    civil_from_days(days_from_civil(year, month, day)) == (year, month, day)
+}
+
 /// Format the UTC date before `date` as YYYY-MM-DD.
 pub fn previous_date(date: &str) -> Option<String> {
     shift_date(date, -1)
