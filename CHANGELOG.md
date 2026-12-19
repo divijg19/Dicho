@@ -510,4 +510,9 @@
 - Show an unavailable-review warning in status and recaps instead of failing.
 - Hide the review line when no cards are scheduled.
 
+## v0.6.6: Clarify review messages and totals
+
+- Distinguish nothing yet, nothing due with the next date, and a mode filter that matched nothing.
+- Report the full queue size when listing and the remaining work after a limited session.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

@@ -878,7 +878,9 @@ fn review_revisits_missed_activities() {
     review(&["--mode", "choice"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("Nothing to review"));
+        .stdout(predicate::str::contains(
+            "Nothing to review in choice mode.",
+        ));
     review(&[])
         .write_stdin("Custom phrase.\n")
         .assert()
@@ -890,7 +892,7 @@ fn review_revisits_missed_activities() {
     review(&["--list"])
         .assert()
         .success()
-        .stdout(predicate::str::contains("Nothing to review"));
+        .stdout(predicate::str::contains("Nothing due. Next review:"));
     let status = |dir: &std::path::Path, source: &std::path::Path| {
         let mut command = dicho();
         command
@@ -956,6 +958,35 @@ fn unreadable_review_state_does_not_break_status_or_the_recap() {
         .stdout(predicate::str::contains(
             "Today's lesson is already complete.",
         ));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn review_list_reports_the_full_queue() {
+    let dir = temp_data_dir("lesson-review-queue");
+    let source = dir.join("collection.jsonl");
+    write_source(&source, "queue-entry");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .args(["lesson", "--source"])
+            .arg(&source)
+            .args(args);
+        command
+    };
+    command(&["--theme", "writing"])
+        .write_stdin("x\nx\n1 2 3\n")
+        .assert()
+        .success();
+    let mut list = dicho();
+    list.env("DICHO_DATA_DIR", &dir)
+        .args(["review", "--source"])
+        .arg(&source)
+        .args(["--limit", "1", "--list"]);
+    list.assert()
+        .success()
+        .stdout(predicate::str::contains("activities available."));
     fs::remove_dir_all(dir).ok();
 }
 
