@@ -535,4 +535,9 @@
 - List every scheduled card with `review --cards` and drop them with `review --forget <entry>`, optionally per activity.
 - Use the current setup-uv action in CI instead of the v6 pin.
 
+## v0.6.11: Review personal material
+
+- Add `review --from saved|vocab` with one production activity per deck entry.
+- Keep deck reviews independent of the schedule and record cards for them like any other review.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
