@@ -200,11 +200,36 @@ pub(crate) fn review(
         limit,
         mode,
         list,
+        cards: show_cards,
+        forget,
     } = options;
     let date = daily::today()?;
     let data_dir = storage::data_dir()?;
     let store = LessonStore::new(&data_dir, date.clone(), source)?;
     let cards = crate::review::ReviewStore::new(&data_dir, source)?;
+    if let Some(entry_id) = forget {
+        let removed = cards.forget(&entry_id, mode)?;
+        return if removed > 0 {
+            terminal.line(&format!("Forgot {removed} card(s) for {entry_id}."))
+        } else {
+            terminal.line(&format!("No card for {entry_id}."))
+        };
+    }
+    if show_cards {
+        let all = cards.cards()?;
+        if all.is_empty() {
+            return terminal.line("No review cards yet.");
+        }
+        for (entry_id, activity, card) in all {
+            terminal.line(&format!(
+                "  {entry_id}  {}  level {}  due {}",
+                activity.name(),
+                card.level,
+                card.due
+            ))?;
+        }
+        return Ok(());
+    }
     let weak = store.weak(days)?;
     let saved = cards.cards()?;
 

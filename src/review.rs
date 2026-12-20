@@ -120,6 +120,24 @@ impl ReviewStore {
         Ok(card)
     }
 
+    /// Drop cards for an entry, optionally only one activity. Returns how
+    /// many were removed.
+    pub fn forget(&self, entry_id: &str, activity: Option<LessonMode>) -> Result<usize> {
+        let _lock = self.lock()?;
+        let mut state: ReviewData = load_versioned(&self.path, STATE_VERSION)?;
+        let prefix = format!("{}|{entry_id}|", self.source);
+        let before = state.items.len();
+        state.items.retain(|key, _| {
+            !key.starts_with(&prefix)
+                || !activity.is_none_or(|activity| key.ends_with(activity.name()))
+        });
+        let removed = before - state.items.len();
+        if removed > 0 {
+            save_versioned(&self.path, STATE_VERSION, &state)?;
+        }
+        Ok(removed)
+    }
+
     fn lock(&self) -> Result<File> {
         lock_state(&self.path)
     }
@@ -187,6 +205,33 @@ mod tests {
             Direction::EsEn,
             "direction survives a reload"
         );
+        fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cards_can_be_forgotten_by_entry_or_activity() {
+        let dir = test_dir("forget");
+        let store = ReviewStore::new(&dir, None).unwrap();
+        for (entry, activity) in [
+            ("one", LessonMode::Recall),
+            ("one", LessonMode::Cloze),
+            ("two", LessonMode::Recall),
+        ] {
+            store
+                .record(
+                    entry,
+                    activity,
+                    Outcome::Incorrect,
+                    Direction::EnEs,
+                    "2026-12-01",
+                )
+                .unwrap();
+        }
+        assert_eq!(store.forget("one", Some(LessonMode::Recall)).unwrap(), 1);
+        assert_eq!(store.cards().unwrap().len(), 2);
+        assert_eq!(store.forget("one", None).unwrap(), 1);
+        assert_eq!(store.forget("missing", None).unwrap(), 0);
+        assert_eq!(store.cards().unwrap().len(), 1);
         fs::remove_dir_all(dir).ok();
     }
 

@@ -274,6 +274,12 @@ pub enum Command {
         /// List what would be reviewed without starting
         #[arg(long)]
         list: bool,
+        /// Show every scheduled card
+        #[arg(long)]
+        cards: bool,
+        /// Drop the cards for this entry (with --mode, only that activity)
+        #[arg(long, value_name = "ID")]
+        forget: Option<String>,
     },
     /// Show today's entry without a prompt
     #[command(

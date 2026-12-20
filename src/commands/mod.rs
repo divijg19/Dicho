@@ -86,20 +86,19 @@ pub fn run(
             limit,
             mode,
             list,
+            cards,
+            forget,
         }) => {
             let collection = load()?;
-            lesson::review(
-                lesson::ReviewOptions {
-                    days,
-                    limit,
-                    mode,
-                    list,
-                },
-                &collection,
-                &collection,
-                source,
-                terminal,
-            )
+            let options = lesson::ReviewOptions {
+                days,
+                limit,
+                mode,
+                list,
+                cards,
+                forget,
+            };
+            lesson::review(options, &collection, &collection, source, terminal)
         }
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {
