@@ -186,9 +186,25 @@ pub(super) fn run_activity(
     outcome
 }
 
-/// Revisit material missed in recent lessons.
-#[allow(clippy::too_many_lines)]
+/// Revisit material missed in recent lessons, replacing the screen like a lesson.
 pub(crate) fn review(
+    options: ReviewOptions,
+    entries: &[Entry],
+    pool: &[Entry],
+    source: Option<&Path>,
+    terminal: &mut Terminal,
+) -> Result<()> {
+    let paged = terminal.can_redraw();
+    if paged {
+        terminal.begin_page();
+    }
+    let result = review_inner(options, entries, pool, source, terminal);
+    let ended = if paged { terminal.end_page() } else { Ok(()) };
+    result.and(ended)
+}
+
+#[allow(clippy::too_many_lines)]
+fn review_inner(
     options: ReviewOptions,
     entries: &[Entry],
     pool: &[Entry],
