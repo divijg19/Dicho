@@ -27,12 +27,14 @@ pub struct Defaults {
 }
 
 /// How a review invocation should behave.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub(super) struct ReviewOptions {
     pub days: u32,
     pub limit: usize,
     pub mode: Option<LessonMode>,
     pub list: bool,
+    pub cards: bool,
+    pub forget: Option<String>,
 }
 
 /// How a lesson invocation should behave.

@@ -530,4 +530,9 @@
 - Validate real UTC dates for `--since` and let `--source` restrict history to one collection.
 - Add a total to `--stats` counts.
 
+## v0.6.10: Manage review cards
+
+- List every scheduled card with `review --cards` and drop them with `review --forget <entry>`, optionally per activity.
+- Use the current setup-uv action in CI instead of the v6 pin.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
