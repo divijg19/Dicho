@@ -73,6 +73,18 @@ class LessonScreens(unittest.TestCase):
         self.assertIn("Entry: ", text)
         self.assertNotIn("Next:", text)
 
+    def test_review_pages_and_scrolls(self):
+        for display in ("pages", "scroll"):
+            with self.subTest(display=display):
+                with tempfile.TemporaryDirectory() as directory:
+                    run(["lesson", "--mode", "recall"], "wrong\nq\n",
+                        directory=directory)
+                    text = run(["review"], "x\nq\n", directory=directory,
+                               display=display)
+                    self.assertIn("Activity 1/1", text)
+                    self.assertIn("Review complete.", text)
+                    self.assertEqual(CLEAR in text, display == "pages")
+
     def test_narrow_terminal_wraps_content(self):
         text = lesson("read", "q\n", size=(40, 40)).replace(CLEAR, "")
         for line in text.splitlines():

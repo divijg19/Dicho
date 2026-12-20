@@ -540,4 +540,9 @@
 - Add `review --from saved|vocab` with one production activity per deck entry.
 - Keep deck reviews independent of the schedule and record cards for them like any other review.
 
+## v0.6.12: Close the learning milestone
+
+- Page review sessions like lessons so each activity replaces the screen in a terminal.
+- Document Repaso versus review and the review state, and cover review paging and scrolling in terminal tests.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
