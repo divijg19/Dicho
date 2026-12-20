@@ -202,6 +202,7 @@ pub(crate) fn review(
         list,
         cards: show_cards,
         forget,
+        from,
     } = options;
     let date = daily::today()?;
     let data_dir = storage::data_dir()?;
@@ -235,9 +236,29 @@ pub(crate) fn review(
 
     // Scheduled cards that are due come first, then new weak activities.
     let mut queue: Vec<(WeakActivity, Option<crate::review::Card>)> = Vec::new();
+    if from.is_some() {
+        // A personal deck is reviewed on request, whatever the schedule says.
+        for entry in pool {
+            let activity = [
+                LessonMode::Recall,
+                LessonMode::Cloze,
+                LessonMode::Vocabulary,
+            ][id::index(id::fnv1a(&format!("{date}:{}", entry.id)), 3)];
+            queue.push((
+                WeakActivity {
+                    entry_id: entry.id.clone(),
+                    activity,
+                    direction: Direction::EnEs,
+                    date: date.clone(),
+                },
+                None,
+            ));
+        }
+    }
     let mut due: Vec<(String, LessonMode, crate::review::Card)> = saved
         .iter()
         .filter(|(_, _, card)| card.due.as_str() <= date.as_str())
+        .filter(|_| from.is_none())
         .cloned()
         .collect();
     due.sort_by(|left, right| left.2.due.cmp(&right.2.due).then(left.0.cmp(&right.0)));
@@ -253,7 +274,7 @@ pub(crate) fn review(
             Some(card),
         ));
     }
-    for item in weak {
+    for item in weak.into_iter().filter(|_| from.is_none()) {
         let scheduled = saved.iter().any(|(entry_id, activity, _)| {
             *entry_id == item.entry_id && *activity == item.activity
         });

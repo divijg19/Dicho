@@ -13,6 +13,7 @@ use crate::{saved, storage, vocab};
 
 pub use lesson::Defaults;
 
+#[allow(clippy::too_many_lines)]
 pub fn run(
     command: Option<Command>,
     source: Option<&Path>,
@@ -88,18 +89,21 @@ pub fn run(
             list,
             cards,
             forget,
-        }) => {
-            let collection = load()?;
-            let options = lesson::ReviewOptions {
+            from,
+        }) => run_review(
+            lesson::ReviewOptions {
                 days,
                 limit,
                 mode,
                 list,
                 cards,
                 forget,
-            };
-            lesson::review(options, &collection, &collection, source, terminal)
-        }
+                from,
+            },
+            source,
+            load,
+            terminal,
+        ),
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {
             limit,
@@ -119,6 +123,18 @@ pub fn run(
         Some(Command::Unsave { id }) => entries::unsave(&id, source, terminal),
         Some(command) => entries::run(command, &load()?, source, terminal),
     }
+}
+
+/// Review missed lesson work or a personal deck.
+fn run_review(
+    options: lesson::ReviewOptions,
+    source: Option<&Path>,
+    load: impl Fn() -> Result<Vec<Entry>>,
+    terminal: &mut Terminal,
+) -> Result<()> {
+    let collection = load()?;
+    let pool = lesson_entries(&collection, None, options.from)?;
+    lesson::review(options, &collection, &pool, source, terminal)
 }
 
 /// Load content only for vocabulary commands that look entries up.

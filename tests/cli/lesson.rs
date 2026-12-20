@@ -963,6 +963,51 @@ fn unreadable_review_state_does_not_break_status_or_the_recap() {
 }
 
 #[test]
+fn review_can_draw_from_personal_decks() {
+    let dir = temp_data_dir("review-decks");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir).args(args);
+        command
+    };
+    command(&["review", "--from", "saved"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("No saved entries."));
+    command(&["save", "refran-001"]).assert().success();
+    command(&["review", "--from", "saved", "--list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("refran-001"));
+    command(&["review", "--from", "saved"])
+        .write_stdin("x\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Review complete."));
+    command(&["review", "--cards"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("refran-001"));
+
+    command(&[
+        "vocab",
+        "add",
+        "vale",
+        "--meaning",
+        "it is worth",
+        "--entry",
+        "refran-002",
+    ])
+    .assert()
+    .success();
+    command(&["review", "--from", "vocab", "--list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("refran-002"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn review_list_reports_the_full_queue() {
     let dir = temp_data_dir("lesson-review-queue");
     let source = dir.join("collection.jsonl");

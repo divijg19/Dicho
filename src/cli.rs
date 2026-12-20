@@ -280,6 +280,9 @@ pub enum Command {
         /// Drop the cards for this entry (with --mode, only that activity)
         #[arg(long, value_name = "ID")]
         forget: Option<String>,
+        /// Review a personal deck instead of missed lesson work
+        #[arg(long, value_enum)]
+        from: Option<Deck>,
     },
     /// Show today's entry without a prompt
     #[command(
