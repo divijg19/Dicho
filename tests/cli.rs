@@ -29,6 +29,8 @@ fn added_id(output: &[u8]) -> String {
         .to_owned()
 }
 
+#[path = "cli/analysis.rs"]
+mod analysis;
 #[path = "cli/basics.rs"]
 mod basics;
 #[path = "cli/configuration.rs"]

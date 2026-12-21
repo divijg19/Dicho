@@ -14,6 +14,7 @@ mod lesson_state;
 mod review;
 mod saved;
 mod search;
+mod spanish;
 mod storage;
 mod vocab;
 

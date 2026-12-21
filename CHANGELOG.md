@@ -565,4 +565,9 @@
 - Line up every `dicho config` setting and name the padded columns in tests.
 - Skip review cards whose entry left the collection with an explicit forget hint, without a misleading nothing-due message.
 
+## v0.6.17: Analyze spanish words
+
+- Add `dicho analyze` for syllables, stress and written accents of any Spanish text or curated entry.
+- Fold the word analyzer into the v0.6 line and keep its rules and edge cases covered by tests.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
