@@ -215,35 +215,41 @@ fn show_config(terminal: &mut Terminal) -> Result<()> {
     let path = crate::config::Config::path()?;
     let config = crate::config::Config::from_path(&path)?;
     let created = if path.exists() { "" } else { " (not created)" };
-    terminal.line(&format!("Config: {}{created}", path.display()))?;
-    terminal.line(&format!("Data:   {}", storage::data_dir()?.display()))?;
-    terminal.line(&format!("Color:  {}", config.color.name()))?;
-    terminal.line(&format!("Display: {}", config.display.name()))?;
-    terminal.line(&format!(
-        "Source: {}",
+    let mut setting = |label: &str, value: String| -> Result<()> {
+        terminal.line(&format!("{label:<14}{value}"))
+    };
+    setting("Config:", format!("{}{created}", path.display()))?;
+    setting("Data:", storage::data_dir()?.display().to_string())?;
+    setting("Color:", config.color.name().to_owned())?;
+    setting("Display:", config.display.name().to_owned())?;
+    setting(
+        "Source:",
         config
             .source
             .as_ref()
-            .map_or_else(|| "embedded".to_owned(), |path| path.display().to_string())
-    ))?;
-    terminal.line(&format!(
-        "Lesson mode: {}",
+            .map_or_else(|| "embedded".to_owned(), |path| path.display().to_string()),
+    )?;
+    setting(
+        "Lesson mode:",
         config
             .lesson_mode
             .map_or("read (default)", crate::lesson_state::LessonMode::name)
-    ))?;
-    terminal.line(&format!(
-        "Lesson theme: {}",
+            .to_owned(),
+    )?;
+    setting(
+        "Lesson theme:",
         config
             .lesson_theme
             .map_or("daily (default)", crate::lesson_state::LessonTheme::name)
-    ))?;
-    terminal.line(&format!(
-        "Direction: {}",
+            .to_owned(),
+    )?;
+    setting(
+        "Direction:",
         config
             .direction
             .map_or("en-es (default)", crate::cli::Direction::name)
-    ))
+            .to_owned(),
+    )
 }
 
 fn find_entry<'a>(entries: &'a [Entry], id: &str) -> Result<&'a Entry> {

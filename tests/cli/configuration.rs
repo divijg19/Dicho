@@ -195,16 +195,16 @@ fn config_command_shows_resolved_paths_and_settings() {
     assert!(output.status.success());
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains(&format!(
-        "Config: {}/config.json (not created)",
+        "Config:       {}/config.json (not created)",
         config_dir.display()
     )));
-    assert!(text.contains(&format!("Data:   {}", dir.display())));
-    assert!(text.contains("Color:  auto"));
-    assert!(text.contains("Display: pages"));
-    assert!(text.contains("Source: embedded"));
-    assert!(text.contains("Lesson mode: read (default)"));
+    assert!(text.contains(&format!("Data:         {}", dir.display())));
+    assert!(text.contains("Color:        auto"));
+    assert!(text.contains("Display:      pages"));
+    assert!(text.contains("Source:       embedded"));
+    assert!(text.contains("Lesson mode:  read (default)"));
     assert!(text.contains("Lesson theme: daily (default)"));
-    assert!(text.contains("Direction: en-es (default)"));
+    assert!(text.contains("Direction:    en-es (default)"));
 
     fs::write(
         config_dir.join("config.json"),
@@ -216,10 +216,10 @@ fn config_command_shows_resolved_paths_and_settings() {
         .output()
         .expect("command should run");
     let text = String::from_utf8_lossy(&output.stdout);
-    assert!(text.contains("Color:  never"));
-    assert!(text.contains("Display: scroll"));
+    assert!(text.contains("Color:        never"));
+    assert!(text.contains("Display:      scroll"));
     assert!(text.contains("Lesson theme: words"));
-    assert!(text.contains("Direction: mixed"));
+    assert!(text.contains("Direction:    mixed"));
     assert!(!text.contains("(not created)"));
     command()
         .arg("lesson")

@@ -304,17 +304,29 @@ fn review_inner(
         }
     }
     let queued = queue.len();
+    let mut missing: Vec<String> = Vec::new();
     let selected: Vec<(WeakActivity, Option<crate::review::Card>, &Entry)> = queue
         .into_iter()
         .filter(|(item, _)| mode.is_none_or(|mode| item.activity == mode))
         .filter_map(|(item, card)| {
-            entries
-                .iter()
-                .find(|entry| entry.id == item.entry_id)
-                .map(|entry| (item, card, entry))
+            let entry = entries.iter().find(|entry| entry.id == item.entry_id);
+            if entry.is_none() {
+                missing.push(item.entry_id.clone());
+            }
+            entry.map(|entry| (item, card, entry))
         })
         .collect();
+    missing.sort();
+    missing.dedup();
+    for entry_id in &missing {
+        terminal.line(&format!(
+            "Skipped {entry_id}: not in this collection. Forget it with 'dicho review --forget {entry_id}'."
+        ))?;
+    }
     if selected.is_empty() {
+        if !missing.is_empty() {
+            return Ok(());
+        }
         if let Some(mode) = mode.filter(|_| queued > 0) {
             return terminal.line(&format!("Nothing to review in {} mode.", mode.name()));
         }
