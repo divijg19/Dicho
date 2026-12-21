@@ -1035,6 +1035,44 @@ fn review_can_draw_from_personal_decks() {
 }
 
 #[test]
+fn review_skips_cards_whose_entry_is_gone() {
+    let dir = temp_data_dir("review-missing");
+    let source = dir.join("collection.jsonl");
+    write_source(&source, "gone-entry");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .args(args)
+            .arg("--source")
+            .arg(&source);
+        command
+    };
+    command(&["save", "gone-entry"]).assert().success();
+    command(&["review", "--from", "saved"])
+        .write_stdin("x\n")
+        .assert()
+        .success();
+    let path = dir.join("review.json");
+    let mut value: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&path).expect("review state")).expect("state");
+    for card in value["items"].as_object_mut().expect("items").values_mut() {
+        card["due"] = serde_json::json!("2000-01-01");
+    }
+    fs::write(&path, serde_json::to_string(&value).expect("state")).expect("write");
+    write_source(&source, "other-entry");
+    command(&["review"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(
+            "Skipped gone-entry: not in this collection.",
+        ))
+        .stdout(predicate::str::contains("--forget gone-entry"))
+        .stdout(predicate::str::contains("Nothing due").not());
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn review_list_reports_the_full_queue() {
     let dir = temp_data_dir("lesson-review-queue");
     let source = dir.join("collection.jsonl");

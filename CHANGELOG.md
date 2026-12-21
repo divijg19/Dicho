@@ -560,4 +560,9 @@
 - Quote suggested commands the same way everywhere and mention due reviews on encounters.
 - Report saved state and the save action in `show`, and wrap listings only when output is a terminal.
 
+## v0.6.16: Align config and review recovery
+
+- Line up every `dicho config` setting and name the padded columns in tests.
+- Skip review cards whose entry left the collection with an explicit forget hint, without a misleading nothing-due message.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
