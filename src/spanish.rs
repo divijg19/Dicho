@@ -33,6 +33,8 @@ pub struct Word {
     pub stress: Stress,
     /// Whether any vowel carries a written accent.
     pub accented: bool,
+    /// Why the word does or does not carry a written accent.
+    pub rule: String,
 }
 
 /// Analyse one word. Returns `None` when it has no letters.
@@ -85,12 +87,42 @@ pub fn analyze(word: &str) -> Option<Word> {
         })
         .collect::<Vec<String>>()
         .join("-");
+    let ending = letters.last().copied().unwrap_or(' ');
+    let vowel_like = matches!(ending, 'n' | 's' | 'y') || is_vowel_base(ending);
+    let rule = if count == 1 {
+        if accented {
+            "accent distinguishes the word".to_owned()
+        } else {
+            "no accent needed".to_owned()
+        }
+    } else if accented {
+        let required = match stress {
+            Stress::Aguda => vowel_like,
+            Stress::Llana => !vowel_like,
+            _ => true,
+        };
+        if required {
+            match stress {
+                Stress::Aguda | Stress::Llana => {
+                    format!("accent required: {} ending in {ending}", stress.name())
+                }
+                other => format!("accent required: {}", other.name()),
+            }
+        } else if letters.iter().any(|c| matches!(c, 'í' | 'ú')) {
+            "accent splits the diphthong".to_owned()
+        } else {
+            "accent distinguishes the word".to_owned()
+        }
+    } else {
+        "no accent needed".to_owned()
+    };
     Some(Word {
         text: letters.iter().collect(),
         syllables,
         marked,
         stress,
         accented,
+        rule,
     })
 }
 
@@ -261,6 +293,21 @@ mod tests {
             ("ahí", "a-HÍ"),
         ] {
             assert_eq!(analyze(word).unwrap().marked, expected, "{word}");
+        }
+    }
+
+    #[test]
+    fn accent_rules_are_explained() {
+        for (word, expected) in [
+            ("canción", "accent required: aguda ending in n"),
+            ("árbol", "accent required: llana ending in l"),
+            ("música", "accent required: esdrújula"),
+            ("día", "accent splits the diphthong"),
+            ("más", "accent distinguishes the word"),
+            ("tarde", "no accent needed"),
+            ("hoy", "no accent needed"),
+        ] {
+            assert_eq!(analyze(word).unwrap().rule, expected, "{word}");
         }
     }
 

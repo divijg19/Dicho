@@ -590,4 +590,9 @@
 - Record the completed v0.6 scope in the roadmap after a full command journey audit.
 - Keep the docs, help text and terminal checks in step with the released commands.
 
+## v0.6.22: Explain spanish accent rules
+
+- Add a rule column to `analyze`: required accent, diphthong split, distinguishing accent or none needed.
+- Show the syllable split and stress of a featured term in entry details.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

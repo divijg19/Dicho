@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dicho-data"
-version = "0.6.21"
+version = "0.6.22"
 description = "Offline data preparation and analysis for dicho"
 requires-python = ">=3.11"
 dependencies = [
