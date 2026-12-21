@@ -17,7 +17,7 @@ fn version_flag_reports_package_version() {
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::contains("dicho 0.6.17"));
+        .stdout(predicate::str::contains("dicho 0.6.18"));
 }
 
 #[test]
