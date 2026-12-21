@@ -550,4 +550,9 @@
 - Describe review as weak material or a personal deck, and group its options under Queue, Cards and Decks.
 - Explain that history --source filters events, advertise the vocab search shorthand on vocab, and drop read from review --mode.
 
+## v0.6.14: Share one preference model
+
+- Apply the configured direction to deck reviews and let `--mode` force one activity for a deck.
+- Rotate personal practice and deck review order by date, and accept the CLI spelling of direction values in configuration.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

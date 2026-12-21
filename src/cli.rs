@@ -16,14 +16,16 @@ use crate::lesson_state::{LessonMode, LessonTheme};
     serde::Serialize,
     serde::Deserialize,
 )]
-#[serde(rename_all = "snake_case")]
 pub enum Direction {
     /// Spanish prompt, English answer
+    #[serde(rename = "es-en", alias = "es_en")]
     EsEn,
     /// English prompt, Spanish answer
     #[default]
+    #[serde(rename = "en-es", alias = "en_es")]
     EnEs,
     /// Alternate by UTC date and entry
+    #[serde(rename = "mixed")]
     Mixed,
 }
 

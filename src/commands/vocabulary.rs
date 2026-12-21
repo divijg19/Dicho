@@ -134,6 +134,9 @@ pub fn run(
             let mut chosen: Vec<&vocab::VocabItem> =
                 items.iter().filter(|item| !saved || item.saved).collect();
             chosen.sort_by_key(|item| vocab::sort_key(item));
+            // Rotate by date so the same terms do not always lead.
+            let start = crate::id::index(crate::id::fnv1a(&daily::today()?), chosen.len());
+            chosen.rotate_left(start);
             if chosen.is_empty() {
                 bail!(
                     "No personal vocabulary. Add one with 'dicho vocab add <term> --meaning <text>'."

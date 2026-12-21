@@ -963,6 +963,33 @@ fn unreadable_review_state_does_not_break_status_or_the_recap() {
 }
 
 #[test]
+fn deck_review_uses_the_configured_direction() {
+    let dir = temp_data_dir("review-direction-config");
+    fs::write(dir.join("config.json"), "{\"direction\":\"es-en\"}").expect("config");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_CONFIG_DIR", &dir)
+            .env("DICHO_DATA_DIR", &dir)
+            .args(args);
+        command
+    };
+    command(&["save", "refran-001"]).assert().success();
+    command(&["review", "--from", "saved", "--mode", "recall"])
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write the English translation"));
+    fs::remove_file(dir.join("config.json")).ok();
+    command(&["review", "--from", "saved", "--mode", "recall"])
+        .write_stdin("q\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write the Spanish entry"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn review_can_draw_from_personal_decks() {
     let dir = temp_data_dir("review-decks");
     let command = |args: &[&str]| {
