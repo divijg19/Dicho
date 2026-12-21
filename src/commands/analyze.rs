@@ -22,14 +22,13 @@ pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Res
             1 => "1 syllable".to_owned(),
             count => format!("{count} syllables"),
         };
-        let stress = if word.accented {
-            format!("{}, with a written accent", word.stress.name())
-        } else {
-            word.stress.name().to_owned()
-        };
         terminal.line(&format!(
-            "  {:<14} {:<20} {:<13} {stress}",
-            word.text, word.marked, count
+            "  {:<14} {:<20} {:<13} {:<11} {}",
+            word.text,
+            word.marked,
+            count,
+            word.stress.name(),
+            word.rule
         ))?;
     }
     terminal.blank()?;

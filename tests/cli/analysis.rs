@@ -9,6 +9,7 @@ fn analyze_splits_text_into_syllables() {
         .stdout(predicate::str::contains("MÁS"))
         .stdout(predicate::str::contains("VA-le"))
         .stdout(predicate::str::contains("TAR-de"))
+        .stdout(predicate::str::contains("no accent needed"))
         .stdout(predicate::str::contains("3 words, 5 syllables."));
 }
 

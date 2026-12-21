@@ -33,8 +33,15 @@ pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Res
 
     if let Some(featured) = entry.vocabulary.first() {
         terminal.blank()?;
+        // One-word terms get their syllable split and stress alongside the gloss.
+        let analysis = if featured.term.split_whitespace().count() == 1 {
+            crate::spanish::analyze(&featured.term)
+                .map_or_default(|word| format!(" · {} · {}", word.marked, word.stress.name()))
+        } else {
+            String::new()
+        };
         terminal.paragraph(&format!(
-            "  Featured vocabulary: {} ({})",
+            "  Featured vocabulary: {} ({}){analysis}",
             featured.term, featured.meaning
         ))?;
         if let Some(note) = &featured.note {
