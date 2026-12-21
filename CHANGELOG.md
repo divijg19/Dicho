@@ -575,4 +575,9 @@
 - Separate the lesson model from its persistence in a `lesson_state` module directory.
 - Keep every public path and test unchanged across the split.
 
+## v0.6.19: Review dependencies and releases
+
+- Document every direct dependency and its purpose in the contributor guide.
+- Print the dependency overview and duplicate check in CI, and describe lightweight release tags.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
