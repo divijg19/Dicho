@@ -545,4 +545,9 @@
 - Page review sessions like lessons so each activity replaces the screen in a terminal.
 - Document Repaso versus review and the review state, and cover review paging and scrolling in terminal tests.
 
+## v0.6.13: Tell the truth in help
+
+- Describe review as weak material or a personal deck, and group its options under Queue, Cards and Decks.
+- Explain that history --source filters events, advertise the vocab search shorthand on vocab, and drop read from review --mode.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

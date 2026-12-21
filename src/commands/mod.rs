@@ -94,7 +94,7 @@ pub fn run(
             lesson::ReviewOptions {
                 days,
                 limit,
-                mode,
+                mode: mode.map(Into::into),
                 list,
                 cards,
                 forget,
