@@ -580,4 +580,9 @@
 - Document every direct dependency and its purpose in the contributor guide.
 - Print the dependency overview and duplicate check in CI, and describe lightweight release tags.
 
+## v0.6.20: Audit the corpus against a machine translation
+
+- Compare all 100 curated translations with Google Translate and record the result per entry in `docs/CONTENT_AUDIT.md`.
+- Keep every entry as draft: the 15 low matches were hand-checked and are idiomatic, not errors.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
