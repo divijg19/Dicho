@@ -570,4 +570,9 @@
 - Add `dicho analyze` for syllables, stress and written accents of any Spanish text or curated entry.
 - Fold the word analyzer into the v0.6 line and keep its rules and edge cases covered by tests.
 
+## v0.6.18: Split the lesson state module
+
+- Separate the lesson model from its persistence in a `lesson_state` module directory.
+- Keep every public path and test unchanged across the split.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
