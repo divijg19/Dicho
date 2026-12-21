@@ -99,6 +99,7 @@ pub fn run(
                 cards,
                 forget,
                 from,
+                direction: defaults.direction,
             },
             source,
             load,

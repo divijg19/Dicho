@@ -36,6 +36,7 @@ pub(super) struct ReviewOptions {
     pub cards: bool,
     pub forget: Option<String>,
     pub from: Option<crate::cli::Deck>,
+    pub direction: Option<Direction>,
 }
 
 /// How a lesson invocation should behave.

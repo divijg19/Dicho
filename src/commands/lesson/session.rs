@@ -219,6 +219,7 @@ fn review_inner(
         cards: show_cards,
         forget,
         from,
+        direction: configured,
     } = options;
     let date = daily::today()?;
     let data_dir = storage::data_dir()?;
@@ -254,17 +255,21 @@ fn review_inner(
     let mut queue: Vec<(WeakActivity, Option<crate::review::Card>)> = Vec::new();
     if from.is_some() {
         // A personal deck is reviewed on request, whatever the schedule says.
-        for entry in pool {
-            let activity = [
-                LessonMode::Recall,
-                LessonMode::Cloze,
-                LessonMode::Vocabulary,
-            ][id::index(id::fnv1a(&format!("{date}:{}", entry.id)), 3)];
+        // Its order rotates by date so the same entries do not always lead.
+        let start = id::index(id::fnv1a(&date), pool.len());
+        for entry in pool.iter().cycle().skip(start).take(pool.len()) {
+            let activity = mode.unwrap_or_else(|| {
+                [
+                    LessonMode::Recall,
+                    LessonMode::Cloze,
+                    LessonMode::Vocabulary,
+                ][id::index(id::fnv1a(&format!("{date}:{}", entry.id)), 3)]
+            });
             queue.push((
                 WeakActivity {
                     entry_id: entry.id.clone(),
                     activity,
-                    direction: Direction::EnEs,
+                    direction: configured.unwrap_or_default(),
                     date: date.clone(),
                 },
                 None,

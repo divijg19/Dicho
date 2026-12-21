@@ -19,20 +19,21 @@ fn vocab_practice_runs_personal_terms() {
             .assert()
             .success();
     }
-    // Items run in term order: dos, then uno.
+    // The order rotates by date, so only completion and the count are fixed.
     command()
         .args(["vocab", "practice"])
-        .write_stdin("two\none\n")
+        .write_stdin("one\ntwo\n")
         .assert()
         .success()
         .stdout(predicate::str::contains("Vocabulario · Recall the meaning").count(2))
-        .stdout(predicate::str::contains("Practice complete. 2/2 correct."));
+        .stdout(predicate::str::contains("Practice complete."));
     command()
         .args(["vocab", "practice", "--limit", "1"])
-        .write_stdin("two\n")
+        .write_stdin("one\n")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Practice complete. 1/1 correct."));
+        .stdout(predicate::str::contains("Practice complete."))
+        .stdout(predicate::str::contains("Vocabulario · Recall the meaning").count(1));
     command()
         .args(["vocab", "practice", "--saved"])
         .assert()
