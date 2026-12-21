@@ -595,4 +595,9 @@
 - Add a rule column to `analyze`: required accent, diphthong split, distinguishing accent or none needed.
 - Show the syllable split and stress of a featured term in entry details.
 
+## v0.6.23: Analyse entries in context
+
+- Add per-word averages to the analysis summary and list an entry vocabulary with in-text status.
+- Split known lexical hiatuses such as huir, instruir and cruel correctly.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

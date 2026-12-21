@@ -160,8 +160,14 @@ fn is_strong(c: char) -> bool {
     matches!(c, 'a' | 'e' | 'o' | 'á' | 'é' | 'ó')
 }
 
+/// Words where neighbouring vowels form a hiatus in careful speech, against
+/// the general diphthong rule. Kept short and explicit rather than guessed.
+const HIATUS: [&str; 5] = ["cruel", "fluir", "huir", "incluir", "instruir"];
+
 /// Split letters into syllables, keeping their original characters.
 fn split(letters: &[char]) -> Vec<String> {
+    let folded: String = letters.iter().flat_map(|c| c.to_lowercase()).collect();
+    let hiatus = HIATUS.contains(&folded.as_str());
     // Vowel groups, split where two vowels belong to different syllables.
     let mut nuclei: Vec<(usize, usize)> = Vec::new();
     let mut index = 0;
@@ -177,7 +183,8 @@ fn split(letters: &[char]) -> Vec<String> {
             let current = letters[index];
             let triphthong_break =
                 index - start == 2 && is_strong(letters[start]) && is_strong(current);
-            let break_here = (is_strong(previous) && is_strong(current))
+            let break_here = hiatus
+                || (is_strong(previous) && is_strong(current))
                 || matches!(current, 'í' | 'ú')
                 || matches!(previous, 'í' | 'ú')
                 || triphthong_break;
@@ -291,6 +298,9 @@ mod tests {
             ("perro", "PE-rro"),
             ("desde", "DES-de"),
             ("ahí", "a-HÍ"),
+            ("huir", "hu-IR"),
+            ("instruir", "ins-tru-IR"),
+            ("cruel", "cru-EL"),
         ] {
             assert_eq!(analyze(word).unwrap().marked, expected, "{word}");
         }

@@ -2,13 +2,12 @@ use anyhow::Result;
 
 use crate::content::Entry;
 use crate::io::Terminal;
+use crate::search;
 
 /// Analyse Spanish text, or the Spanish of a curated entry.
 pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Result<()> {
-    let text = entries
-        .iter()
-        .find(|entry| entry.id == text.trim())
-        .map_or(text, |entry| entry.es.as_str());
+    let entry = entries.iter().find(|entry| entry.id == text.trim());
+    let text = entry.map_or(text, |entry| entry.es.as_str());
     terminal.paragraph(&format!("  {text}"))?;
     terminal.blank()?;
     let (mut words, mut syllables) = (0, 0);
@@ -32,5 +31,46 @@ pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Res
         ))?;
     }
     terminal.blank()?;
-    terminal.line(&format!("{words} words, {syllables} syllables."))
+    // One decimal of the mean, rounded, without floating point casts.
+    let tenths = (syllables * 10 + words / 2).checked_div(words).unwrap_or(0);
+    let word_noun = if words == 1 { "word" } else { "words" };
+    let syllable_noun = if syllables == 1 {
+        "syllable"
+    } else {
+        "syllables"
+    };
+    terminal.line(&format!(
+        "{words} {word_noun}, {syllables} {syllable_noun}, {}.{} per word.",
+        tenths / 10,
+        tenths % 10
+    ))?;
+    if let Some(entry) = entry {
+        terminal.blank()?;
+        terminal.line("Vocabulary:")?;
+        for item in &entry.vocabulary {
+            let status = if appears(&entry.es, &item.term) {
+                "in text"
+            } else {
+                "not in text"
+            };
+            let analysis = crate::spanish::analyze(&item.term)
+                .map_or_default(|word| format!("{} · {}", word.marked, word.stress.name()));
+            terminal.line(&format!("  {:<12} {:<11} {analysis}", item.term, status))?;
+        }
+    }
+    Ok(())
+}
+
+/// Whether the term appears as whole words, ignoring case and accents.
+fn appears(text: &str, term: &str) -> bool {
+    let words = |value: &str| -> Vec<String> {
+        search::fold(value)
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_owned)
+            .collect()
+    };
+    let text = words(text);
+    let term = words(term);
+    !term.is_empty() && text.windows(term.len()).any(|window| window == term)
 }
