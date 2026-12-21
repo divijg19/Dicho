@@ -585,4 +585,9 @@
 - Compare all 100 curated translations with Google Translate and record the result per entry in `docs/CONTENT_AUDIT.md`.
 - Keep every entry as draft: the 15 low matches were hand-checked and are idiomatic, not errors.
 
+## v0.6.21: Close the review milestone
+
+- Record the completed v0.6 scope in the roadmap after a full command journey audit.
+- Keep the docs, help text and terminal checks in step with the released commands.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
