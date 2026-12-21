@@ -555,4 +555,9 @@
 - Apply the configured direction to deck reviews and let `--mode` force one activity for a deck.
 - Rotate personal practice and deck review order by date, and accept the CLI spelling of direction values in configuration.
 
+## v0.6.15: Make next steps consistent
+
+- Quote suggested commands the same way everywhere and mention due reviews on encounters.
+- Report saved state and the save action in `show`, and wrap listings only when output is a terminal.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

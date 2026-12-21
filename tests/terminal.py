@@ -64,10 +64,10 @@ class LessonScreens(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             text = run(["daily"], directory=directory)
             entry = re.search(r"Entry: (\S+)", text).group(1)
-            self.assertIn(f"Next: dicho save {entry} · dicho lesson --entry {entry}", text)
+            self.assertIn(f"Next: 'dicho save {entry}' or 'dicho lesson --entry {entry}'.", text)
             run(["save", entry], directory=directory)
             text = run(["daily"], directory=directory)
-            self.assertIn(f"Next: dicho lesson --entry {entry}", text)
+            self.assertIn(f"Next: 'dicho lesson --entry {entry}'.", text)
             self.assertNotIn("dicho save", text)
         text = run(["daily"], stdout=False)
         self.assertIn("Entry: ", text)
@@ -84,6 +84,11 @@ class LessonScreens(unittest.TestCase):
                     self.assertIn("Activity 1/1", text)
                     self.assertIn("Review complete.", text)
                     self.assertEqual(CLEAR in text, display == "pages")
+
+    def test_browse_wraps_in_a_terminal(self):
+        text = run(["browse", "--limit", "5"], size=(24, 40))
+        for line in text.splitlines():
+            self.assertLessEqual(len(line), 40, line)
 
     def test_narrow_terminal_wraps_content(self):
         text = lesson("read", "q\n", size=(40, 40)).replace(CLEAR, "")

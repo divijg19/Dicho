@@ -37,7 +37,7 @@ pub(super) fn encounter(
         "Spanish encounter"
     };
     display::print_entry(terminal, chosen, heading)?;
-    show_next_steps(chosen, source, terminal)?;
+    show_next_steps(chosen, source, &date, terminal)?;
     if is_daily {
         history::record_daily_if_new(&date, &chosen.id, source)?;
     }
@@ -48,6 +48,7 @@ pub(super) fn encounter(
 fn show_next_steps(
     entry: &Entry,
     source: Option<&Path>,
+    date: &str,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
     terminal.line(&format!("  Entry: {}", entry.id))?;
@@ -56,12 +57,17 @@ fn show_next_steps(
     }
     let saved = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
     if saved.contains(&entry.id) {
-        terminal.line(&format!("Next: dicho lesson --entry {}", entry.id))?;
+        terminal.line(&format!("Next: 'dicho lesson --entry {}'.", entry.id))?;
     } else {
         terminal.line(&format!(
-            "Next: dicho save {} · dicho lesson --entry {}",
+            "Next: 'dicho save {}' or 'dicho lesson --entry {}'.",
             entry.id, entry.id
         ))?;
+    }
+    let (_, due, _) =
+        crate::review::ReviewStore::new(&storage::data_dir()?, source)?.summary(date)?;
+    if due > 0 {
+        terminal.line(&format!("  {due} reviews are due: 'dicho review'."))?;
     }
     Ok(())
 }
@@ -77,13 +83,14 @@ pub(super) fn run(
             let date = daily::today()?;
             let entry = daily::daily(entries, &date);
             display::print_entry(terminal, entry, "Daily Spanish")?;
-            show_next_steps(entry, source, terminal)?;
+            show_next_steps(entry, source, &date, terminal)?;
             history::record_daily_if_new(&date, &entry.id, source)?;
         }
         Command::Random => {
-            let entry = daily::random(entries, &daily::today()?);
+            let date = daily::today()?;
+            let entry = daily::random(entries, &date);
             display::print_entry(terminal, entry, "Random Spanish")?;
-            show_next_steps(entry, source, terminal)?;
+            show_next_steps(entry, source, &date, terminal)?;
         }
         Command::Browse {
             saved,
@@ -93,22 +100,7 @@ pub(super) fn run(
             list_entries(entries, &filters, saved, &paging, source, terminal)?;
         }
         Command::Show { id } => {
-            let entry = find_entry(entries, &id)?;
-            display::print_detail(terminal, entry)?;
-
-            let store = vocab::VocabStore::new(vocab::VocabStore::default_path()?);
-            let linked: Vec<vocab::VocabItem> = store
-                .load()?
-                .into_iter()
-                .filter(|item| item.linked_to(&entry.id))
-                .collect();
-            if !linked.is_empty() {
-                terminal.blank()?;
-                terminal.line("Personal vocabulary:")?;
-                let mut sorted: Vec<&vocab::VocabItem> = linked.iter().collect();
-                sorted.sort_by_key(|item| vocab::sort_key(item));
-                print_lines(terminal, sorted.into_iter().map(vocab::line))?;
-            }
+            show_entry(find_entry(entries, &id)?, source, terminal)?;
         }
         Command::Categories => {
             print_lines(terminal, browse::category_lines(entries))?;
@@ -228,6 +220,32 @@ pub(super) fn show_history(
     } else {
         print_lines(terminal, history::lines(&events))
     }
+}
+
+/// Full entry detail with its personal vocabulary and saved state.
+fn show_entry(entry: &Entry, source: Option<&Path>, terminal: &mut io::Terminal) -> Result<()> {
+    display::print_detail(terminal, entry)?;
+    let store = vocab::VocabStore::new(vocab::VocabStore::default_path()?);
+    let linked: Vec<vocab::VocabItem> = store
+        .load()?
+        .into_iter()
+        .filter(|item| item.linked_to(&entry.id))
+        .collect();
+    if !linked.is_empty() {
+        terminal.blank()?;
+        terminal.line("Personal vocabulary:")?;
+        let mut sorted: Vec<&vocab::VocabItem> = linked.iter().collect();
+        sorted.sort_by_key(|item| vocab::sort_key(item));
+        print_lines(terminal, sorted.into_iter().map(vocab::line))?;
+    }
+    let saved = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
+    if saved.contains(&entry.id) {
+        terminal.line("  Saved: yes")?;
+    } else {
+        terminal.line("  Saved: no")?;
+        terminal.line(&format!("Next: 'dicho save {}'.", entry.id))?;
+    }
+    Ok(())
 }
 
 /// List entries, optionally only saved ones, after applying content filters.

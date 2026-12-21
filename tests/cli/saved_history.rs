@@ -69,6 +69,30 @@ fn history_filters_and_summarises_events() {
 }
 
 #[test]
+fn show_reports_saved_state_and_the_next_action() {
+    let dir = temp_data_dir("show-saved");
+    let command = || {
+        let mut command = dicho();
+        command.env("DICHO_DATA_DIR", &dir);
+        command
+    };
+    command()
+        .args(["show", "refran-001"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Saved: no"))
+        .stdout(predicate::str::contains("Next: 'dicho save refran-001'."));
+    command().args(["save", "refran-001"]).assert().success();
+    command()
+        .args(["show", "refran-001"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Saved: yes"))
+        .stdout(predicate::str::contains("dicho save").not());
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn search_can_restrict_itself_to_saved_entries() {
     let dir = temp_data_dir("search-saved");
     let command = || {
