@@ -37,6 +37,32 @@ impl Direction {
     }
 }
 
+/// Activities that can be reviewed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum ReviewMode {
+    Recall,
+    Vocabulary,
+    Choice,
+    Cloze,
+    Matching,
+    Order,
+    Guess,
+}
+
+impl From<ReviewMode> for LessonMode {
+    fn from(mode: ReviewMode) -> Self {
+        match mode {
+            ReviewMode::Recall => Self::Recall,
+            ReviewMode::Vocabulary => Self::Vocabulary,
+            ReviewMode::Choice => Self::Choice,
+            ReviewMode::Cloze => Self::Cloze,
+            ReviewMode::Matching => Self::Matching,
+            ReviewMode::Order => Self::Order,
+            ReviewMode::Guess => Self::Guess,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub enum Deck {
     /// Entries saved with `dicho save`
@@ -58,7 +84,9 @@ Daily use:
   dicho lesson --theme words     Change the activity mix for a new lesson
   dicho lesson --restart         Start today's lesson over
   dicho lesson --practice        Try a lesson without changing progress
-  dicho review                   Revisit what you missed in recent lessons
+  dicho review                   Revisit weak material or a personal deck
+  dicho review --from saved      Review saved entries
+  dicho review --cards           See scheduled reviews
   dicho daily                    Show today's entry without a prompt
   After the lesson, bare dicho shows rotating encounters.
   Bare invocations with redirected input or output show entries without prompting.
@@ -73,6 +101,7 @@ Saved entries:
 
 Personal vocabulary:
   dicho vocab add hola --meaning hello
+  dicho vocab practice
   dicho vocab list
 
 Settings:
@@ -112,7 +141,7 @@ pub enum VocabCommand {
         /// Capture a featured term from this curated entry
         #[arg(long, value_name = "ID", conflicts_with = "entry_ids")]
         from_entry: Option<String>,
-        /// Featured term to capture with --from-entry
+        /// Featured term to capture (with --from-entry)
         #[arg(long = "term", value_name = "TERM", requires = "from_entry")]
         term_filter: Option<String>,
     },
@@ -260,28 +289,28 @@ pub enum Command {
         #[arg(long, help_heading = "Today's lesson")]
         practice: bool,
     },
-    /// Revisit material missed in recent lessons
+    /// Revisit weak material or review a personal deck
     Review {
-        /// Look back this many days
-        #[arg(long, default_value_t = 7)]
+        /// Look back this many days for missed lesson work
+        #[arg(long, default_value_t = 7, help_heading = "Queue")]
         days: u32,
         /// Review at most this many activities
-        #[arg(long, default_value_t = 5)]
+        #[arg(long, default_value_t = 5, help_heading = "Queue")]
         limit: usize,
         /// Only review this activity
-        #[arg(long, value_enum)]
-        mode: Option<LessonMode>,
+        #[arg(long, value_enum, help_heading = "Queue")]
+        mode: Option<ReviewMode>,
         /// List what would be reviewed without starting
-        #[arg(long)]
+        #[arg(long, help_heading = "Queue")]
         list: bool,
         /// Show every scheduled card
-        #[arg(long)]
+        #[arg(long, help_heading = "Cards")]
         cards: bool,
         /// Drop the cards for this entry (with --mode, only that activity)
-        #[arg(long, value_name = "ID")]
+        #[arg(long, value_name = "ID", help_heading = "Cards")]
         forget: Option<String>,
         /// Review a personal deck instead of missed lesson work
-        #[arg(long, value_enum)]
+        #[arg(long, value_enum, help_heading = "Decks")]
         from: Option<Deck>,
     },
     /// Show today's entry without a prompt
@@ -342,6 +371,7 @@ pub enum Command {
     #[command(hide = true)]
     Saved,
     /// Show recent learning events
+    #[command(after_help = "With --source <path>, only events from that collection are shown.")]
     History {
         /// Maximum number of events to show
         #[arg(long, default_value_t = 10)]
@@ -362,6 +392,7 @@ pub enum Command {
     /// Show resolved paths and settings
     Config,
     /// Manage personal vocabulary
+    #[command(after_help = "Shorthand: 'dicho vocab search <query>' filters by text.")]
     Vocab {
         #[command(subcommand)]
         command: VocabCommand,
@@ -402,6 +433,14 @@ mod tests {
                 .unwrap_or_else(|_| panic!("{name} should parse"));
             assert!(cli.command.is_some());
         }
+    }
+
+    #[test]
+    fn review_accepts_only_answerable_modes() {
+        assert!(Cli::try_parse_from(["dicho", "review", "--mode", "recall"]).is_ok());
+        assert!(Cli::try_parse_from(["dicho", "review", "--mode", "read"]).is_err());
+        assert!(Cli::try_parse_from(["dicho", "review", "--from", "saved"]).is_ok());
+        assert!(Cli::try_parse_from(["dicho", "review", "--cards"]).is_ok());
     }
 
     #[test]
