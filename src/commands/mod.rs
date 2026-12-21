@@ -255,7 +255,8 @@ fn find_entry<'a>(entries: &'a [Entry], id: &str) -> Result<&'a Entry> {
 
 fn print_lines(terminal: &mut Terminal, lines: impl IntoIterator<Item = String>) -> Result<()> {
     for line in lines {
-        terminal.line(&line)?;
+        // Wraps only when output is a terminal of known width.
+        terminal.paragraph(&line)?;
     }
     Ok(())
 }
