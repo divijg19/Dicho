@@ -1,0 +1,275 @@
+//! Rule-based Spanish word analysis: syllables, stress and written accents.
+
+use unicode_normalization::UnicodeNormalization;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stress {
+    Aguda,
+    Llana,
+    Esdrujula,
+    Sobreesdrujula,
+    Monosyllable,
+}
+
+impl Stress {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Aguda => "aguda",
+            Self::Llana => "llana",
+            Self::Esdrujula => "esdrújula",
+            Self::Sobreesdrujula => "sobreesdrújula",
+            Self::Monosyllable => "monosyllable",
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Word {
+    /// The word as written, without surrounding punctuation.
+    pub text: String,
+    pub syllables: Vec<String>,
+    /// Syllables joined again, with the stressed one in capitals.
+    pub marked: String,
+    pub stress: Stress,
+    /// Whether any vowel carries a written accent.
+    pub accented: bool,
+}
+
+/// Analyse one word. Returns `None` when it has no letters.
+pub fn analyze(word: &str) -> Option<Word> {
+    let text: String = word.nfc().collect();
+    let letters: Vec<char> = text
+        .chars()
+        .skip_while(|c| !c.is_alphabetic())
+        .take_while(|c| c.is_alphabetic())
+        .collect();
+    if letters.is_empty() {
+        return None;
+    }
+    let syllables = split(&letters);
+    let accented = letters.iter().any(|c| has_accent(*c));
+    let position = letters
+        .iter()
+        .position(|c| has_accent(*c))
+        .and_then(|index| {
+            let mut seen = 0;
+            for (position, syllable) in syllables.iter().enumerate() {
+                seen += syllable.chars().count();
+                if index < seen {
+                    return Some(position);
+                }
+            }
+            None
+        });
+    let count = syllables.len();
+    let (stress, stressed) = if count == 1 {
+        (Stress::Monosyllable, 0)
+    } else if let Some(position) = position {
+        (by_distance(count - position), position)
+    } else {
+        let last = letters
+            .last()
+            .is_some_and(|c| !matches!(c, 'n' | 's') && !is_vowel_base(*c));
+        let stressed = if last { count - 1 } else { count - 2 };
+        (by_distance(count - stressed), stressed)
+    };
+    let marked = syllables
+        .iter()
+        .enumerate()
+        .map(|(index, syllable)| {
+            if index == stressed {
+                syllable.chars().flat_map(char::to_uppercase).collect()
+            } else {
+                syllable.clone()
+            }
+        })
+        .collect::<Vec<String>>()
+        .join("-");
+    Some(Word {
+        text: letters.iter().collect(),
+        syllables,
+        marked,
+        stress,
+        accented,
+    })
+}
+
+fn by_distance(remaining: usize) -> Stress {
+    match remaining {
+        1 => Stress::Aguda,
+        2 => Stress::Llana,
+        3 => Stress::Esdrujula,
+        _ => Stress::Sobreesdrujula,
+    }
+}
+
+fn has_accent(c: char) -> bool {
+    matches!(c, 'á' | 'é' | 'í' | 'ó' | 'ú')
+}
+
+fn is_vowel_base(c: char) -> bool {
+    matches!(
+        c,
+        'a' | 'e' | 'i' | 'o' | 'u' | 'á' | 'é' | 'í' | 'ó' | 'ú' | 'ü'
+    )
+}
+
+/// Whether the character is a vowel here. `y` only sounds as one at the end
+/// of a word after a vowel, as in `hoy`.
+fn is_vowel(letters: &[char], index: usize) -> bool {
+    let c = letters[index];
+    if c == 'y' {
+        return index + 1 == letters.len() && index > 0 && is_vowel_base(letters[index - 1]);
+    }
+    is_vowel_base(c)
+}
+
+fn is_strong(c: char) -> bool {
+    matches!(c, 'a' | 'e' | 'o' | 'á' | 'é' | 'ó')
+}
+
+/// Split letters into syllables, keeping their original characters.
+fn split(letters: &[char]) -> Vec<String> {
+    // Vowel groups, split where two vowels belong to different syllables.
+    let mut nuclei: Vec<(usize, usize)> = Vec::new();
+    let mut index = 0;
+    while index < letters.len() {
+        if !is_vowel(letters, index) {
+            index += 1;
+            continue;
+        }
+        let start = index;
+        index += 1;
+        while index < letters.len() && is_vowel(letters, index) {
+            let previous = letters[index - 1];
+            let current = letters[index];
+            let triphthong_break =
+                index - start == 2 && is_strong(letters[start]) && is_strong(current);
+            let break_here = (is_strong(previous) && is_strong(current))
+                || matches!(current, 'í' | 'ú')
+                || matches!(previous, 'í' | 'ú')
+                || triphthong_break;
+            if break_here {
+                break;
+            }
+            index += 1;
+        }
+        nuclei.push((start, index));
+    }
+    if nuclei.is_empty() {
+        return vec![letters.iter().collect()];
+    }
+
+    let mut starts = vec![0];
+    for pair in nuclei.windows(2) {
+        let cluster = &letters[pair[0].1..pair[1].0];
+        let units = units(cluster);
+        let to_previous = match units.len() {
+            0 | 1 => 0,
+            2 => usize::from(!onset(cluster[units[0].0], cluster[units[1].0])),
+            3 => {
+                if onset(cluster[units[1].0], cluster[units[2].0]) {
+                    1
+                } else {
+                    2
+                }
+            }
+            len => len - 2,
+        };
+        let offset = units.get(to_previous).map_or(cluster.len(), |unit| unit.0);
+        starts.push(pair[0].1 + offset);
+    }
+    starts.push(letters.len());
+    starts
+        .windows(2)
+        .map(|window| letters[window[0]..window[1]].iter().collect())
+        .collect()
+}
+
+/// Consonant units of a cluster, merging ch, ll and rr.
+fn units(cluster: &[char]) -> Vec<(usize, usize)> {
+    let mut units = Vec::new();
+    let mut index = 0;
+    while index < cluster.len() {
+        let pair = [
+            cluster[index],
+            cluster.get(index + 1).copied().unwrap_or(' '),
+        ];
+        let length = if matches!(pair, ['c', 'h'] | ['l', 'l'] | ['r', 'r']) {
+            2
+        } else {
+            1
+        };
+        units.push((index, index + length));
+        index += length;
+    }
+    units
+}
+
+/// Whether two consonants can begin a Spanish syllable together.
+fn onset(first: char, second: char) -> bool {
+    match second {
+        'l' => matches!(first, 'b' | 'c' | 'f' | 'g' | 'p'),
+        'r' => matches!(first, 'b' | 'c' | 'd' | 'f' | 'g' | 'p' | 't'),
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn marked(word: &str) -> (String, usize, Stress) {
+        let word = analyze(word).expect("letters");
+        (word.marked, word.syllables.len(), word.stress)
+    }
+
+    #[test]
+    fn common_words_split_and_carry_stress() {
+        for (word, expected, syllables, stress) in [
+            ("vale", "VA-le", 2, Stress::Llana),
+            ("tarde", "TAR-de", 2, Stress::Llana),
+            ("canción", "can-CIÓN", 2, Stress::Aguda),
+            ("árbol", "ÁR-bol", 2, Stress::Llana),
+            ("música", "MÚ-si-ca", 3, Stress::Esdrujula),
+            ("mañana", "ma-ÑA-na", 3, Stress::Llana),
+            ("día", "DÍ-a", 2, Stress::Llana),
+            ("país", "pa-ÍS", 2, Stress::Aguda),
+            ("hoy", "HOY", 1, Stress::Monosyllable),
+            ("volverán", "vol-ve-RÁN", 3, Stress::Aguda),
+            ("golondrinas", "go-lon-DRI-nas", 4, Stress::Llana),
+            ("ciudad", "ciu-DAD", 2, Stress::Aguda),
+        ] {
+            assert_eq!(
+                marked(word),
+                (expected.to_owned(), syllables, stress),
+                "{word}"
+            );
+        }
+    }
+
+    #[test]
+    fn consonant_clusters_keep_their_traditional_splits() {
+        for (word, expected) in [
+            ("libro", "LI-bro"),
+            ("padre", "PA-dre"),
+            ("comprar", "com-PRAR"),
+            ("coche", "CO-che"),
+            ("calle", "CA-lle"),
+            ("perro", "PE-rro"),
+            ("desde", "DES-de"),
+            ("ahí", "a-HÍ"),
+        ] {
+            assert_eq!(analyze(word).unwrap().marked, expected, "{word}");
+        }
+    }
+
+    #[test]
+    fn punctuation_is_ignored() {
+        let word = analyze("¡Hola!").unwrap();
+        assert_eq!(word.text, "Hola");
+        assert_eq!(word.marked, "HO-la");
+        assert!(analyze("¿?").is_none());
+        assert!(analyze("123").is_none());
+    }
+}

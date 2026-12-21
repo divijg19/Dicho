@@ -1,3 +1,4 @@
+mod analyze;
 mod entries;
 mod lesson;
 mod vocabulary;
@@ -105,6 +106,11 @@ pub fn run(
             load,
             terminal,
         ),
+        Some(Command::Analyze { text }) => {
+            // Only a single token can be an entry id; free text needs no collection.
+            let collection = if text.len() == 1 { load()? } else { Vec::new() };
+            analyze::run(&collection, &text.join(" "), terminal)
+        }
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {
             limit,

@@ -96,6 +96,7 @@ Daily use:
 Discovery:
   dicho browse --category proverb
   dicho search buenos días
+  dicho analyze refran-001      Split words into syllables with their stress
 
 Saved entries:
   dicho save refran-001
@@ -333,6 +334,12 @@ pub enum Command {
         paging: Paging,
         #[command(flatten)]
         filters: Filters,
+    },
+    /// Analyse Spanish words: syllables, stress and accents
+    Analyze {
+        /// Spanish text or a curated entry identifier
+        #[arg(required = true)]
+        text: Vec<String>,
     },
     /// Show one entry in full
     Show {
