@@ -98,7 +98,10 @@ fn analyze_and_show_display_grammar() {
         .assert()
         .success()
         .stdout(predicate::str::contains("adjective"))
-        .stdout(predicate::str::contains("verb · from valer"));
+        .stdout(predicate::str::contains("verb · from valer"))
+        .stdout(predicate::str::contains(
+            "Vocabulary: 2 (1 adjective, 1 verb)",
+        ));
     dicho()
         .args(["show", "grammar-entry", "--source"])
         .arg(&source)

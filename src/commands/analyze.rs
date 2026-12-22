@@ -46,7 +46,23 @@ pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Res
     ))?;
     if let Some(entry) = entry {
         terminal.blank()?;
-        terminal.line("Vocabulary:")?;
+        let mut counts: Vec<(&str, usize)> = Vec::new();
+        for class in entry
+            .vocabulary
+            .iter()
+            .filter_map(|item| item.part_of_speech)
+        {
+            match counts.iter_mut().find(|(name, _)| *name == class.name()) {
+                Some((_, count)) => *count += 1,
+                None => counts.push((class.name(), 1)),
+            }
+        }
+        counts.sort_unstable();
+        let detail: Vec<String> = counts
+            .iter()
+            .map(|(name, count)| format!("{count} {name}"))
+            .collect();
+        term_line(terminal, entry.vocabulary.len(), &detail.join(", "))?;
         for item in &entry.vocabulary {
             let status = if appears(&entry.es, &item.term) {
                 "in text"
@@ -62,6 +78,16 @@ pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Res
             }
             terminal.line(&format!("  {:<12} {:<11} {analysis}", item.term, status))?;
         }
+    }
+    Ok(())
+}
+
+/// Print the vocabulary count with its grammatical breakdown.
+fn term_line(terminal: &mut Terminal, total: usize, detail: &str) -> anyhow::Result<()> {
+    if detail.is_empty() {
+        terminal.line(&format!("Vocabulary: {total}"))?;
+    } else {
+        terminal.line(&format!("Vocabulary: {total} ({detail})"))?;
     }
     Ok(())
 }

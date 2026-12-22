@@ -626,4 +626,8 @@
 - Add optional `tense`, `person` and `number` to vocabulary, validated for verbs only.
 - Annotate all 69 verb records with their form and export the fields in vocabulary tables.
 
+## v0.7.5: Summarise vocabulary by class
+
+- Count an entry vocabulary by part of speech in `analyze`, next to the per-word grammar.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
