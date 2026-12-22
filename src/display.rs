@@ -54,6 +54,15 @@ pub fn print_reading(terminal: &mut Terminal, entry: &Entry, heading: &str) -> R
     Ok(())
 }
 
+/// `1 review`, `2 reviews`.
+pub fn plural(number: usize, noun: &str) -> String {
+    if number == 1 {
+        format!("1 {noun}")
+    } else {
+        format!("{number} {noun}s")
+    }
+}
+
 pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Result<()> {
     print_entry_with(terminal, entry, heading, true)
 }

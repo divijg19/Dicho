@@ -8,6 +8,7 @@ use crate::{
     browse, daily, daily_state, display, filter, history, io, saved, search, storage, vocab,
 };
 
+use super::explore;
 use super::{find_entry, print_lines};
 
 pub(super) fn encounter(
@@ -101,7 +102,7 @@ pub(super) fn run(
             filters,
         } => {
             if interactive {
-                explore(entries, &filters, saved, sort, source, terminal)?;
+                explore::run(entries, &filters, saved, sort, source, terminal)?;
             } else {
                 list_entries(entries, &filters, saved, sort, &paging, source, terminal)?;
             }
@@ -191,53 +192,6 @@ pub(super) fn unsave(id: &str, source: Option<&Path>, terminal: &mut io::Termina
     Ok(())
 }
 
-pub(super) fn show_history(
-    limit: usize,
-    kind: Option<history::EventKind>,
-    entry: Option<&str>,
-    since: Option<&str>,
-    source: Option<&Path>,
-    stats: bool,
-    terminal: &mut io::Terminal,
-) -> Result<()> {
-    if limit == 0 {
-        return Err(anyhow!("history limit must be at least 1"));
-    }
-    if let Some(since) = since
-        && !daily::is_date(since)
-    {
-        return Err(anyhow!("since must be a UTC date like 2026-12-01"));
-    }
-    let filtered = kind.is_some() || entry.is_some() || since.is_some();
-    let source_key = match source {
-        Some(path) => Some(storage::source_key(Some(path))?),
-        None => None,
-    };
-    let empty = if filtered {
-        "No matching history events."
-    } else {
-        "No history yet."
-    };
-    if stats {
-        let counts = history::stats(kind, entry, since, source_key.as_deref())?;
-        if counts.is_empty() {
-            return terminal.line(empty);
-        }
-        let total: usize = counts.iter().map(|(_, count)| count).sum();
-        for (kind, count) in counts {
-            terminal.line(&format!("{}: {count}", kind.as_str()))?;
-        }
-        terminal.line(&format!("total: {total}"))?;
-        return Ok(());
-    }
-    let events = history::recent(limit, kind, entry, since, source_key.as_deref())?;
-    if events.is_empty() {
-        terminal.line(empty)
-    } else {
-        print_lines(terminal, history::lines(&events))
-    }
-}
-
 /// Full entry detail with its personal vocabulary and saved state.
 fn show_entry(
     entries: &[Entry],
@@ -275,7 +229,7 @@ fn show_entry(
 }
 
 /// Order listed entries.
-fn sort_entries(found: &mut [Entry], sort: Sort) {
+pub(super) fn sort_entries(found: &mut [Entry], sort: Sort) {
     match sort {
         Sort::Id => found.sort_by(|left, right| left.id.cmp(&right.id)),
         Sort::Difficulty => found.sort_by(|left, right| {
@@ -295,7 +249,7 @@ fn sort_entries(found: &mut [Entry], sort: Sort) {
 }
 
 /// Keep only saved entries. Reports and returns nothing when none are saved.
-fn restrict_saved(
+pub(super) fn restrict_saved(
     found: Vec<Entry>,
     source: Option<&Path>,
     terminal: &mut io::Terminal,
@@ -311,126 +265,6 @@ fn restrict_saved(
             .filter(|entry| ids.contains(&entry.id))
             .collect(),
     ))
-}
-
-/// Build the list shown by the interactive explorer.
-fn explore_list(
-    entries: &[Entry],
-    filters: &Filters,
-    only_saved: bool,
-    query: Option<&search::Query>,
-    sort: Sort,
-    source: Option<&Path>,
-    terminal: &mut io::Terminal,
-) -> Result<Option<Vec<Entry>>> {
-    let mut found = filter::apply(entries, filters)?;
-    if only_saved {
-        let Some(restricted) = restrict_saved(found, source, terminal)? else {
-            return Ok(None);
-        };
-        found = restricted;
-    }
-    if let Some(query) = query {
-        let index = search::SearchIndex::new(entries);
-        found.retain(|entry| {
-            entries
-                .iter()
-                .position(|other| other.id == entry.id)
-                .is_some_and(|position| index.matches(position, query))
-        });
-    }
-    sort_entries(&mut found, sort);
-    Ok(Some(found))
-}
-
-/// Read entries one page at a time, replacing the screen in a terminal.
-fn explore(
-    entries: &[Entry],
-    filters: &Filters,
-    only_saved: bool,
-    sort: Sort,
-    source: Option<&Path>,
-    terminal: &mut io::Terminal,
-) -> Result<()> {
-    const PAGE: usize = 10;
-    let mut only_saved = only_saved;
-    let mut query: Option<search::Query> = None;
-    let Some(mut found) = explore_list(entries, filters, only_saved, None, sort, source, terminal)?
-    else {
-        return Ok(());
-    };
-    if found.is_empty() {
-        return terminal.line("No entries match. Try fewer filters or 'dicho browse'.");
-    }
-
-    let paged = terminal.can_redraw();
-    if paged {
-        terminal.begin_page();
-    }
-    let mut start = 0;
-    let result = loop {
-        if found.is_empty() {
-            terminal.line("No entries match.")?;
-            terminal.blank()?;
-        } else {
-            let end = (start + PAGE).min(found.len());
-            terminal.heading(&format!("Browse {}-{} of {}", start + 1, end, found.len()))?;
-            terminal.blank()?;
-            for (offset, entry) in found[start..end].iter().enumerate() {
-                terminal.line(&format!(
-                    "  {:>2}. {}  {}",
-                    start + offset + 1,
-                    entry.id,
-                    entry.es
-                ))?;
-            }
-            terminal.blank()?;
-        }
-        let Some(answer) = terminal.prompt("Number to read, n/p page, s saved, /text, q quit:")?
-        else {
-            break Ok(());
-        };
-        terminal.blank()?;
-        let mut refresh = false;
-        match answer.as_str() {
-            "" | "n" | "p" if found.is_empty() => {}
-            "n" if start + PAGE < found.len() => start += PAGE,
-            "p" if start > 0 => start -= PAGE,
-            "s" => {
-                only_saved = !only_saved;
-                refresh = true;
-            }
-            other if other.starts_with('/') => {
-                let text = other[1..].trim();
-                query = (!text.is_empty()).then(|| search::Query::parse(text, false));
-                refresh = true;
-            }
-            other => match other.parse::<usize>() {
-                Ok(number) if (1..=found.len()).contains(&number) => {
-                    display::print_entry(terminal, &found[number - 1], "Spanish entry")?;
-                    terminal.blank()?;
-                    terminal.prompt("Press Enter to return:")?;
-                }
-                _ => terminal.line("Enter a listed number, n, p, s, /text or q.")?,
-            },
-        }
-        if refresh
-            && let Some(rebuilt) = explore_list(
-                entries,
-                filters,
-                only_saved,
-                query.as_ref(),
-                sort,
-                source,
-                terminal,
-            )?
-        {
-            found = rebuilt;
-            start = 0;
-        }
-    };
-    let ended = if paged { terminal.end_page() } else { Ok(()) };
-    result.and(ended)
 }
 
 /// List entries, optionally only saved ones, after applying content filters.

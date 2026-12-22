@@ -2,6 +2,8 @@ mod accent;
 mod analyze;
 mod doctor;
 mod entries;
+mod explore;
+mod history;
 mod lesson;
 mod next;
 #[cfg(unix)]
@@ -148,7 +150,7 @@ pub fn run(
             entry,
             since,
             stats,
-        }) => entries::show_history(
+        }) => history::show_history(
             limit,
             kind,
             entry.as_deref(),

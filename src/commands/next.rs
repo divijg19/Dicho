@@ -2,6 +2,7 @@ use std::fmt::Write as _;
 
 use anyhow::Result;
 
+use crate::display;
 use crate::io::Terminal;
 use crate::lesson_state::LessonStore;
 use crate::review::ReviewStore;
@@ -22,13 +23,6 @@ struct State {
 
 /// Suggest one thing to do and why.
 fn recommend(state: &State) -> (String, String) {
-    let count = |number: usize, noun: &str| {
-        if number == 1 {
-            format!("1 {noun}")
-        } else {
-            format!("{number} {noun}s")
-        }
-    };
     match state.lesson {
         None => (
             "dicho lesson".to_owned(),
@@ -40,7 +34,7 @@ fn recommend(state: &State) -> (String, String) {
         ),
         Some(_) if state.due > 0 => (
             "dicho review".to_owned(),
-            format!("{} due.", count(state.due, "review")),
+            format!("{} due.", display::plural(state.due, "review")),
         ),
         Some(_) if let Some((entry, activity)) = &state.weak => (
             format!("dicho lesson --practice --entry {entry} --mode {activity}"),
@@ -48,11 +42,14 @@ fn recommend(state: &State) -> (String, String) {
         ),
         Some(_) if state.vocabulary > 0 => (
             "dicho vocab practice".to_owned(),
-            format!("{} to practise.", count(state.vocabulary, "personal term")),
+            format!(
+                "{} to practise.",
+                display::plural(state.vocabulary, "personal term")
+            ),
         ),
         Some(_) if state.saved > 0 => (
             "dicho review --from saved".to_owned(),
-            format!("{} to review.", count(state.saved, "saved entry")),
+            format!("{} to review.", display::plural(state.saved, "saved entry")),
         ),
         Some(_) => {
             let mut reason = "Nothing is due; meet a new entry.".to_owned();
