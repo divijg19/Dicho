@@ -18,11 +18,11 @@ use crate::lesson_state::{LessonMode, LessonTheme};
 )]
 pub enum Direction {
     /// Spanish prompt, English answer
-    #[serde(rename = "es-en", alias = "es_en")]
+    #[serde(rename = "es-en")]
     EsEn,
     /// English prompt, Spanish answer
     #[default]
-    #[serde(rename = "en-es", alias = "en_es")]
+    #[serde(rename = "en-es")]
     EnEs,
     /// Alternate by UTC date and entry
     #[serde(rename = "mixed")]

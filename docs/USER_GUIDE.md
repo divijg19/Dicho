@@ -154,14 +154,14 @@ Everything lives under the XDG data directory (`DICHO_DATA_DIR` overrides it):
 | `vocabulary.json` | Personal terms, meanings and entry links |
 | `lessons.json` | Lesson progress, outcomes and Repaso state |
 | `review.json` | Spaced review cards, per content source |
-| `history.jsonl` | Append-only events |
+| `events.jsonl` | Append-only events |
 | `daily-state.json` | Encounter rotation and recently seen entries |
 
 `dicho doctor` checks every file and the configuration, reports all problems at once, and exits non-zero when something needs attention. To back up or move to another machine, copy that directory.
 
 ## Troubleshooting
 
-- **A state file is unreadable**: `dicho doctor` names the file and the problem. A version error usually means the file came from a newer `dicho`.
+- **A state file is unreadable**: `dicho doctor` names the file and the problem. A parse error usually means the file came from an older or newer `dicho`; there is no migration, so remove it to start that part fresh.
 - **A lesson looks wrong or stuck**: `dicho lesson --restart` starts today's lesson fresh; `dicho lesson --status` shows the saved state first.
 - **Nothing to review**: either no lesson has been finished yet, or every card is scheduled ahead; the command prints the next due date.
 - **A saved or linked entry no longer exists**: `dicho review --forget <entry>` drops its review cards, and `dicho vocab edit <id> --remove-entry <entry>` drops a vocabulary link.

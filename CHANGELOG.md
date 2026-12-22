@@ -627,3 +627,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - State files are plain JSON without version envelopes, and old shapes are rejected rather than half-read.
 - Remove the legacy saved and vocabulary id lists, the repeat alias and the hidden saved command, and move history to events.jsonl.
+
+## v0.14.1: Sweep the remaining legacy traces
+
+- Remove the direction serde aliases and comments about older record shapes.
+- Point docs and tests at the current state (`events.jsonl`, plain JSON) with no compatibility wording.
