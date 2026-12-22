@@ -1156,6 +1156,19 @@ fn due_cards_keep_their_direction() {
 }
 
 #[test]
+fn next_suggests_the_lesson_first() {
+    let dir = temp_data_dir("next-suggestion");
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .arg("next")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Next: 'dicho lesson'"))
+        .stdout(predicate::str::contains("has not started"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn review_without_missed_work_says_so() {
     let dir = temp_data_dir("lesson-review-empty");
     dicho()

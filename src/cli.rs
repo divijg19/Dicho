@@ -87,6 +87,7 @@ Daily use:
   dicho lesson --restart         Start today's lesson over
   dicho lesson --practice        Try a lesson without changing progress
   dicho review                   Revisit weak material or a personal deck
+  dicho next                     Suggest what to do next
   dicho review --from saved      Review saved entries
   dicho review --cards           See scheduled reviews
   dicho daily                    Show today's entry without a prompt
@@ -344,6 +345,8 @@ pub enum Command {
         #[arg(long, default_value_t = 5)]
         limit: usize,
     },
+    /// Suggest what to do next
+    Next,
     /// Show today's entry without a prompt
     #[command(
         alias = "repeat",

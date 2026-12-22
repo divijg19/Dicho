@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.8.5. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.9.0. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -111,6 +111,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho` | Start today's lesson in a terminal, then show rotating encounters after completion |
 | `dicho lesson [--mode read\|recall\|vocabulary\|choice\|cloze\|matching\|order\|guess]` | Start a lesson in the chosen mode or restart it in the saved mode |
 | `dicho review` | Revisit activities you missed in recent lessons (`--days`, `--limit`) |
+| `dicho next` | One suggestion for what to do next, with the reason |
 | `dicho lesson --status` | Show today's lesson state without changing it |
 | `dicho lesson --restart [--mode <mode>]` | Discard today's lesson and start again |
 | `dicho lesson --practice [--mode <mode>]` | Try a lesson without affecting today's progress |
