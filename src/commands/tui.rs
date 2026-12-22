@@ -7,6 +7,11 @@ use anyhow::{Context, Result, bail};
 use crate::content::Entry;
 use crate::io::{self, wrap};
 
+const BOLD: &str = "\x1b[1m";
+const DIM: &str = "\x1b[2m";
+const INVERSE: &str = "\x1b[7m";
+const RESET: &str = "\x1b[0m";
+
 /// Raw terminal mode, restored when dropped.
 struct RawMode {
     original: rustix::termios::Termios,
@@ -126,6 +131,7 @@ pub(super) fn run(entries: &[Entry], source: Option<&std::path::Path>) -> Result
     let mut pending: Vec<u8> = Vec::new();
     let mut visible: Vec<usize> = (0..entries.len()).collect();
     let mut detail: Option<Detail> = None;
+    let mut help = false;
     loop {
         // Re-read the size so a resize between keys is honoured.
         let (width, height) = size();
@@ -133,28 +139,36 @@ pub(super) fn run(entries: &[Entry], source: Option<&std::path::Path>) -> Result
         if selected >= offset + rows {
             offset = selected + 1 - rows;
         }
-        let lines = match &detail {
-            Some(detail) => detail_lines(
-                &entries[detail.index],
-                detail.saved,
-                detail.scroll,
-                rows,
-                width,
-                &detail.message,
-            ),
-            None => list_lines(
-                entries,
-                &visible,
-                selected,
-                offset,
-                rows,
-                width,
-                query.as_deref(),
-                typing.as_deref(),
-            ),
+        let lines = if help {
+            help_lines(width, rows)
+        } else {
+            match &detail {
+                Some(detail) => detail_lines(
+                    &entries[detail.index],
+                    detail.saved,
+                    detail.scroll,
+                    rows,
+                    width,
+                    &detail.message,
+                ),
+                None => list_lines(
+                    entries,
+                    &visible,
+                    selected,
+                    offset,
+                    rows,
+                    width,
+                    query.as_deref(),
+                    typing.as_deref(),
+                ),
+            }
         };
         draw(&mut output, &lines, width)?;
         let byte = read_byte(&mut input)?;
+        if help {
+            help = false;
+            continue;
+        }
         if let Some(buffer) = &mut typing {
             match byte {
                 b'\r' | b'\n' => {
@@ -177,7 +191,23 @@ pub(super) fn run(entries: &[Entry], source: Option<&std::path::Path>) -> Result
             }
             continue;
         }
+        let byte = if byte == 0x1b {
+            // Arrows send ESC [ A/B; a lone Esc waits for the next keys.
+            let mut rest = [0_u8; 2];
+            if input.read_exact(&mut rest).is_ok() && rest[0] == b'[' {
+                match rest[1] {
+                    b'A' => b'k',
+                    b'B' => b'j',
+                    _ => 0,
+                }
+            } else {
+                0
+            }
+        } else {
+            byte
+        };
         match byte {
+            b'?' => help = true,
             b'q' => break,
             b'/' => {
                 typing = Some(query.clone().unwrap_or_default());
@@ -286,6 +316,39 @@ fn fit(text: &str, width: usize) -> String {
 }
 
 #[allow(clippy::too_many_arguments)]
+/// Styled header line.
+fn header(text: &str, width: usize) -> String {
+    format!("{BOLD}{}{RESET}", fit(text, width))
+}
+
+/// Styled help line.
+fn footer(text: &str, width: usize) -> String {
+    format!("{DIM}{}{RESET}", fit(text, width))
+}
+
+/// Key map shown until any key is pressed.
+fn help_lines(width: usize, rows: usize) -> Vec<String> {
+    let mut lines = vec![header("dicho · keys", width)];
+    for line in [
+        "  j / k      move or scroll",
+        "  g / G      first / last",
+        "  Enter      read entry",
+        "  /          filter entries",
+        "  b          clear filter or go back",
+        "  s          save in the entry view",
+        "  ?          this help",
+        "  q          quit",
+    ] {
+        lines.push(fit(line, width));
+    }
+    while lines.len() < rows + 1 {
+        lines.push(String::new());
+    }
+    lines.push(footer("any key to close", width));
+    lines
+}
+
+#[allow(clippy::too_many_arguments)]
 fn list_lines(
     entries: &[Entry],
     visible: &[usize],
@@ -302,7 +365,7 @@ fn list_lines(
         (None, None) => String::new(),
     };
     let position = if visible.is_empty() { 0 } else { selected + 1 };
-    let mut lines = vec![fit(
+    let mut lines = vec![header(
         &format!(
             "dicho · {} entries{filter} · {position}/{}",
             entries.len(),
@@ -316,13 +379,18 @@ fn list_lines(
     for (index, position) in visible.iter().enumerate().skip(offset).take(rows) {
         let entry = &entries[*position];
         let marker = if index == selected { ">" } else { " " };
-        lines.push(fit(&format!("{marker} {}  {}", entry.id, entry.es), width));
+        let line = fit(&format!("{marker} {}  {}", entry.id, entry.es), width);
+        lines.push(if index == selected {
+            format!("{INVERSE}{line}{RESET}")
+        } else {
+            line
+        });
     }
-    lines.push(fit(
+    lines.push(footer(
         if typing.is_some() {
             "Enter apply · Esc cancel"
         } else {
-            "j/k move · / search · Enter read · q quit"
+            "j/k move · / search · Enter read · ? keys · q quit"
         },
         width,
     ));
@@ -361,11 +429,11 @@ fn detail_lines(
     body.push(format!("  Tags: {}", entry.tags.join(", ")));
     body.push(format!("  Saved: {}", if saved { "yes" } else { "no" }));
 
-    let mut lines = vec![fit(&format!("dicho · {}", entry.id), width)];
+    let mut lines = vec![header(&format!("dicho · {}", entry.id), width)];
     for line in body.iter().skip(scroll).take(rows) {
         lines.push(fit(line, width));
     }
-    lines.push(fit(
+    lines.push(footer(
         if message.is_empty() {
             "j/k scroll · s save · b back · q quit"
         } else {
