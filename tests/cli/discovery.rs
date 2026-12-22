@@ -251,3 +251,18 @@ fn show_suggests_related_entries() {
         .expect("related line");
     assert!(!related.contains("refran-001"));
 }
+
+#[test]
+fn interactive_browse_reads_and_pages() {
+    let output = dicho()
+        .args(["browse", "--interactive"])
+        .write_stdin("1\n\nn\n999\nq\n")
+        .output()
+        .expect("command should run");
+    assert!(output.status.success());
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("Browse 1-10 of 100"));
+    assert!(text.contains("Spanish entry"));
+    assert!(text.contains("Browse 11-20 of 100"));
+    assert!(text.contains("Enter a listed number, n, p or q."));
+}
