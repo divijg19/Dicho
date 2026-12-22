@@ -611,4 +611,9 @@
 - Move the infinitive from free-text notes into `lemma` for 58 inflected verb records and label them as verbs.
 - Keep notes that add more than the infinitive and regenerate the vocabulary tables.
 
+## v0.7.2: Classify the vocabulary
+
+- Assign a part of speech to all 195 vocabulary records and a gender to every noun.
+- Keep the grammar optional so older and custom collections still load.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
