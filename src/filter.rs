@@ -1,8 +1,30 @@
 use anyhow::{Result, bail};
+use clap::Args;
 
-use crate::cli::Filters;
 use crate::content::{Category, Entry, Gender, PartOfSpeech};
 use crate::search::fold;
+
+#[derive(Debug, Clone, Default, Args)]
+pub struct Filters {
+    /// Only entries in this category
+    #[arg(long, value_name = "CATEGORY")]
+    pub category: Option<String>,
+    /// Only entries with this tag
+    #[arg(long, value_name = "TAG")]
+    pub tag: Option<String>,
+    /// Only entries at or above this difficulty
+    #[arg(long, value_name = "VALUE")]
+    pub min_difficulty: Option<f32>,
+    /// Only entries at or below this difficulty
+    #[arg(long, value_name = "VALUE")]
+    pub max_difficulty: Option<f32>,
+    /// Only entries with vocabulary of this class
+    #[arg(long = "class", value_name = "CLASS")]
+    pub class: Option<String>,
+    /// Only entries with a noun of this gender
+    #[arg(long, value_name = "GENDER")]
+    pub gender: Option<String>,
+}
 
 pub fn apply(entries: &[Entry], filters: &Filters) -> Result<Vec<Entry>> {
     if let Some(min) = filters.min_difficulty

@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::cli::Direction;
 use crate::content::Entry;
+use crate::lesson_state::Direction;
 use crate::storage::{load_state, lock_state, save_state, source_key};
 
 use super::model::{

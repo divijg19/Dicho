@@ -2,8 +2,9 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::cli::{Command, Filters, Paging, Sort};
+use crate::cli::{Command, Paging, Sort};
 use crate::content::Entry;
+use crate::filter::Filters;
 use crate::{
     browse, daily, daily_state, display, filter, history, io, saved, search, storage, vocab,
 };

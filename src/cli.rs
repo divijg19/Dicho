@@ -2,68 +2,9 @@ use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
 
+use crate::filter::Filters;
 use crate::history::EventKind;
-use crate::lesson_state::{LessonMode, LessonTheme};
-
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    Default,
-    PartialEq,
-    Eq,
-    clap::ValueEnum,
-    serde::Serialize,
-    serde::Deserialize,
-)]
-pub enum Direction {
-    /// Spanish prompt, English answer
-    #[serde(rename = "es-en")]
-    EsEn,
-    /// English prompt, Spanish answer
-    #[default]
-    #[serde(rename = "en-es")]
-    EnEs,
-    /// Alternate by UTC date and entry
-    #[serde(rename = "mixed")]
-    Mixed,
-}
-
-impl Direction {
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::EsEn => "es-en",
-            Self::EnEs => "en-es",
-            Self::Mixed => "mixed",
-        }
-    }
-}
-
-/// Activities that can be reviewed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
-pub enum ReviewMode {
-    Recall,
-    Vocabulary,
-    Choice,
-    Cloze,
-    Matching,
-    Order,
-    Guess,
-}
-
-impl From<ReviewMode> for LessonMode {
-    fn from(mode: ReviewMode) -> Self {
-        match mode {
-            ReviewMode::Recall => Self::Recall,
-            ReviewMode::Vocabulary => Self::Vocabulary,
-            ReviewMode::Choice => Self::Choice,
-            ReviewMode::Cloze => Self::Cloze,
-            ReviewMode::Matching => Self::Matching,
-            ReviewMode::Order => Self::Order,
-            ReviewMode::Guess => Self::Guess,
-        }
-    }
-}
+use crate::lesson_state::{Direction, LessonMode, LessonTheme, ReviewMode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
 pub enum Deck {
@@ -250,28 +191,6 @@ pub enum Sort {
     Difficulty,
     /// Shortest Spanish text first
     Length,
-}
-
-#[derive(Debug, Clone, Default, Args)]
-pub struct Filters {
-    /// Only entries in this category
-    #[arg(long, value_name = "CATEGORY")]
-    pub category: Option<String>,
-    /// Only entries with this tag
-    #[arg(long, value_name = "TAG")]
-    pub tag: Option<String>,
-    /// Only entries at or above this difficulty
-    #[arg(long, value_name = "VALUE")]
-    pub min_difficulty: Option<f32>,
-    /// Only entries at or below this difficulty
-    #[arg(long, value_name = "VALUE")]
-    pub max_difficulty: Option<f32>,
-    /// Only entries with vocabulary of this class
-    #[arg(long = "class", value_name = "CLASS")]
-    pub class: Option<String>,
-    /// Only entries with a noun of this gender
-    #[arg(long, value_name = "GENDER")]
-    pub gender: Option<String>,
 }
 
 #[derive(Debug, Clone, Subcommand)]

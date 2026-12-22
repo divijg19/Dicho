@@ -2,10 +2,11 @@ use std::path::Path;
 
 use anyhow::Result;
 
-use crate::cli::{Filters, Sort};
+use crate::cli::Sort;
 use crate::content::Entry;
 use crate::display;
 use crate::filter;
+use crate::filter::Filters;
 use crate::io;
 use crate::search;
 

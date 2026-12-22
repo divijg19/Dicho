@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-use crate::cli::Direction;
+use crate::lesson_state::Direction;
 use crate::lesson_state::{LessonMode, Outcome};
 use crate::storage::{load_state, lock_state, save_state, source_key};
 
