@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-use crate::cli::Direction;
+use crate::lesson_state::Direction;
 use crate::lesson_state::{LessonMode, LessonTheme};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -179,7 +179,10 @@ mod tests {
         .expect("fixture should be written");
         let config = Config::from_path(&path).expect("config should load");
         assert_eq!(config.lesson_theme, Some(LessonTheme::Words));
-        assert_eq!(config.direction, Some(crate::cli::Direction::Mixed));
+        assert_eq!(
+            config.direction,
+            Some(crate::lesson_state::Direction::Mixed)
+        );
         fs::remove_file(path).ok();
     }
 

@@ -5,12 +5,12 @@ use std::{collections::HashSet, path::Path};
 
 use anyhow::{Result, bail};
 
-use crate::cli::Direction;
 #[cfg(test)]
 use crate::content;
 use crate::content::{Entry, TranslationStatus};
 use crate::display::draft_notice;
 use crate::io::Terminal;
+use crate::lesson_state::Direction;
 use crate::lesson_state::{
     Lesson, LessonMode, LessonStore, LessonTheme, Outcome, WeakActivity, session_plan,
 };

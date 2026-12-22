@@ -285,7 +285,7 @@ fn show_config(terminal: &mut Terminal) -> Result<()> {
         "Direction:",
         config
             .direction
-            .map_or("en-es (default)", crate::cli::Direction::name)
+            .map_or("en-es (default)", crate::lesson_state::Direction::name)
             .to_owned(),
     )
 }

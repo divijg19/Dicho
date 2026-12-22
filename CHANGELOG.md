@@ -642,3 +642,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Move the interactive explorer and the history command into their own modules.
 - Share one plural helper and the lesson activity label instead of local copies.
+
+## v0.14.4: Move domain types out of the cli
+
+- Move `Direction` and `ReviewMode` into the lesson model and `Filters` into the filter module.
+- Leave `cli.rs` as parsing surface, and keep `Terminal` as one cohesive IO type after review.

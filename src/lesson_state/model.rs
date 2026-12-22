@@ -6,9 +6,68 @@ use anyhow::{Result, bail};
 use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 
-use crate::cli::Direction;
 use crate::content::Entry;
 use crate::storage::source_key;
+
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    clap::ValueEnum,
+    serde::Serialize,
+    serde::Deserialize,
+)]
+pub enum Direction {
+    /// Spanish prompt, English answer
+    #[serde(rename = "es-en")]
+    EsEn,
+    /// English prompt, Spanish answer
+    #[default]
+    #[serde(rename = "en-es")]
+    EnEs,
+    /// Alternate by UTC date and entry
+    #[serde(rename = "mixed")]
+    Mixed,
+}
+
+impl Direction {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::EsEn => "es-en",
+            Self::EnEs => "en-es",
+            Self::Mixed => "mixed",
+        }
+    }
+}
+
+/// Activities that can be reviewed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum ReviewMode {
+    Recall,
+    Vocabulary,
+    Choice,
+    Cloze,
+    Matching,
+    Order,
+    Guess,
+}
+
+impl From<ReviewMode> for LessonMode {
+    fn from(mode: ReviewMode) -> Self {
+        match mode {
+            ReviewMode::Recall => Self::Recall,
+            ReviewMode::Vocabulary => Self::Vocabulary,
+            ReviewMode::Choice => Self::Choice,
+            ReviewMode::Cloze => Self::Cloze,
+            ReviewMode::Matching => Self::Matching,
+            ReviewMode::Order => Self::Order,
+            ReviewMode::Guess => Self::Guess,
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "snake_case")]
