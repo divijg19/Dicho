@@ -664,4 +664,9 @@
 - Record the completed v0.8 scope in the roadmap.
 - Keep discovery, sorting and related-entry tests with the commands they cover.
 
+## v0.9.0: Recommend the next step
+
+- Add `dicho next`: one suggested command with its reason, from lesson state, due reviews and personal material.
+- Keep the recommendation logic pure and unit tested, with the lesson first.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

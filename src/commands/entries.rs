@@ -168,6 +168,7 @@ pub(super) fn run(
         | Command::Unsave { .. }
         | Command::Lesson { .. }
         | Command::Review { .. }
+        | Command::Next
         | Command::Analyze { .. }
         | Command::Accent { .. }
         | Command::Vocab { .. }

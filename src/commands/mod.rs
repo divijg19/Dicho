@@ -2,6 +2,7 @@ mod accent;
 mod analyze;
 mod entries;
 mod lesson;
+mod next;
 mod vocabulary;
 
 use std::path::Path;
@@ -115,6 +116,7 @@ pub fn run(
             let collection = if text.len() == 1 { load()? } else { Vec::new() };
             analyze::run(&collection, &text.join(" "), terminal)
         }
+        Some(Command::Next) => next::run(source, terminal),
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {
             limit,
