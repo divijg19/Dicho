@@ -135,7 +135,7 @@ pub fn run(
         }
         Some(Command::Tui) => {
             #[cfg(unix)]
-            let result = tui::run(&load()?);
+            let result = tui::run(&load()?, source);
             #[cfg(not(unix))]
             let result = Err(anyhow!("the full-screen browser needs a Unix terminal"));
             result

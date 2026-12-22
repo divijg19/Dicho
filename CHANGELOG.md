@@ -745,4 +745,9 @@
 - Type / to filter entries, Enter to apply and Esc or b to clear, with the match count in the header.
 - Decode typed UTF-8 and keep the selection in view.
 
+## v0.12.3: Save from the full-screen browser
+
+- Toggle saved state on the open entry with s and show the result in the footer.
+- Record the save or unsave in history like the command line does.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

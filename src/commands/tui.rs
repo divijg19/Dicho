@@ -93,8 +93,16 @@ fn matching(entries: &[Entry], query: Option<&str>) -> Vec<usize> {
         .collect()
 }
 
+/// The open entry, its scroll position and its saved state.
+struct Detail {
+    index: usize,
+    scroll: usize,
+    saved: bool,
+    message: String,
+}
+
 #[allow(clippy::too_many_lines)]
-pub(super) fn run(entries: &[Entry]) -> Result<()> {
+pub(super) fn run(entries: &[Entry], source: Option<&std::path::Path>) -> Result<()> {
     if !io::Terminal::is_interactive() {
         bail!("the full-screen browser needs interactive input and output");
     }
@@ -117,7 +125,7 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
     let mut typing: Option<String> = None;
     let mut pending: Vec<u8> = Vec::new();
     let mut visible: Vec<usize> = (0..entries.len()).collect();
-    let mut detail: Option<(usize, usize)> = None;
+    let mut detail: Option<Detail> = None;
     loop {
         // Re-read the size so a resize between keys is honoured.
         let (width, height) = size();
@@ -125,8 +133,15 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
         if selected >= offset + rows {
             offset = selected + 1 - rows;
         }
-        let lines = match detail {
-            Some((index, scroll)) => detail_lines(&entries[index], scroll, rows, width),
+        let lines = match &detail {
+            Some(detail) => detail_lines(
+                &entries[detail.index],
+                detail.saved,
+                detail.scroll,
+                rows,
+                width,
+                &detail.message,
+            ),
             None => list_lines(
                 entries,
                 &visible,
@@ -182,12 +197,46 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
             }
             b'\r' | b'\n' => {
                 if detail.is_none() && !visible.is_empty() {
-                    detail = Some((visible[selected], 0));
+                    let index = visible[selected];
+                    let saved = crate::saved::Store::new(crate::saved::Store::default_path()?)
+                        .load_for(source)?
+                        .contains(&entries[index].id);
+                    detail = Some(Detail {
+                        index,
+                        scroll: 0,
+                        saved,
+                        message: String::new(),
+                    });
+                }
+            }
+            b's' => {
+                if let Some(detail) = &mut detail {
+                    let store = crate::saved::Store::new(crate::saved::Store::default_path()?);
+                    let id = entries[detail.index].id.clone();
+                    let changed = if detail.saved {
+                        store.remove(source, &id)?
+                    } else {
+                        store.add(source, &id)?
+                    };
+                    if changed {
+                        detail.saved = !detail.saved;
+                        let kind = if detail.saved {
+                            crate::history::EventKind::Save
+                        } else {
+                            crate::history::EventKind::Unsave
+                        };
+                        detail.message =
+                            format!("{} {id}.", if detail.saved { "Saved" } else { "Unsaved" });
+                        if let Err(error) = crate::history::append(kind, &id, source, None) {
+                            detail.message.push_str(" History not updated: ");
+                            detail.message.push_str(&error.to_string());
+                        }
+                    }
                 }
             }
             b'j' => {
-                if let Some((_, scroll)) = &mut detail {
-                    *scroll += 1;
+                if let Some(detail) = &mut detail {
+                    detail.scroll += 1;
                 } else if selected + 1 < visible.len() {
                     selected += 1;
                     if selected >= offset + rows {
@@ -196,8 +245,8 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
                 }
             }
             b'k' => {
-                if let Some((_, scroll)) = &mut detail {
-                    *scroll = scroll.saturating_sub(1);
+                if let Some(detail) = &mut detail {
+                    detail.scroll = detail.scroll.saturating_sub(1);
                 } else {
                     selected = selected.saturating_sub(1);
                     offset = offset.min(selected);
@@ -280,7 +329,14 @@ fn list_lines(
     lines
 }
 
-fn detail_lines(entry: &Entry, scroll: usize, rows: usize, width: usize) -> Vec<String> {
+fn detail_lines(
+    entry: &Entry,
+    saved: bool,
+    scroll: usize,
+    rows: usize,
+    width: usize,
+    message: &str,
+) -> Vec<String> {
     let mut body = Vec::new();
     for text in [entry.es.as_str(), entry.en.as_str()] {
         body.extend(wrap(&format!("  {text}"), width));
@@ -303,11 +359,19 @@ fn detail_lines(entry: &Entry, scroll: usize, rows: usize, width: usize) -> Vec<
     body.push(String::new());
     body.push(format!("  Source: {}", entry.source));
     body.push(format!("  Tags: {}", entry.tags.join(", ")));
+    body.push(format!("  Saved: {}", if saved { "yes" } else { "no" }));
 
     let mut lines = vec![fit(&format!("dicho · {}", entry.id), width)];
     for line in body.iter().skip(scroll).take(rows) {
         lines.push(fit(line, width));
     }
-    lines.push(fit("j/k scroll · b back · q quit", width));
+    lines.push(fit(
+        if message.is_empty() {
+            "j/k scroll · s save · b back · q quit"
+        } else {
+            message
+        },
+        width,
+    ));
     lines
 }
