@@ -446,6 +446,8 @@ pub enum Command {
         #[arg(long)]
         stats: bool,
     },
+    /// Browse entries on the full screen (experimental)
+    Tui,
     /// Check local state and configuration
     Doctor,
     /// Show resolved paths and settings

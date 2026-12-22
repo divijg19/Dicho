@@ -730,4 +730,9 @@
 - Record the delivered v0.11 hardening and diagnostics scope in the roadmap.
 - Keep the analyzer, parser, reading and doctor checks covered by the suite.
 
+## v0.12.0: Browse full screen
+
+- Add the experimental `dicho tui`: a full-screen entry list and detail view with raw-mode keys and the alternate screen.
+- Restore the terminal on exit and require an interactive Unix terminal.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

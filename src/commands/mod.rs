@@ -4,6 +4,8 @@ mod doctor;
 mod entries;
 mod lesson;
 mod next;
+#[cfg(unix)]
+mod tui;
 mod vocabulary;
 
 use std::path::Path;
@@ -130,6 +132,13 @@ pub fn run(
                 return Err(error.into());
             }
             Ok(())
+        }
+        Some(Command::Tui) => {
+            #[cfg(unix)]
+            let result = tui::run(&load()?);
+            #[cfg(not(unix))]
+            let result = Err(anyhow!("the full-screen browser needs a Unix terminal"));
+            result
         }
         Some(Command::Doctor) => doctor::run(source, load, terminal),
         Some(Command::Config) => show_config(terminal),

@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.11.5. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.12.0. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -107,7 +107,7 @@ Styling and screen replacement are independent: colour follows `color`, `NO_COLO
 | Redirected output | plain in `auto` | append-only, no prompt |
 | Narrow or short terminal | per `color` | wrapped text; tall pages append |
 
-Everything meaningful is written as text, not colour, so plain output loses nothing. Custom collections must not contain control characters; they are rejected when loaded.
+Everything meaningful is written as text, not colour, so plain output loses nothing. The experimental full-screen browser (`dicho tui`) needs a Unix terminal: it switches to raw mode and the alternate screen, restores both on exit, and moves with `j`/`k`. Custom collections must not contain control characters; they are rejected when loaded.
 
 ## Commands
 
@@ -152,6 +152,7 @@ Use `dicho --help` for examples and `dicho <command> --help` for command options
 | `dicho config` | Show resolved config and data paths and current settings |
 | `dicho doctor` | Check every state file and the configuration, reporting each problem |
 | `dicho completions <shell>` | Print shell completions (bash, zsh, fish, …) |
+| `dicho tui` | Full-screen browser (experimental, Unix terminals) |
 
 ### Personal vocabulary
 
