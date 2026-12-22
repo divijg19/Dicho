@@ -684,4 +684,9 @@
 - Add `browse --interactive`: a page of entries, read one in full, move with n and p, quit with q.
 - Replace the screen between prompts in a terminal and keep append-only output when redirected.
 
+## v0.10.1: Search inside the explorer
+
+- Toggle saved entries with `s` and narrow the list with `/text` while browsing interactively.
+- Keep the current list when a toggle cannot apply, such as saved mode with no saved entries.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
