@@ -155,6 +155,7 @@ pub(super) fn run(
         | Command::Lesson { .. }
         | Command::Review { .. }
         | Command::Analyze { .. }
+        | Command::Accent { .. }
         | Command::Vocab { .. }
         | Command::Config => {
             unreachable!("command is handled separately by the dispatcher")

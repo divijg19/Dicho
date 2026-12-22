@@ -31,6 +31,50 @@ fn analyze_accepts_a_curated_entry() {
 }
 
 #[test]
+fn accent_practice_accepts_and_hints_answers() {
+    let dir = temp_data_dir("accent-practice");
+    let source = dir.join("collection.jsonl");
+    let entry = serde_json::json!({
+        "id": "accent-entry",
+        "es": "La canción es larga.",
+        "en": "The song is long.",
+        "category": "useful_sentence",
+        "source": "Test source",
+        "license": "Public domain",
+        "translation_status": "draft",
+        "vocabulary": [{"term": "canción", "meaning": "song"}]
+    });
+    fs::write(&source, format!("{entry}\n")).expect("source should be written");
+    let command = |args: &[&str]| {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .args(args)
+            .arg("--source")
+            .arg(&source);
+        command
+    };
+    command(&["accent", "--limit", "1"])
+        .write_stdin("?\ncanción\nq\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("It has 2 syllable(s)."))
+        .stdout(predicate::str::contains(
+            "Accent practice complete. 0/1 correct.",
+        ))
+        .stdout(predicate::str::contains("1 answered with hints."));
+    command(&["accent", "--limit", "1"])
+        .write_stdin("cancion\nq\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Not quite."))
+        .stdout(predicate::str::contains(
+            "Reference: canción · accent required: aguda ending in n",
+        ));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn analyze_and_show_display_grammar() {
     let dir = temp_data_dir("analysis-grammar");
     let source = dir.join("collection.jsonl");
