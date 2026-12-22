@@ -2,14 +2,15 @@
 
 ## Branches
 
-Development happens on version side branches off `main`, named by minor version: `v0.0.x`, `v0.1.x`, and so on. The `v0.0.x` branch holds the foundation.
+`main` is the release branch: every merged release lands there. Development happens on `dev`, which receives one release commit at a time and is fast-forwarded to `main` after each merge. Older version side branches (`v0.0.x` through `v0.6.x`) are retired; the release tags preserve their history.
 
 ## Releases
 
-- One commit is one release. A release branch receives one commit, which is pushed individually and proposed through its own pull request into `main`.
+- One commit is one release. Work happens on `dev`; each release is one signed commit, pushed individually and proposed through its own pull request into `main`.
 - Keep each commit small enough to build, pass tests, and be describable in one sentence. Use `version: title` for the commit subject.
+- Each release has exactly one GitHub issue, linked from its pull request, and a title-only review recorded as the repository owner.
 - No Git tags are created before `v0.3.x`. Version milestones are tracked in `CHANGELOG.md` until then.
-- From `v0.3.x` on, each merged release commit is tagged after its pull request merges, using a lightweight tag such as `v0.6.19` that points at the verified release commit.
+- After the pull request merges, the release is tagged with a lightweight tag such as `v0.7.0` that points at the merge commit on `main`. Tags up to `v0.6.23` point at their release commits instead; they are historical and are never moved.
 
 ## Before proposing a release
 

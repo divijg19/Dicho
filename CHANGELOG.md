@@ -600,4 +600,10 @@
 - Add per-word averages to the analysis summary and list an entry vocabulary with in-text status.
 - Split known lexical hiatuses such as huir, instruir and cruel correctly.
 
+## v0.7.0: Add grammar metadata
+
+- Add optional `lemma`, `part_of_speech` and `gender` to vocabulary records, validated in Rust and Python.
+- Display grammar in `show` and `analyze`, export it in vocabulary tables, and document the fields.
+- Move development to `dev` and tag merge commits on `main`.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

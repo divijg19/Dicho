@@ -53,8 +53,13 @@ pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Res
             } else {
                 "not in text"
             };
-            let analysis = crate::spanish::analyze(&item.term)
+            let mut analysis = crate::spanish::analyze(&item.term)
                 .map_or_default(|word| format!("{} · {}", word.marked, word.stress.name()));
+            let grammar = item.grammar();
+            if !grammar.is_empty() {
+                analysis.push_str(" · ");
+                analysis.push_str(&grammar.join(" · "));
+            }
             terminal.line(&format!("  {:<12} {:<11} {analysis}", item.term, status))?;
         }
     }

@@ -23,6 +23,21 @@ VALID_CATEGORIES = frozenset(
     }
 )
 VALID_TRANSLATION_STATUSES = frozenset({"draft", "reviewed"})
+VALID_PARTS_OF_SPEECH = frozenset(
+    {
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "pronoun",
+        "determiner",
+        "preposition",
+        "conjunction",
+        "interjection",
+        "phrase",
+    }
+)
+VALID_GENDERS = frozenset({"masculine", "feminine", "common"})
 REQUIRED_FIELDS = (
     "id",
     "es",
@@ -169,6 +184,25 @@ def validate_text(text: str, source: str = "<text>") -> Report:
                 answers = [unicodedata.normalize("NFC", a.strip()).lower() for a in [item["meaning"], *alternatives]]
                 if len(set(answers)) != len(answers):
                     _error(report, line_number, entry_id, "invalid_vocabulary", "duplicate vocabulary answer")
+                lemma = item.get("lemma")
+                if lemma is not None and (
+                    not isinstance(lemma, str) or not lemma.strip() or _has_control(lemma)
+                ):
+                    _error(report, line_number, entry_id, "invalid_vocabulary", "lemma must be nonempty text")
+                part_of_speech = item.get("part_of_speech")
+                if part_of_speech is not None and part_of_speech not in VALID_PARTS_OF_SPEECH:
+                    _error(
+                        report,
+                        line_number,
+                        entry_id,
+                        "invalid_vocabulary",
+                        f"unknown part of speech {part_of_speech!r}",
+                    )
+                gender = item.get("gender")
+                if gender is not None and gender not in VALID_GENDERS:
+                    _error(report, line_number, entry_id, "invalid_vocabulary", f"unknown gender {gender!r}")
+                if gender is not None and part_of_speech != "noun":
+                    _error(report, line_number, entry_id, "invalid_vocabulary", "gender is only valid for nouns")
 
         tags = entry.get("tags", [])
         if not isinstance(tags, list):

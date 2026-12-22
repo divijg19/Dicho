@@ -26,6 +26,23 @@ def line(**changes):
 
 
 class SchemaTest(unittest.TestCase):
+    def test_grammar_fields(self):
+        item = {"term": "vale", "meaning": "it is worth", "lemma": "valer", "part_of_speech": "verb"}
+        self.assertTrue(validate_text(line(vocabulary=[item])).ok)
+        self.assertTrue(
+            validate_text(
+                line(vocabulary=[item | {"part_of_speech": "noun", "gender": "feminine"}])
+            ).ok
+        )
+        for bad in [
+            {"gender": "feminine"},
+            {"part_of_speech": "case"},
+            {"gender": "neutral"},
+            {"lemma": " "},
+        ]:
+            with self.subTest(bad=bad):
+                self.assertFalse(validate_text(line(vocabulary=[item | bad])).ok)
+
     def test_vocabulary_and_translation_quality(self):
         report = validate_text(line(vocabulary=[{"term": "adiós", "meaning": "goodbye"}]))
         self.assertEqual([finding.kind for finding in report.findings], ["vocabulary_term_missing"])
