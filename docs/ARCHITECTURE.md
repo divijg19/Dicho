@@ -81,3 +81,18 @@ The Rust and Python validators intentionally mirror each other's rules; when cha
 4. **Python tests** in `python/tests/` for the data pipeline.
 
 The CI workflow runs formatting, Clippy with pedantic lints, all Rust tests, the terminal tests, the Python tests, corpus validation and a byte-identical regeneration check.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | Rust CLI and application logic |
+| `data/raw/` | Immutable source material with provenance and licence records |
+| `data/imported/` | Normalised material derived from `raw/` |
+| `data/curated/` | Canonical entries, currently draft pending review |
+| `data/processed/` | Derived linguistic features |
+| `data/artifacts/` | Generated files consumed by the Rust application |
+| `python/` | Standalone data-preparation package (`dicho-data`) |
+| `experiments/mojo/` | Optional numerical experiments |
+| `docs/` | Provenance policy and roadmap |
+| `tests/` | Rust integration tests |

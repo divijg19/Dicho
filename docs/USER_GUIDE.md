@@ -40,6 +40,30 @@ Eight activities: read, recall, vocabulary, choice, cloze, matching, order and g
 - A missed activity is replayed once under **Repaso** with a different activity where one fits.
 - Hinted or recovered answers are counted as finished, not missed.
 
+## Activity reference
+
+### Modes
+
+| Mode | Activity |
+| --- | --- |
+| `read` | Show the entry, its translation, and featured vocabulary. |
+| `recall` | Prompt in one language and write the other. |
+| `vocabulary` | Ask for the English meaning of the featured term. |
+| `choice` | Pick the matching translation from up to three options. |
+| `cloze` | Fill in the missing word in a sentence, with hints. |
+| `matching` | Pair Spanish entries with shuffled English translations. |
+| `order` | Rebuild a sentence from shuffled, numbered words. |
+| `guess` | Reveal a hidden word letter by letter. |
+
+### Themes
+
+| Theme | Activity mix |
+| --- | --- |
+| `daily` | Read, a recognition game, and a production game. Harder entries add one more production activity. |
+| `words` | Vocabulary, matching, and guess. |
+| `writing` | Cloze, recall, and order. |
+| `reading` | Read, choice, and order. |
+
 ## Review and spacing
 
 **Repaso** is the in-lesson replay. **`dicho review`** is the spaced follow-up across days.
@@ -167,3 +191,66 @@ Everything lives under the XDG data directory (`DICHO_DATA_DIR` overrides it):
 - **A saved or linked entry no longer exists**: `dicho review --forget <entry>` drops its review cards, and `dicho vocab edit <id> --remove-entry <entry>` drops a vocabulary link.
 - **Output has no colours**: check `NO_COLOR`, `TERM=dumb`, and `"color": "auto"` with redirected output.
 - **A configured collection is missing**: `history`, `unsave` and most vocabulary commands still work; commands that read entries report the path.
+
+## Command reference
+
+### Daily use
+
+| Command | Description |
+| --- | --- |
+| `dicho` | Start today's lesson in a terminal, then show rotating encounters after completion |
+| `dicho lesson [--mode read\|recall\|vocabulary\|choice\|cloze\|matching\|order\|guess]` | Start a lesson in the chosen mode or restart it in the saved mode |
+| `dicho review` | Revisit activities you missed in recent lessons (`--days`, `--limit`) |
+| `dicho next` | One suggestion for what to do next, with the reason |
+| `dicho lesson --status` | Show today's lesson state without changing it |
+| `dicho lesson --restart [--mode <mode>]` | Discard today's lesson and start again |
+| `dicho lesson --practice [--mode <mode>]` | Try a lesson without affecting today's progress |
+| `dicho daily` | Show today's entry without a prompt |
+| `dicho random` | Show a random entry other than today's when another is available |
+
+
+### Discovery
+
+| Command | Description |
+| --- | --- |
+| `dicho browse [--saved]` | List entries with category and heuristic difficulty, optionally only saved ones; `--interactive` reads them page by page and accepts `s` for saved entries and `/text` to search |
+| `dicho show <id>` | Show one entry in full |
+| `dicho categories` | List categories with counts |
+| `dicho tags` | List tags with counts |
+| `dicho search <terms>` | Search text, translation, tags, source, and vocabulary |
+| `dicho related <id>` | Entries sharing vocabulary, tags or category, strongest first (`--limit`) |
+| `dicho analyze <text\|id>` | Split words into syllables and explain their stress and written accents |
+| `dicho accent` | Practise restoring accents in curated sentences (`--entry`, `--limit`) |
+
+### Saved entries and history
+
+| Command | Description |
+| --- | --- |
+| `dicho save <id>` | Save an entry for later |
+| `dicho unsave <id>` | Remove an entry from saved items |
+| `dicho history` | Show recent learning events |
+| `dicho config` | Show resolved config and data paths and current settings |
+| `dicho doctor` | Check every state file and the configuration, reporting each problem |
+| `dicho completions <shell>` | Print shell completions (bash, zsh, fish, …) |
+| `dicho tui` | Full-screen browser (experimental, Unix terminals) |
+
+### Personal vocabulary
+
+| Command | Description |
+| --- | --- |
+| `dicho vocab add <term> --meaning <text>` | Add a personal vocabulary item |
+| `dicho vocab practice` | Practise personal vocabulary (`--saved`, `--limit`) |
+| `dicho vocab list` | List personal vocabulary |
+| `dicho vocab search <query>` | Search personal vocabulary (shorthand for `vocab list --search`) |
+| `dicho vocab show <id>` | Show one vocabulary item |
+| `dicho vocab edit <id>` | Edit a vocabulary item |
+| `dicho vocab clean` | Remove stale curated entry references |
+| `dicho vocab remove <id>` | Remove a vocabulary item |
+| `dicho vocab save <id>` | Mark a vocabulary item as saved |
+| `dicho vocab unsave <id>` | Remove the saved flag |
+
+The `--source` flag is global and can be used with any content command. It expects a JSONL file following the curated schema. `browse` and `search` accept `--category`, `--tag`, `--min-difficulty`, `--max-difficulty`, `--class` (a part of speech present in the entry's vocabulary), `--gender`, and `--sort id|difficulty|length`. `history` accepts `--limit`, `--kind daily|lesson|save|unsave|review`, `--entry <id>`, `--since <YYYY-MM-DD>`, and `--stats` for counts by kind. Passing `--source <path>` restricts history to events from that collection. `vocab add` accepts `--example`, `--notes`, and repeated `--entry` flags to associate an item with curated entries, or `--from-entry <id>` (optionally with `--term`) to capture a curated term, meaning and sentence. `vocab practice` quizzes personal terms without touching lesson progress. `vocab edit` accepts `--meaning`, `--example`, `--notes`, `--clear-example`, `--clear-notes`, `--add-entry`, and `--remove-entry`. `vocab list` accepts `--search`, `--saved`, `--entry`, `--limit`, and `--offset`, and prints items in term order.
+
+Search is case insensitive and ignores Spanish accents, so `abarca` finds `abarca` in either form. Punctuation is ignored too. Matching is by whole word by default. Add `--substring` to match inside words. Vocabulary search matches inside words instead.
+
+If a configured collection is unavailable, `history`, `unsave`, and personal vocabulary commands that don't need to look up curated entries still work. `vocab clean` and adding entry links still require the collection.

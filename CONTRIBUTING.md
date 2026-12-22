@@ -35,6 +35,15 @@ Keep the runtime small and offline. The direct Rust dependencies are:
 
 `assert_cmd` and `predicates` are test-only. `terminal_size` has the largest transitive tree (it uses `rustix` on Unix) because the standard library cannot report a terminal size. Add a dependency only when the standard library cannot do the job, and record why here. GitHub Actions are referenced by release tag rather than commit, and `Cargo.lock` is committed so CI installs exactly what was tested.
 
+## Principles
+
+- The daily Spanish experience comes first. It is the reason the project exists.
+- Core functionality is local and offline, with no network and no account required.
+- Rust is the application language. The CLI must work with Python and Mojo absent.
+- Python prepares data and analysis offline, never as a runtime dependency.
+- Mojo work stays isolated from the core application.
+- The project remains small enough to maintain as a personal learning tool.
+
 ## Rules that should not be relaxed
 
 - The CLI must remain usable offline and without Python installed.

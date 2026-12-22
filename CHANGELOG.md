@@ -632,3 +632,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Remove the direction serde aliases and comments about older record shapes.
 - Point docs and tests at the current state (`events.jsonl`, plain JSON) with no compatibility wording.
+
+## v0.14.2: Split the readme into proper docs
+
+- Reduce README to a landing page and move the activity and command reference into the user guide.
+- Move the repository layout into the architecture docs and the project principles into the contributor guide.
