@@ -213,10 +213,15 @@ impl Terminal {
 
     /// Write text, wrapping only when it is wider than the terminal.
     pub fn paragraph(&mut self, text: &str) -> Result<()> {
-        for line in self.wrapped(text) {
-            self.write_line(&line)?;
+        match self.size() {
+            Some((width, _)) if width > 2 && text.chars().count() > width => {
+                for line in wrap(text, width) {
+                    self.write_line(&line)?;
+                }
+                Ok(())
+            }
+            _ => self.write_line(text),
         }
-        Ok(())
     }
 
     /// Prefix headings with activity progress until cleared.

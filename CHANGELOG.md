@@ -647,3 +647,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Move `Direction` and `ReviewMode` into the lesson model and `Filters` into the filter module.
 - Leave `cli.rs` as parsing surface, and keep `Terminal` as one cohesive IO type after review.
+
+## v0.14.5: Trim hot-path allocations
+
+- Hash each position once when shuffling lesson activities instead of once per comparison.
+- Write unwrapped paragraphs directly instead of allocating a line vector.

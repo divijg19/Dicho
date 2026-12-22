@@ -695,8 +695,12 @@ pub(super) fn resolve_direction(direction: Direction, date: &str, entry: &Entry)
 }
 
 pub(super) fn shuffled_order(len: usize, seed: &str) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..len).collect();
-    order.sort_by_key(|index| id::fnv1a(&format!("{seed}:{index}")));
+    // Hash once per position instead of once per comparison.
+    let mut keyed: Vec<(u64, usize)> = (0..len)
+        .map(|index| (id::fnv1a(&format!("{seed}:{index}")), index))
+        .collect();
+    keyed.sort_unstable();
+    let mut order: Vec<usize> = keyed.into_iter().map(|(_, index)| index).collect();
     if len > 1
         && order
             .iter()
