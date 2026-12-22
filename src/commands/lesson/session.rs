@@ -428,8 +428,8 @@ fn review_summary(outcomes: &[Outcome]) -> String {
     );
     for (count, label) in [
         (count(Outcome::Assisted), "with a hint"),
-        (count(Outcome::Recovered), "solved after retries"),
-        (count(Outcome::Incorrect), "to review"),
+        (count(Outcome::Recovered), "recovered"),
+        (count(Outcome::Incorrect), "needs review"),
     ] {
         if count > 0 {
             let _ = write!(text, " {count} {label}.");
@@ -724,7 +724,7 @@ mod tests {
         );
         assert_eq!(
             review_summary(&[Outcome::Recovered, Outcome::Incorrect]),
-            "Review complete. 0/2 correct. 1 solved after retries. 1 to review."
+            "Review complete. 0/2 correct. 1 recovered. 1 needs review."
         );
     }
 

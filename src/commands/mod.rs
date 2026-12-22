@@ -234,15 +234,17 @@ fn lesson_entries(
         .collect();
     if found.is_empty() {
         bail!(match deck {
-            Deck::Saved if ids.is_empty() => "No saved entries. Save one with 'dicho save <id>'.",
+            Deck::Saved if ids.is_empty() => {
+                "no saved entries; save one with 'dicho save <id>'"
+            }
             Deck::Saved => {
-                "Saved entries are not in this collection. Check '--source' or save an entry from it."
+                "saved entries are not in this collection; check '--source' or save an entry from it"
             }
             Deck::Vocab if ids.is_empty() => {
-                "No vocabulary items are linked to curated entries. Link one with 'dicho vocab add <term> --meaning <text> --entry <id>', or practise your own terms with 'dicho vocab practice'."
+                "no vocabulary items are linked to curated entries; link one with 'dicho vocab add <term> --meaning <text> --entry <id>', or practise your own terms with 'dicho vocab practice'"
             }
             Deck::Vocab => {
-                "Vocabulary links do not match this collection. Check '--source' or link an entry with 'dicho vocab edit <id> --add-entry <entry>'."
+                "vocabulary links do not match this collection; check '--source' or link an entry with 'dicho vocab edit <id> --add-entry <entry>'"
             }
         });
     }

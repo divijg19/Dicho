@@ -213,7 +213,7 @@ impl Outcome {
             Self::Done => "done",
             Self::Correct => "correct",
             Self::Incorrect => "needs review",
-            Self::Assisted => "with hint",
+            Self::Assisted => "with a hint",
             Self::Recovered => "recovered",
         }
     }
