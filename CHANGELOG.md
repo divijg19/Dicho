@@ -755,4 +755,9 @@
 - Add `docs/USER_GUIDE.md` covering lessons, review, vocabulary, discovery, analysis, configuration, terminal behaviour, state and troubleshooting.
 - Link it from the README documentation list.
 
+## v0.12.5: Document the architecture
+
+- Add `docs/ARCHITECTURE.md`: module map, output rules, state stores, the Python pipeline and the four test layers.
+- Link it from the README.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
