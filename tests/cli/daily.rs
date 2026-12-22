@@ -43,25 +43,6 @@ fn daily_selection_is_stable_across_runs() {
 }
 
 #[test]
-fn hidden_repeat_alias_shows_todays_entry() {
-    let dir = temp_data_dir("repeat-alias");
-    let daily = dicho()
-        .env("DICHO_DATA_DIR", &dir)
-        .arg("daily")
-        .output()
-        .expect("command should run");
-    let repeat = dicho()
-        .env("DICHO_DATA_DIR", &dir)
-        .arg("repeat")
-        .output()
-        .expect("command should run");
-    assert!(daily.status.success());
-    assert!(repeat.status.success());
-    assert_eq!(daily.stdout, repeat.stdout);
-    fs::remove_dir_all(dir).ok();
-}
-
-#[test]
 fn random_command_shows_an_entry() {
     dicho()
         .arg("random")
@@ -151,8 +132,14 @@ fn overlapping_invocations_keep_every_count() {
         &fs::read_to_string(dir.join("daily-state.json")).expect("rotation state"),
     )
     .expect("rotation state should be JSON");
-    assert_eq!(state["count"], 4);
-    assert_eq!(state["recent"].as_array().expect("recent list").len(), 4);
+    assert_eq!(state["sources"]["embedded"]["count"], 4);
+    assert_eq!(
+        state["sources"]["embedded"]["recent"]
+            .as_array()
+            .expect("recent list")
+            .len(),
+        4
+    );
     fs::remove_dir_all(dir).ok();
 }
 

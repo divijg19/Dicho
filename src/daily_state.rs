@@ -5,11 +5,9 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-use crate::storage::{data_dir, load_versioned, lock_state, save_versioned, source_key};
+use crate::storage::{data_dir, load_state, lock_state, save_state, source_key};
 
-const STATE_VERSION: u32 = 1;
 const RECENT_LIMIT: usize = 10;
-const EMBEDDED: &str = "embedded";
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 struct DailyData {
@@ -21,43 +19,21 @@ struct DailyData {
     recent: Vec<String>,
 }
 
-/// Versioned rotation state.
-///
-/// The embedded source stays in the original top-level fields so existing
-/// files keep their shape. Other sources live under `sources`.
+/// Rotation state for every content source.
 #[derive(Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct DailyState {
     #[serde(default)]
-    date: String,
-    #[serde(default)]
-    count: u32,
-    #[serde(default)]
-    recent: Vec<String>,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     sources: BTreeMap<String, DailyData>,
 }
 
 impl DailyState {
     fn get(&self, source: &str) -> DailyData {
-        if source == EMBEDDED {
-            DailyData {
-                date: self.date.clone(),
-                count: self.count,
-                recent: self.recent.clone(),
-            }
-        } else {
-            self.sources.get(source).cloned().unwrap_or_default()
-        }
+        self.sources.get(source).cloned().unwrap_or_default()
     }
 
     fn set(&mut self, source: &str, data: DailyData) {
-        if source == EMBEDDED {
-            self.date = data.date;
-            self.count = data.count;
-            self.recent = data.recent;
-        } else {
-            self.sources.insert(source.to_owned(), data);
-        }
+        self.sources.insert(source.to_owned(), data);
     }
 }
 
@@ -81,7 +57,7 @@ impl Rotation {
     fn from_path(path: PathBuf, source: Option<&Path>) -> Result<Self> {
         let source = source_key(source)?;
         let lock = lock_state(&path)?;
-        let state: DailyState = load_versioned(&path, STATE_VERSION)?;
+        let state: DailyState = load_state(&path)?;
         let data = state.get(&source);
         Ok(Self {
             path,
@@ -133,7 +109,7 @@ impl Rotation {
     /// Write the counter and recent list together.
     pub fn save(&mut self) -> Result<()> {
         self.state.set(&self.source, self.data.clone());
-        save_versioned(&self.path, STATE_VERSION, &self.state)
+        save_state(&self.path, &self.state)
     }
 }
 
@@ -156,25 +132,24 @@ mod tests {
     fn count_resets_on_a_new_date() {
         let path = test_path("reset");
         fs::create_dir_all(path.parent().expect("parent")).expect("directory");
-        let text = "{\"version\":1,\"date\":\"2026-11-29\",\"count\":3}\n";
+        let text = "{\"sources\":{\"embedded\":{\"date\":\"2026-11-29\",\"count\":3}}}\n";
         fs::write(&path, text).expect("fixture");
         let mut rotation = Rotation::from_path(path.clone(), None).expect("state should load");
         assert_eq!(rotation.advance("2026-11-29"), 4);
         assert_eq!(rotation.advance("2026-11-30"), 1);
         rotation.save().expect("save");
-        assert!(
-            !fs::read_to_string(&path)
-                .expect("state")
-                .contains("sources")
-        );
         cleanup(&path);
     }
 
     #[test]
-    fn state_without_recent_field_loads_and_remember_trims() {
+    fn missing_recent_field_loads_and_remember_trims() {
         let path = test_path("migration");
         fs::create_dir_all(path.parent().expect("parent")).expect("directory");
-        fs::write(&path, "{\"version\":1,\"date\":\"2026-11-29\",\"count\":1}").expect("fixture");
+        fs::write(
+            &path,
+            "{\"sources\":{\"embedded\":{\"date\":\"2026-11-29\",\"count\":1}}}",
+        )
+        .expect("fixture");
         let mut rotation = Rotation::from_path(path.clone(), None).expect("state should load");
         assert_eq!(rotation.recent(), Vec::<String>::new());
         for index in 0..12 {
@@ -190,13 +165,13 @@ mod tests {
     }
 
     #[test]
-    fn sources_rotate_separately_and_embedded_shape_is_kept() {
+    fn sources_rotate_separately() {
         let path = test_path("sources");
         let dir = path.parent().expect("parent").to_path_buf();
         fs::create_dir_all(&dir).expect("directory");
         fs::write(
             &path,
-            "{\"version\":1,\"date\":\"2026-12-01\",\"count\":2,\"recent\":[\"refran-001\"]}\n",
+            "{\"sources\":{\"embedded\":{\"date\":\"2026-12-01\",\"count\":2,\"recent\":[\"refran-001\"]}}}\n",
         )
         .expect("fixture");
         let custom = dir.join("custom.jsonl");
@@ -219,19 +194,17 @@ mod tests {
         embedded.save().expect("save");
 
         let text = fs::read_to_string(&path).expect("state");
-        assert!(
-            text.starts_with("{\n  \"version\": 1,\n  \"date\": \"2026-12-01\",\n  \"count\": 4")
-        );
-        assert!(text.contains("\"sources\""));
+        assert!(text.contains("\"embedded\""));
+        assert!(text.contains("\"count\": 4"));
         drop(embedded);
         cleanup(&path);
     }
 
     #[test]
-    fn load_rejects_unknown_version() {
+    fn an_old_shape_is_rejected() {
         let path = test_path("version");
         fs::create_dir_all(path.parent().expect("parent")).expect("directory");
-        fs::write(&path, "{\"version\":9,\"date\":\"\",\"count\":0}").expect("fixture");
+        fs::write(&path, "{\"version\":1,\"date\":\"\",\"count\":0}").expect("fixture");
         assert!(Rotation::from_path(path.clone(), None).is_err());
         cleanup(&path);
     }

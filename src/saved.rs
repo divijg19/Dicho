@@ -7,28 +7,13 @@ use std::path::{Path, PathBuf};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
-use crate::storage::{data_dir, load_versioned, lock_state, save_versioned, source_key};
-
-const STATE_VERSION: u32 = 1;
+use crate::storage::{data_dir, load_state, lock_state, save_state, source_key};
 
 #[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct SavedData {
-    /// Ids saved before entries were tied to a content source.
-    #[serde(default)]
-    ids: Vec<String>,
     /// Saved ids per content source key.
-    #[serde(default)]
     sources: BTreeMap<String, Vec<String>>,
-}
-
-impl SavedData {
-    fn ids_for(&self, key: &str) -> Vec<String> {
-        self.ids
-            .iter()
-            .chain(self.sources.get(key).into_iter().flatten())
-            .cloned()
-            .collect()
-    }
 }
 
 pub struct Store {
@@ -52,53 +37,52 @@ impl Store {
 
     /// Every saved id, whatever its source.
     pub fn load(&self) -> Result<Vec<String>> {
-        let data: SavedData = load_versioned(&self.path, STATE_VERSION)?;
-        let ids: Vec<String> = data
-            .ids
-            .iter()
-            .chain(data.sources.values().flatten())
-            .cloned()
-            .collect();
-        Ok(dedup(ids))
+        let data: SavedData = load_state(&self.path)?;
+        Ok(dedup(data.sources.into_values().flatten().collect()))
     }
 
-    /// Saved ids for one source, plus unqualified legacy ids.
+    /// Saved ids for one source.
     pub fn load_for(&self, source: Option<&Path>) -> Result<Vec<String>> {
-        let data: SavedData = load_versioned(&self.path, STATE_VERSION)?;
-        Ok(dedup(data.ids_for(&source_key(source)?)))
+        let data: SavedData = load_state(&self.path)?;
+        let key = source_key(source)?;
+        Ok(dedup(data.sources.get(&key).cloned().unwrap_or_default()))
     }
 
     /// Save an id for one source, reporting whether it was new.
     pub fn add(&self, source: Option<&Path>, id: &str) -> Result<bool> {
         let _lock = self.lock()?;
-        let mut data: SavedData = load_versioned(&self.path, STATE_VERSION)?;
+        let mut data: SavedData = load_state(&self.path)?;
         let key = source_key(source)?;
-        if data.ids_for(&key).iter().any(|saved| saved == id) {
+        if data
+            .sources
+            .get(&key)
+            .is_some_and(|ids| ids.iter().any(|saved| saved == id))
+        {
             return Ok(false);
         }
         data.sources.entry(key).or_default().push(id.to_owned());
-        save_versioned(&self.path, STATE_VERSION, &data)?;
+        save_state(&self.path, &data)?;
         Ok(true)
     }
 
-    /// Remove an id from one source and the legacy list, reporting whether anything changed.
+    /// Remove an id from one source, reporting whether anything changed.
     pub fn remove(&self, source: Option<&Path>, id: &str) -> Result<bool> {
         let _lock = self.lock()?;
-        let mut data: SavedData = load_versioned(&self.path, STATE_VERSION)?;
-        let before = data.ids.len() + data.sources.values().flatten().count();
-        data.ids.retain(|saved| saved != id);
+        let mut data: SavedData = load_state(&self.path)?;
         let key = source_key(source)?;
-        if let Some(ids) = data.sources.get_mut(&key) {
-            ids.retain(|saved| saved != id);
-            if ids.is_empty() {
-                data.sources.remove(&key);
-            }
+        let Some(ids) = data.sources.get_mut(&key) else {
+            return Ok(false);
+        };
+        let before = ids.len();
+        ids.retain(|saved| saved != id);
+        let removed = before - ids.len();
+        if ids.is_empty() {
+            data.sources.remove(&key);
         }
-        let after = data.ids.len() + data.sources.values().flatten().count();
-        if before == after {
+        if removed == 0 {
             return Ok(false);
         }
-        save_versioned(&self.path, STATE_VERSION, &data)?;
+        save_state(&self.path, &data)?;
         Ok(true)
     }
 }
@@ -163,7 +147,6 @@ mod tests {
         store.remove(Some(&first), "shared").expect("remove first");
         assert_eq!(store.load_for(Some(&first)).unwrap(), Vec::<String>::new());
         assert_eq!(store.load_for(Some(&second)).unwrap(), ["shared"]);
-        // Legacy unqualified ids stay visible for every source.
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -174,21 +157,6 @@ mod tests {
             store.load().expect("load should succeed"),
             Vec::<String>::new()
         );
-    }
-
-    #[test]
-    fn legacy_ids_are_kept_and_shared() {
-        let dir = test_dir("legacy");
-        fs::create_dir_all(&dir).ok();
-        let path = dir.join("saved.json");
-        fs::write(&path, "{\"version\":1,\"ids\":[\"refran-001\"]}").ok();
-        let store = Store::new(path);
-        let source = dir.join("collection.jsonl");
-        fs::write(&source, "").ok();
-        assert_eq!(store.load_for(Some(&source)).unwrap(), ["refran-001"]);
-        assert!(store.add(Some(&source), "refran-002").unwrap());
-        assert_eq!(store.load().unwrap(), ["refran-001", "refran-002"]);
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

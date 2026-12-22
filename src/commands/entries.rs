@@ -160,16 +160,6 @@ pub(super) fn run(
                 terminal.line(&format!("Already saved {id}."))?;
             }
         }
-        // `dicho saved` is the old spelling of `dicho browse --saved`.
-        Command::Saved => list_entries(
-            entries,
-            &Filters::default(),
-            true,
-            Sort::Id,
-            &Paging::default(),
-            source,
-            terminal,
-        )?,
         Command::History { .. }
         | Command::Unsave { .. }
         | Command::Lesson { .. }

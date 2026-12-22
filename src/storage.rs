@@ -2,9 +2,9 @@ use std::fmt::Write as _;
 use std::fs::{self, File, OpenOptions};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
+use serde::Serialize;
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
 
 /// Resolve the data directory from a project override, XDG, or the home directory.
 pub fn data_dir() -> Result<PathBuf> {
@@ -84,22 +84,6 @@ pub fn lock_state(path: &Path) -> Result<File> {
     Ok(file)
 }
 
-/// A versioned JSON envelope. The version stays a sibling of the stored data
-/// so existing files keep their original shape.
-#[derive(Deserialize)]
-struct Envelope<T> {
-    version: u32,
-    #[serde(flatten)]
-    data: T,
-}
-
-#[derive(Serialize)]
-struct EnvelopeRef<'a, T: Serialize> {
-    version: u32,
-    #[serde(flatten)]
-    data: &'a T,
-}
-
 /// Write a local state file atomically through a temporary file and rename.
 pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
     let parent = path
@@ -116,8 +100,11 @@ pub fn write_atomic(path: &Path, text: &str) -> Result<()> {
     Ok(())
 }
 
-/// Load versioned state, returning its default when the file does not exist.
-pub fn load_versioned<T>(path: &Path, version: u32) -> Result<T>
+/// Load state, returning its default when the file does not exist.
+///
+/// State types deny unknown fields, so a file from an older shape fails with
+/// a clear parse error instead of being read partially.
+pub fn load_state<T>(path: &Path) -> Result<T>
 where
     T: DeserializeOwned + Default,
 {
@@ -126,25 +113,15 @@ where
     }
     let text =
         fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
-    let envelope: Envelope<T> = serde_json::from_str(&text)
-        .with_context(|| format!("invalid state data in {}", path.display()))?;
-    if envelope.version != version {
-        bail!(
-            "unsupported state version {} in {}",
-            envelope.version,
-            path.display()
-        );
-    }
-    Ok(envelope.data)
+    serde_json::from_str(&text).with_context(|| format!("invalid state data in {}", path.display()))
 }
 
-/// Write versioned state atomically.
-pub fn save_versioned<T>(path: &Path, version: u32, data: &T) -> Result<()>
+/// Write state atomically.
+pub fn save_state<T>(path: &Path, data: &T) -> Result<()>
 where
     T: Serialize,
 {
-    let envelope = EnvelopeRef { version, data };
-    let text = serde_json::to_string_pretty(&envelope)?;
+    let text = serde_json::to_string_pretty(data)?;
     write_atomic(path, &format!("{text}\n"))
 }
 
@@ -157,19 +134,26 @@ mod tests {
     }
 
     #[test]
-    fn versioned_state_migrates_missing_optional_fields() {
-        #[derive(Debug, Default, Deserialize)]
-        struct Sample {
-            #[serde(default)]
-            note: String,
-        }
+    fn missing_state_loads_as_default() {
+        let dir = test_dir("missing");
+        let path = dir.join("state.json");
+        let state: Vec<String> = load_state(&path).expect("missing file should default");
+        assert_eq!(state, [] as [String; 0]);
+        fs::remove_dir_all(&dir).ok();
+    }
 
-        let dir = test_dir("migration");
+    #[test]
+    fn an_old_version_envelope_is_rejected() {
+        #[derive(Debug, Default, serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Sample {}
+
+        let dir = test_dir("envelope");
         let path = dir.join("state.json");
         fs::create_dir_all(&dir).expect("directory should be created");
         fs::write(&path, "{\"version\":1}").expect("fixture should be written");
-        let state: Sample = load_versioned(&path, 1).expect("state should load");
-        assert_eq!(state.note, "");
+        let error = load_state::<Sample>(&path).expect_err("old envelope should be rejected");
+        assert!(format!("{error:#}").contains("unknown field"));
         fs::remove_dir_all(&dir).ok();
     }
 }

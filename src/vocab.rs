@@ -7,9 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::id::stable_id;
 use crate::search::fold;
-use crate::storage::{data_dir, load_versioned, lock_state, save_versioned};
-
-const STATE_VERSION: u32 = 1;
+use crate::storage::{data_dir, load_state, lock_state, save_state};
 
 /// A curated entry association tied to its content source.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,9 +23,7 @@ pub struct VocabItem {
     pub meaning: String,
     pub example: Option<String>,
     pub notes: Option<String>,
-    /// Links saved before entries were tied to a content source.
-    pub entry_ids: Vec<String>,
-    /// Links qualified by content source.
+    /// Curated entries this item is linked to.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub entry_links: Vec<EntryLink>,
     pub saved: bool,
@@ -40,7 +36,6 @@ impl VocabItem {
         meaning: String,
         example: Option<String>,
         notes: Option<String>,
-        entry_ids: Vec<String>,
         created_at: String,
     ) -> Self {
         let identity = format!("{}|{}", fold(&term), fold(&meaning));
@@ -50,7 +45,6 @@ impl VocabItem {
             meaning,
             example,
             notes,
-            entry_ids,
             entry_links: Vec::new(),
             saved: false,
             created_at,
@@ -59,10 +53,7 @@ impl VocabItem {
 
     /// Every linked entry id, whatever its source.
     pub fn linked_ids(&self) -> impl Iterator<Item = &str> {
-        self.entry_ids
-            .iter()
-            .map(String::as_str)
-            .chain(self.entry_links.iter().map(|link| link.id.as_str()))
+        self.entry_links.iter().map(|link| link.id.as_str())
     }
 
     /// Whether this item links the entry from any source.
@@ -72,6 +63,7 @@ impl VocabItem {
 }
 
 #[derive(Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct VocabData {
     items: Vec<VocabItem>,
 }
@@ -95,7 +87,7 @@ impl VocabStore {
     }
 
     pub fn load(&self) -> Result<Vec<VocabItem>> {
-        let data: VocabData = load_versioned(&self.path, STATE_VERSION)?;
+        let data: VocabData = load_state(&self.path)?;
         let mut seen = HashSet::new();
         Ok(data
             .items
@@ -105,9 +97,8 @@ impl VocabStore {
     }
 
     pub fn save(&self, items: &[VocabItem]) -> Result<()> {
-        save_versioned(
+        save_state(
             &self.path,
-            STATE_VERSION,
             &VocabData {
                 items: items.to_vec(),
             },
@@ -150,9 +141,6 @@ pub fn detail_lines(item: &VocabItem) -> Vec<String> {
     if let Some(notes) = &item.notes {
         lines.push(format!("  Notes: {notes}"));
     }
-    if !item.entry_ids.is_empty() {
-        lines.push(format!("  Entries: {}", item.entry_ids.join(", ")));
-    }
     for link in &item.entry_links {
         lines.push(format!(
             "  Entry: {} ({})",
@@ -171,14 +159,18 @@ mod tests {
     use std::fs;
 
     fn item() -> VocabItem {
-        VocabItem::new(
+        let mut item = VocabItem::new(
             "Ábarca".to_owned(),
             "grasps".to_owned(),
             None,
             None,
-            vec!["refran-010".to_owned()],
             "2026-11-28T10:00:00Z".to_owned(),
-        )
+        );
+        item.entry_links.push(EntryLink {
+            source: "embedded".to_owned(),
+            id: "refran-010".to_owned(),
+        });
+        item
     }
 
     #[test]
@@ -189,7 +181,6 @@ mod tests {
             "grasps".to_owned(),
             None,
             None,
-            vec![],
             "t".to_owned(),
         );
         assert_eq!(item().id, same.id);
@@ -198,7 +189,6 @@ mod tests {
             "overreach".to_owned(),
             None,
             None,
-            vec![],
             "t".to_owned(),
         );
         assert_ne!(item().id, other_sense.id);
@@ -224,7 +214,7 @@ mod tests {
     }
 
     #[test]
-    fn load_rejects_unknown_version() {
+    fn an_old_shape_is_rejected() {
         let directory =
             std::env::temp_dir().join(format!("dicho-vocab-version-{}", std::process::id()));
         let path = directory.join("vocabulary.json");

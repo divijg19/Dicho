@@ -9,9 +9,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::cli::Direction;
 use crate::lesson_state::{LessonMode, Outcome};
-use crate::storage::{load_versioned, lock_state, save_versioned, source_key};
+use crate::storage::{load_state, lock_state, save_state, source_key};
 
-const STATE_VERSION: u32 = 1;
 /// Days until a card is due again, indexed by level minus one.
 const INTERVALS: [u32; 5] = [1, 2, 4, 7, 14];
 
@@ -29,6 +28,7 @@ pub struct Card {
 }
 
 #[derive(Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ReviewData {
     #[serde(default)]
     items: BTreeMap<String, Card>,
@@ -54,7 +54,7 @@ impl ReviewStore {
 
     /// Every card for this source.
     pub fn cards(&self) -> Result<Vec<(String, LessonMode, Card)>> {
-        let data: ReviewData = load_versioned(&self.path, STATE_VERSION)?;
+        let data: ReviewData = load_state(&self.path)?;
         let prefix = format!("{}|", self.source);
         Ok(data
             .items
@@ -92,7 +92,7 @@ impl ReviewStore {
         date: &str,
     ) -> Result<Card> {
         let _lock = self.lock()?;
-        let mut state: ReviewData = load_versioned(&self.path, STATE_VERSION)?;
+        let mut state: ReviewData = load_state(&self.path)?;
         let key = self.key(entry_id, activity);
         let previous = state.items.get(&key).cloned().unwrap_or(Card {
             level: 0,
@@ -116,7 +116,7 @@ impl ReviewStore {
             direction: previous.direction,
         };
         state.items.insert(key, card.clone());
-        save_versioned(&self.path, STATE_VERSION, &state)?;
+        save_state(&self.path, &state)?;
         Ok(card)
     }
 
@@ -124,7 +124,7 @@ impl ReviewStore {
     /// many were removed.
     pub fn forget(&self, entry_id: &str, activity: Option<LessonMode>) -> Result<usize> {
         let _lock = self.lock()?;
-        let mut state: ReviewData = load_versioned(&self.path, STATE_VERSION)?;
+        let mut state: ReviewData = load_state(&self.path)?;
         let prefix = format!("{}|{entry_id}|", self.source);
         let before = state.items.len();
         state.items.retain(|key, _| {
@@ -133,7 +133,7 @@ impl ReviewStore {
         });
         let removed = before - state.items.len();
         if removed > 0 {
-            save_versioned(&self.path, STATE_VERSION, &state)?;
+            save_state(&self.path, &state)?;
         }
         Ok(removed)
     }

@@ -90,14 +90,7 @@ pub fn run(
                     id,
                 })
                 .collect();
-            let item = vocab::VocabItem::new(
-                term,
-                meaning,
-                example,
-                notes,
-                Vec::new(),
-                daily::timestamp()?,
-            );
+            let item = vocab::VocabItem::new(term, meaning, example, notes, daily::timestamp()?);
             if let Some(position) = items.iter().position(|existing| existing.id == item.id) {
                 let mut changed = false;
                 for link in links {
@@ -259,9 +252,6 @@ pub fn run(
                 }
             }
             items[position]
-                .entry_ids
-                .retain(|entry_id| !remove_entries.contains(entry_id));
-            items[position]
                 .entry_links
                 .retain(|link| !remove_entries.contains(&link.id));
             store.save(&items)?;
@@ -284,12 +274,6 @@ pub fn run(
             } else {
                 store.save(&items)?;
                 terminal.line(&format!("Cleaned {removed} stale references."))?;
-            }
-            let legacy: usize = items.iter().map(|item| item.entry_ids.len()).sum();
-            if legacy > 0 {
-                terminal.line(&format!(
-                    "{legacy} unqualified references are kept; remove one with 'dicho vocab edit <id> --remove-entry <entry>'."
-                ))?;
             }
         }
         VocabCommand::Remove { id } => {

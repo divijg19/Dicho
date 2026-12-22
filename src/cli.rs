@@ -348,15 +348,10 @@ pub enum Command {
     /// Suggest what to do next
     Next,
     /// Show today's entry without a prompt
-    #[command(
-        alias = "repeat",
-        after_help = "Shorthand: 'dicho repeat' shows today's entry again."
-    )]
     Daily,
     /// Show a random entry
     Random,
     /// List entries in compact form
-    #[command(after_help = "Shorthand: 'dicho saved' lists only saved entries.")]
     Browse {
         /// Only entries saved with 'dicho save', in collection order
         #[arg(long)]
@@ -424,9 +419,6 @@ pub enum Command {
         /// Stable entry identifier
         id: String,
     },
-    /// List entries saved with 'dicho save'
-    #[command(hide = true)]
-    Saved,
     /// Show recent learning events
     #[command(after_help = "With --source <path>, only events from that collection are shown.")]
     History {
@@ -489,11 +481,9 @@ mod tests {
             "lesson",
             "daily",
             "random",
-            "repeat",
             "browse",
             "categories",
             "tags",
-            "saved",
             "history",
         ] {
             let cli = Cli::try_parse_from(["dicho", name])

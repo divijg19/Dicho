@@ -161,46 +161,32 @@ impl Outcome {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Lesson {
     pub entry_id: String,
     pub mode: LessonMode,
     pub completed: bool,
-    #[serde(default)]
     pub(super) activities: Vec<LessonMode>,
     /// Number of activities finished in the main pass.
-    #[serde(default)]
     pub(super) position: usize,
     /// Outcome for each finished activity, aligned with `position`.
-    #[serde(default)]
     pub(super) outcomes: Vec<Outcome>,
     /// Whether missed activities have been replayed.
-    #[serde(default)]
     pub(super) replayed: bool,
     /// Outcomes of Repaso activities completed so far.
-    #[serde(default)]
     pub(super) replay_outcomes: Vec<Outcome>,
     /// Theme used when this mixed session was composed.
-    #[serde(default)]
     pub(super) theme: LessonTheme,
     /// Prompt language chosen when the lesson started.
-    #[serde(default)]
     pub(super) direction: Direction,
     /// Entries available to the lesson, so a resume keeps the same pool.
-    #[serde(default)]
     pub(super) pool_ids: Vec<String>,
 }
 
 impl Lesson {
     /// Activities in this lesson. Older single-activity records have none stored.
     pub fn plan(&self) -> Vec<LessonMode> {
-        if !self.activities.is_empty() {
-            return self.activities.clone();
-        }
-        if self.mode == LessonMode::Mixed {
-            vec![LessonMode::Read]
-        } else {
-            vec![self.mode]
-        }
+        self.activities.clone()
     }
 
     pub fn position(&self) -> usize {
