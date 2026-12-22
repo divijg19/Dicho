@@ -1,3 +1,5 @@
+//! Discovery, encounters, entry details and saved-entry commands.
+
 use std::path::Path;
 
 use anyhow::{Result, anyhow};

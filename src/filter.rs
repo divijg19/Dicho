@@ -1,3 +1,5 @@
+//! Browse filters and their query struct.
+
 use anyhow::{Result, bail};
 use clap::Args;
 

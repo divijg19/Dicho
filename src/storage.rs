@@ -1,3 +1,5 @@
+//! XDG paths, source keys, locks and atomic state files.
+
 use std::fmt::Write as _;
 use std::fs::{self, File, OpenOptions};
 use std::path::{Path, PathBuf};

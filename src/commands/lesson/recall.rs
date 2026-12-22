@@ -1,3 +1,5 @@
+//! Translate from memory.
+
 use super::*;
 
 pub(super) fn recall(

@@ -1,3 +1,5 @@
+//! Encounter rotation state per content source.
+
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::path::{Path, PathBuf};

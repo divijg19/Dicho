@@ -1,3 +1,5 @@
+//! Pair Spanish entries with their translations.
+
 use super::choice::translation_key;
 use super::*;
 

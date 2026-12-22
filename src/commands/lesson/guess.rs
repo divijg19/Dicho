@@ -1,3 +1,5 @@
+//! Letter-by-letter word guessing.
+
 use super::*;
 use unicode_normalization::UnicodeNormalization;
 

@@ -1,3 +1,5 @@
+//! Practise restoring written accents in context.
+
 use anyhow::Result;
 
 use crate::content::Entry;

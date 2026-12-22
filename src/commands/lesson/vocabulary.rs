@@ -1,3 +1,5 @@
+//! Featured-term meaning recall, shared with personal practice.
+
 use super::*;
 
 pub(super) fn vocabulary(entry: &Entry, terminal: &mut Terminal) -> Result<Option<Outcome>> {

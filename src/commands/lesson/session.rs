@@ -1,3 +1,5 @@
+//! Lesson sessions, review, status and summaries.
+
 use std::fmt::Write as _;
 
 use super::*;

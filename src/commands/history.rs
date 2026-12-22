@@ -1,3 +1,5 @@
+//! The history command and its filters.
+
 use std::path::Path;
 
 use anyhow::{Result, anyhow};

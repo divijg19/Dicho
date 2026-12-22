@@ -1,3 +1,5 @@
+//! Compact listings for entries, categories and tags, plus related ranking.
+
 use std::collections::BTreeMap;
 
 use crate::content::Entry;

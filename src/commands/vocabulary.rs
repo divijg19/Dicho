@@ -1,3 +1,5 @@
+//! Personal vocabulary commands and practice.
+
 use std::path::Path;
 
 use anyhow::{Result, anyhow, bail};

@@ -1,3 +1,5 @@
+//! Deterministic daily selection and UTC date helpers.
+
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};

@@ -1,3 +1,5 @@
+//! Entry, detail and vocabulary rendering.
+
 use anyhow::Result;
 
 use crate::content::Entry;

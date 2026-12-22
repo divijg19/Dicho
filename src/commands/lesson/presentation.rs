@@ -1,3 +1,5 @@
+//! Activity labels and shared prompt helpers.
+
 use super::*;
 
 /// Spanish-first name for an activity, with a short English cue.
