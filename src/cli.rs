@@ -316,6 +316,15 @@ pub enum Command {
         #[arg(long, value_enum, help_heading = "Decks")]
         from: Option<Deck>,
     },
+    /// Practise restoring written accents in context
+    Accent {
+        /// Practise words from this entry
+        #[arg(long, value_name = "ID")]
+        entry: Option<String>,
+        /// Practise at most this many words
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+    },
     /// Show today's entry without a prompt
     #[command(
         alias = "repeat",

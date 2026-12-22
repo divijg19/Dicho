@@ -1,3 +1,4 @@
+mod accent;
 mod analyze;
 mod entries;
 mod lesson;
@@ -106,6 +107,9 @@ pub fn run(
             load,
             terminal,
         ),
+        Some(Command::Accent { entry, limit }) => {
+            accent::run(&load()?, entry.as_deref(), limit, terminal)
+        }
         Some(Command::Analyze { text }) => {
             // Only a single token can be an entry id; free text needs no collection.
             let collection = if text.len() == 1 { load()? } else { Vec::new() };

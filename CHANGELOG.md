@@ -616,4 +616,9 @@
 - Assign a part of speech to all 195 vocabulary records and a gender to every noun.
 - Keep the grammar optional so older and custom collections still load.
 
+## v0.7.3: Practise written accents
+
+- Add `dicho accent` with `--entry` and `--limit`: restore the accent of a word shown in its sentence.
+- Offer progressive hints (syllables, stress, accent position), score hinted answers separately, and skip words on Enter.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
