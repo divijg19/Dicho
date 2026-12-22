@@ -1165,6 +1165,26 @@ fn next_suggests_the_lesson_first() {
         .success()
         .stdout(predicate::str::contains("Next: 'dicho lesson'"))
         .stdout(predicate::str::contains("has not started"));
+    let source = dir.join("collection.jsonl");
+    write_source(&source, "next-entry");
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["lesson", "--source"])
+        .arg(&source)
+        .args(["--mode", "recall"])
+        .write_stdin("wrong\nx\n")
+        .assert()
+        .success();
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["next", "--source"])
+        .arg(&source)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(
+            "dicho lesson --practice --entry next-entry --mode recall",
+        ))
+        .stdout(predicate::str::contains("was not answered independently"));
     fs::remove_dir_all(dir).ok();
 }
 

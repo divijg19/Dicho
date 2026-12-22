@@ -669,4 +669,9 @@
 - Add `dicho next`: one suggested command with its reason, from lesson state, due reviews and personal material.
 - Keep the recommendation logic pure and unit tested, with the lesson first.
 
+## v0.9.1: Point next at weak work
+
+- Suggest a ready-to-run practice command for the newest weak activity, with its mode.
+- Keep the order: lesson, due reviews, weak activity, personal material, then an encounter.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
