@@ -38,6 +38,25 @@ VALID_PARTS_OF_SPEECH = frozenset(
     }
 )
 VALID_GENDERS = frozenset({"masculine", "feminine", "common"})
+VALID_TENSES = frozenset(
+    {
+        "infinitive",
+        "gerund",
+        "participle",
+        "present",
+        "preterite",
+        "imperfect",
+        "future",
+        "conditional",
+        "present_subjunctive",
+        "imperfect_subjunctive",
+        "future_subjunctive",
+        "imperative",
+    }
+)
+NON_PERSONAL_TENSES = frozenset({"infinitive", "gerund", "participle"})
+VALID_PERSONS = frozenset({"first", "second", "third"})
+VALID_NUMBERS = frozenset({"singular", "plural"})
 REQUIRED_FIELDS = (
     "id",
     "es",
@@ -203,6 +222,24 @@ def validate_text(text: str, source: str = "<text>") -> Report:
                     _error(report, line_number, entry_id, "invalid_vocabulary", f"unknown gender {gender!r}")
                 if gender is not None and part_of_speech != "noun":
                     _error(report, line_number, entry_id, "invalid_vocabulary", "gender is only valid for nouns")
+                tense = item.get("tense")
+                person = item.get("person")
+                number = item.get("number")
+                if tense is not None and tense not in VALID_TENSES:
+                    _error(report, line_number, entry_id, "invalid_vocabulary", f"unknown tense {tense!r}")
+                if person is not None and person not in VALID_PERSONS:
+                    _error(report, line_number, entry_id, "invalid_vocabulary", f"unknown person {person!r}")
+                if number is not None and number not in VALID_NUMBERS:
+                    _error(report, line_number, entry_id, "invalid_vocabulary", f"unknown number {number!r}")
+                if (tense or person or number) and part_of_speech != "verb":
+                    _error(report, line_number, entry_id, "invalid_vocabulary", "conjugation is only valid for verbs")
+                if person or number:
+                    if tense is None:
+                        _error(report, line_number, entry_id, "invalid_vocabulary", "person and number need a tense")
+                    elif tense in NON_PERSONAL_TENSES:
+                        _error(report, line_number, entry_id, "invalid_vocabulary", f"{tense} has no person or number")
+                    elif person is None or number is None:
+                        _error(report, line_number, entry_id, "invalid_vocabulary", "personal tenses need both person and number")
 
         tags = entry.get("tags", [])
         if not isinstance(tags, list):

@@ -21,7 +21,10 @@
           ],
           "lemma": "valer",
           "meaning": "it is worth",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "vale"
         }
       ]
@@ -103,11 +106,13 @@
         {
           "meaning": "to prevent",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "prevenir"
         },
         {
           "meaning": "to cure",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "curar"
         }
       ]
@@ -158,13 +163,19 @@
         {
           "lemma": "arriesgar",
           "meaning": "risks",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "arriesga"
         },
         {
           "lemma": "ganar",
           "meaning": "wins",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "gana"
         }
       ]
@@ -266,13 +277,19 @@
         {
           "lemma": "abarcar",
           "meaning": "grasps",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "abarca"
         },
         {
           "lemma": "apretar",
           "meaning": "squeezes",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "aprieta"
         }
       ]
@@ -387,7 +404,10 @@
         {
           "lemma": "obligar",
           "meaning": "compels",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "obliga"
         }
       ]
@@ -421,6 +441,7 @@
           "lemma": "volar",
           "meaning": "flying",
           "part_of_speech": "verb",
+          "tense": "gerund",
           "term": "volando"
         }
       ]
@@ -441,7 +462,10 @@
         {
           "lemma": "juzgar",
           "meaning": "you judge",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present_subjunctive",
           "term": "juzgues"
         },
         {
@@ -468,13 +492,19 @@
         {
           "lemma": "andar",
           "meaning": "you walk",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present",
           "term": "andas"
         },
         {
           "lemma": "ser",
           "meaning": "you are",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present",
           "term": "eres"
         }
       ]
@@ -495,13 +525,19 @@
         {
           "lemma": "hablar",
           "meaning": "speaks",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "habla"
         },
         {
           "lemma": "errar",
           "meaning": "errs",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "yerra"
         }
       ]
@@ -522,13 +558,19 @@
         {
           "lemma": "madrugar",
           "meaning": "rises early",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "madruga"
         },
         {
           "lemma": "ayudar",
           "meaning": "helps",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "ayuda"
         }
       ]
@@ -630,13 +672,19 @@
         {
           "lemma": "ir",
           "meaning": "you go",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "future_subjunctive",
           "term": "fueres"
         },
         {
           "lemma": "ver",
           "meaning": "you see",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "future_subjunctive",
           "term": "vieres"
         }
       ]
@@ -689,6 +737,7 @@
         {
           "meaning": "to hear",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "oír"
         }
       ]
@@ -709,7 +758,10 @@
         {
           "lemma": "sembrar",
           "meaning": "sows",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "siembra"
         },
         {
@@ -736,7 +788,10 @@
         {
           "lemma": "ayudar",
           "meaning": "help",
+          "number": "plural",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "ayudan"
         }
       ]
@@ -763,7 +818,10 @@
         {
           "lemma": "sacar",
           "meaning": "takes out",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "saca"
         }
       ]
@@ -873,7 +931,10 @@
         {
           "lemma": "brotar",
           "meaning": "springs forth",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "brota"
         }
       ]
@@ -895,6 +956,7 @@
           "lemma": "rogar",
           "meaning": "praying",
           "part_of_speech": "verb",
+          "tense": "gerund",
           "term": "rogando"
         },
         {
@@ -927,7 +989,10 @@
         {
           "lemma": "pegar",
           "meaning": "sticks",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "pega"
         }
       ]
@@ -1007,6 +1072,7 @@
         {
           "meaning": "to see",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "ver"
         }
       ]
@@ -1069,7 +1135,10 @@
         {
           "lemma": "coger",
           "meaning": "gathers",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "coge"
         }
       ]
@@ -1117,7 +1186,10 @@
         {
           "lemma": "preocuparse",
           "meaning": "worry",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present_subjunctive",
           "term": "preocupes"
         }
       ]
@@ -1215,6 +1287,7 @@
         {
           "meaning": "to see you",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "verte"
         }
       ]
@@ -1236,7 +1309,10 @@
         {
           "lemma": "pasar",
           "meaning": "happens",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "pasa"
         },
         {
@@ -1270,7 +1346,10 @@
         {
           "lemma": "elegir",
           "meaning": "choose",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "elige"
         }
       ]
@@ -1292,6 +1371,7 @@
           "lemma": "llover",
           "meaning": "raining",
           "part_of_speech": "verb",
+          "tense": "gerund",
           "term": "lloviendo"
         }
       ]
@@ -1313,7 +1393,10 @@
         {
           "lemma": "doler",
           "meaning": "hurts",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "duele"
         },
         {
@@ -1415,7 +1498,10 @@
         {
           "lemma": "ir",
           "meaning": "goes",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "va"
         }
       ]
@@ -1458,7 +1544,10 @@
         {
           "lemma": "olvidar",
           "meaning": "forgot",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "preterite",
           "term": "olvidó"
         },
         {
@@ -1512,12 +1601,16 @@
         {
           "lemma": "gustar",
           "meaning": "would like",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "conditional",
           "term": "gustaría"
         },
         {
           "meaning": "to practise",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "practicar"
         }
       ]
@@ -1540,7 +1633,10 @@
           "lemma": "estar",
           "meaning": "you are",
           "note": "Informal form of estar.",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present",
           "term": "estás"
         }
       ]
@@ -1562,7 +1658,10 @@
         {
           "lemma": "llamarse",
           "meaning": "I am called",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "llamo"
         }
       ]
@@ -1591,6 +1690,7 @@
           "lemma": "conocer",
           "meaning": "to meet you",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "conocerte"
         }
       ]
@@ -1617,7 +1717,10 @@
         {
           "lemma": "ser",
           "meaning": "you are",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present",
           "term": "eres"
         }
       ]
@@ -1639,7 +1742,10 @@
         {
           "lemma": "hablar",
           "meaning": "I speak",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "hablo"
         }
       ]
@@ -1666,7 +1772,10 @@
         {
           "lemma": "ver",
           "meaning": "we see",
+          "number": "plural",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "vemos"
         }
       ]
@@ -1694,6 +1803,7 @@
         {
           "meaning": "to help",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "ayudar"
         }
       ]
@@ -1716,7 +1826,10 @@
           "lemma": "disculpar",
           "meaning": "excuse me",
           "note": "Formal form of disculpar.",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "imperative",
           "term": "disculpe"
         },
         {
@@ -1744,7 +1857,10 @@
         {
           "lemma": "traer",
           "meaning": "brings",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "trae"
         },
         {
@@ -1774,6 +1890,7 @@
           "meaning": "to repeat it",
           "note": "Repetir plus lo.",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "repetirlo"
         },
         {
@@ -1800,7 +1917,10 @@
         {
           "lemma": "entender",
           "meaning": "I understand",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "entiendo"
         },
         {
@@ -1856,7 +1976,10 @@
         {
           "lemma": "llegar",
           "meaning": "I arrive",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "llego"
         },
         {
@@ -1884,7 +2007,10 @@
         {
           "lemma": "girar",
           "meaning": "turn",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "imperative",
           "term": "gira"
         },
         {
@@ -1924,6 +2050,7 @@
           "lemma": "andar",
           "meaning": "walking",
           "part_of_speech": "verb",
+          "tense": "gerund",
           "term": "andando"
         }
       ]
@@ -1987,7 +2114,10 @@
         {
           "lemma": "salir",
           "meaning": "leaves",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "sale"
         },
         {
@@ -2078,7 +2208,10 @@
         {
           "lemma": "costar",
           "meaning": "costs",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "cuesta"
         }
       ]
@@ -2101,7 +2234,10 @@
           "lemma": "tener",
           "meaning": "you have",
           "note": "Formal plural of tener.",
+          "number": "plural",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "tienen"
         },
         {
@@ -2156,6 +2292,7 @@
         {
           "meaning": "to send",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "enviar"
         },
         {
@@ -2184,7 +2321,10 @@
           "lemma": "tener",
           "meaning": "you have",
           "note": "Subjunctive of tener.",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present_subjunctive",
           "term": "tengas"
         },
         {
@@ -2213,7 +2353,10 @@
           "lemma": "hacer",
           "meaning": "makes",
           "note": "Used for weather.",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "hace"
         },
         {
@@ -2247,7 +2390,10 @@
         {
           "lemma": "leer",
           "meaning": "reads",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "lee"
         }
       ]
@@ -2270,7 +2416,10 @@
         {
           "lemma": "levantarse",
           "meaning": "I get up",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "levanto"
         },
         {
@@ -2303,7 +2452,10 @@
           "lemma": "desayunar",
           "meaning": "I have breakfast",
           "note": "Also a noun.",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "desayuno"
         },
         {
@@ -2332,7 +2484,10 @@
           "lemma": "trabajar",
           "meaning": "I work",
           "note": "Also a noun.",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "trabajo"
         }
       ]
@@ -2413,7 +2568,10 @@
         {
           "lemma": "dormir",
           "meaning": "I sleep",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "duermo"
         },
         {
@@ -2475,7 +2633,10 @@
         {
           "lemma": "pagar",
           "meaning": "I pay",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "pago"
         },
         {
@@ -2514,7 +2675,10 @@
         {
           "lemma": "vivir",
           "meaning": "lives",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "vive"
         }
       ]
@@ -2565,7 +2729,10 @@
         {
           "lemma": "estudiar",
           "meaning": "I study",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "first",
+          "tense": "present",
           "term": "estudio"
         },
         {
@@ -2600,6 +2767,7 @@
           "lemma": "acordarse",
           "meaning": "to remember",
           "part_of_speech": "verb",
+          "tense": "infinitive",
           "term": "acordarme"
         }
       ]
@@ -2652,7 +2820,10 @@
         {
           "lemma": "aprender",
           "meaning": "learn",
+          "number": "plural",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "imperative",
           "term": "aprended"
         },
         {
@@ -2680,7 +2851,10 @@
         {
           "lemma": "soñar",
           "meaning": "dreams",
+          "number": "singular",
           "part_of_speech": "verb",
+          "person": "third",
+          "tense": "present",
           "term": "sueña"
         },
         {
@@ -2713,7 +2887,10 @@
         {
           "lemma": "culpar",
           "meaning": "you blame",
+          "number": "plural",
           "part_of_speech": "verb",
+          "person": "second",
+          "tense": "present",
           "term": "culpáis"
         }
       ]
@@ -2748,5 +2925,5 @@
     }
   ],
   "schema_version": 1,
-  "source_sha256": "a2b37f52d427761029a66e97a9a29724f0a054274498ba663e4c0fba7166a3fc"
+  "source_sha256": "09deccf180fd5ba4c271ef985ed91be96f3562c500b0bb25cadf33a1115942b3"
 }

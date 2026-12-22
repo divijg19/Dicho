@@ -3,6 +3,8 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow, bail};
+use std::fmt::Write as _;
+
 use serde::Deserialize;
 use unicode_normalization::UnicodeNormalization;
 
@@ -116,6 +118,82 @@ impl Gender {
     }
 }
 
+/// Verb form or tense.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tense {
+    Infinitive,
+    Gerund,
+    Participle,
+    Present,
+    Preterite,
+    Imperfect,
+    Future,
+    Conditional,
+    PresentSubjunctive,
+    ImperfectSubjunctive,
+    FutureSubjunctive,
+    Imperative,
+}
+
+impl Tense {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Infinitive => "infinitive",
+            Self::Gerund => "gerund",
+            Self::Participle => "participle",
+            Self::Present => "present",
+            Self::Preterite => "preterite",
+            Self::Imperfect => "imperfect",
+            Self::Future => "future",
+            Self::Conditional => "conditional",
+            Self::PresentSubjunctive => "present subjunctive",
+            Self::ImperfectSubjunctive => "imperfect subjunctive",
+            Self::FutureSubjunctive => "future subjunctive",
+            Self::Imperative => "imperative",
+        }
+    }
+
+    /// Whether the form names a person and number.
+    pub fn is_personal(self) -> bool {
+        !matches!(self, Self::Infinitive | Self::Gerund | Self::Participle)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Person {
+    First,
+    Second,
+    Third,
+}
+
+impl Person {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::First => "1st",
+            Self::Second => "2nd",
+            Self::Third => "3rd",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Number {
+    Singular,
+    Plural,
+}
+
+impl Number {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Singular => "singular",
+            Self::Plural => "plural",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Vocabulary {
     pub term: String,
@@ -131,6 +209,13 @@ pub struct Vocabulary {
     /// Only meaningful for nouns.
     #[serde(default)]
     pub gender: Option<Gender>,
+    /// Verb form or tense.
+    #[serde(default)]
+    pub tense: Option<Tense>,
+    #[serde(default)]
+    pub person: Option<Person>,
+    #[serde(default)]
+    pub number: Option<Number>,
 }
 
 impl Vocabulary {
@@ -142,6 +227,13 @@ impl Vocabulary {
         }
         if let Some(gender) = self.gender {
             parts.push(gender.name().to_owned());
+        }
+        if let Some(tense) = self.tense {
+            let mut label = tense.name().to_owned();
+            if let (Some(person), Some(number)) = (self.person, self.number) {
+                let _ = write!(label, ", {} {}", person.name(), number.name());
+            }
+            parts.push(label);
         }
         if let Some(lemma) = &self.lemma {
             parts.push(format!("from {lemma}"));
@@ -271,7 +363,26 @@ fn validate(entry: &Entry, line_number: usize) -> Result<()> {
     if entry.vocabulary.is_empty() {
         bail!("line {line_number}: vocabulary must not be empty");
     }
-    for item in &entry.vocabulary {
+    validate_vocabulary(&entry.vocabulary, line_number)?;
+    for tag in &entry.tags {
+        if tag.trim().is_empty() {
+            return Err(required("tag"));
+        }
+    }
+
+    Ok(())
+}
+
+/// Check one entry's vocabulary records.
+fn validate_vocabulary(items: &[Vocabulary], line_number: usize) -> Result<()> {
+    let required = |field: &str| anyhow!("line {line_number}: {field} must not be empty");
+    let clean = |field: &str, value: &str| -> Result<()> {
+        if value.chars().any(char::is_control) {
+            bail!("line {line_number}: {field} must not contain control characters");
+        }
+        Ok(())
+    };
+    for item in items {
         if item.term.trim().is_empty() {
             return Err(required("vocabulary term"));
         }
@@ -303,13 +414,26 @@ fn validate(entry: &Entry, line_number: usize) -> Result<()> {
         if item.gender.is_some() && item.part_of_speech != Some(PartOfSpeech::Noun) {
             bail!("line {line_number}: vocabulary gender is only valid for nouns");
         }
-    }
-    for tag in &entry.tags {
-        if tag.trim().is_empty() {
-            return Err(required("tag"));
+        if (item.tense.is_some() || item.person.is_some() || item.number.is_some())
+            && item.part_of_speech != Some(PartOfSpeech::Verb)
+        {
+            bail!("line {line_number}: conjugation is only valid for verbs");
+        }
+        if item.person.is_some() || item.number.is_some() {
+            let Some(tense) = item.tense else {
+                bail!("line {line_number}: person and number need a tense");
+            };
+            if !tense.is_personal() {
+                bail!(
+                    "line {line_number}: {} has no person or number",
+                    tense.name()
+                );
+            }
+            if item.person.is_none() || item.number.is_none() {
+                bail!("line {line_number}: personal tenses need both person and number");
+            }
         }
     }
-
     Ok(())
 }
 
@@ -340,8 +464,38 @@ mod tests {
     }
 
     #[test]
+    fn conjugation_fields_are_validated() {
+        let entry = load()
+            .unwrap()
+            .into_iter()
+            .find(|entry| entry.id == "refran-001")
+            .expect("entry");
+        let item = &entry.vocabulary[0];
+        assert_eq!(item.tense, Some(Tense::Present));
+        assert_eq!(item.person, Some(Person::Third));
+        assert_eq!(item.number, Some(Number::Singular));
+        assert_eq!(
+            item.grammar(),
+            ["verb", "present, 3rd singular", "from valer"]
+        );
+
+        let check = |change: fn(&mut Vocabulary)| {
+            let mut copy = entry.clone();
+            change(&mut copy.vocabulary[0]);
+            validate(&copy, 1)
+        };
+        assert!(check(|item| item.person = None).is_err());
+        assert!(check(|item| item.tense = Some(Tense::Gerund)).is_err());
+        assert!(check(|item| item.part_of_speech = Some(PartOfSpeech::Noun)).is_err());
+        assert!(check(|item| item.number = Some(Number::Plural)).is_ok());
+    }
+
+    #[test]
     fn grammar_fields_are_validated() {
         let mut entry = load().unwrap().remove(0);
+        entry.vocabulary[0].tense = None;
+        entry.vocabulary[0].person = None;
+        entry.vocabulary[0].number = None;
         entry.vocabulary[0].part_of_speech = Some(PartOfSpeech::Verb);
         entry.vocabulary[0].lemma = Some("valer".into());
         validate(&entry, 1).expect("verb with lemma");

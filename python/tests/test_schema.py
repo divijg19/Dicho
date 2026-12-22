@@ -43,6 +43,24 @@ class SchemaTest(unittest.TestCase):
             with self.subTest(bad=bad):
                 self.assertFalse(validate_text(line(vocabulary=[item | bad])).ok)
 
+    def test_conjugation_fields(self):
+        verb = {"term": "habla", "meaning": "speaks", "part_of_speech": "verb",
+                "tense": "present", "person": "third", "number": "singular"}
+        self.assertTrue(validate_text(line(vocabulary=[verb])).ok)
+        for bad in [
+            {"person": None},
+            {"number": None},
+            {"tense": "infinitive"},
+            {"tense": "mood"},
+            {"person": "fourth"},
+            {"part_of_speech": "noun"},
+        ]:
+            with self.subTest(bad=bad):
+                self.assertFalse(validate_text(line(vocabulary=[verb | bad])).ok)
+        self.assertTrue(
+            validate_text(line(vocabulary=[verb | {"tense": "infinitive", "person": None, "number": None}])).ok
+        )
+
     def test_vocabulary_and_translation_quality(self):
         report = validate_text(line(vocabulary=[{"term": "adiós", "meaning": "goodbye"}]))
         self.assertEqual([finding.kind for finding in report.findings], ["vocabulary_term_missing"])

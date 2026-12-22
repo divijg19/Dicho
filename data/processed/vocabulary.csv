@@ -1,196 +1,196 @@
-id,term,meaning,alternatives,note,lemma,part_of_speech,gender
-expr-001,preocupes,worry,[],,preocuparse,verb,
-expr-002,bien,well,"[""good""]",,,adverb,
-expr-003,cansado,tired,[],,,adjective,
-expr-004,hambre,hunger,[],,,noun,feminine
-expr-004,poco,little,[],,,adverb,
-expr-005,alegría,joy,[],,,noun,feminine
-expr-005,verte,to see you,[],,,verb,
-expr-006,pasa,happens,[],,pasar,verb,
-expr-006,tranquilo,calm,[],,,adjective,
-expr-007,elige,choose,[],,elegir,verb,
-expr-007,igual,the same,"[""equal""]",,,adjective,
-expr-008,lloviendo,raining,[],,llover,verb,
-expr-009,cabeza,head,[],,,noun,feminine
-expr-009,duele,hurts,[],,doler,verb,
-expr-010,médico,doctor,[],,,noun,masculine
-expr-011,farmacia,pharmacy,[],,,noun,feminine
-expr-012,policía,police,[],,,noun,feminine
-expr-012,socorro,help,[],,,interjection,
-expr-013,todo,everything,[],,,pronoun,
-expr-013,va,goes,[],,ir,verb,
-expr-014,plaza,square,[],,,noun,feminine
-expr-015,llave,key,[],,,noun,feminine
-expr-015,olvidó,forgot,[],,olvidar,verb,
-grade-001,hace,makes,[],Used for weather.,hacer,verb,
-grade-001,sol,sun,[],,,noun,masculine
-grade-002,hermano,brother,[],,,noun,masculine
-grade-002,lee,reads,[],,leer,verb,
-grade-003,levanto,I get up,[],,levantarse,verb,
-grade-003,mañana,morning,"[""tomorrow""]",,,noun,feminine
-grade-004,antes,before,[],,,adverb,
-grade-004,desayuno,I have breakfast,[],Also a noun.,desayunar,verb,
-grade-005,trabajo,I work,[],Also a noun.,trabajar,verb,
-grade-006,lunes,Monday,[],,,noun,masculine
-grade-006,mercado,market,[],,,noun,masculine
-grade-007,familia,family,[],,,noun,feminine
-grade-007,noche,night,[],,,noun,feminine
-grade-008,duermo,I sleep,[],,dormir,verb,
-grade-008,horas,hours,[],,,noun,feminine
-grade-009,cincuenta,fifty,[],,,determiner,
-grade-009,doce,twelve,[],,,determiner,
-grade-009,euros,euros,[],,,noun,masculine
-grade-010,pago,I pay,[],,pagar,verb,
-grade-010,posible,possible,[],,,adjective,
-grade-010,tarjeta,card,[],,,noun,feminine
-grade-011,hermano,brother,[],,,noun,masculine
-grade-011,vive,lives,[],,vivir,verb,
-grade-012,frío,cold,[],,,noun,masculine
-grade-012,viento,wind,[],,,noun,masculine
-grade-013,estudio,I study,[],,estudiar,verb,
-grade-013,semana,week,[],,,noun,feminine
-lit-001,acordarme,to remember,[],,acordarse,verb,
-lit-001,lugar,place,[],,,noun,masculine
-lit-002,astillero,rack,"[""shipyard""]",,,noun,masculine
-lit-002,hidalgo,gentleman,[],,,noun,masculine
-lit-003,aprended,learn,[],,aprender,verb,
-lit-003,maravilla,marvel,[],,,noun,feminine
-lit-004,riqueza,wealth,[],,,noun,feminine
-lit-004,sueña,dreams,[],,soñar,verb,
-lit-005,culpáis,you blame,[],,culpar,verb,
-lit-005,necios,foolish,[],,,adjective,
-lit-006,balcón,balcony,[],,,noun,masculine
-lit-006,golondrinas,swallows,[],,,noun,feminine
-refran-001,vale,it is worth,"[""is worth"", ""worth""]",,valer,verb,
-refran-002,corazón,heart,[],,,noun,masculine
-refran-002,ojos,eyes,[],,,noun,masculine
-refran-003,dicho,saying,[],From decir.,,noun,masculine
-refran-003,hecho,deed,[],,,noun,masculine
-refran-003,trecho,distance,[],,,noun,masculine
-refran-004,curar,to cure,[],,,verb,
-refran-004,prevenir,to prevent,[],,,verb,
-refran-005,camino,way,"[""path""]",,,noun,masculine
-refran-005,voluntad,will,[],,,noun,feminine
-refran-006,arriesga,risks,[],,arriesgar,verb,
-refran-006,gana,wins,[],,ganar,verb,
-refran-007,lejos,far,[],,,adverb,
-refran-007,poco,little,[],,,adverb,
-refran-008,dicha,good fortune,[],,,noun,feminine
-refran-008,tarde,late,[],,,adverb,
-refran-009,maestro,master,"[""teacher""]",,,noun,masculine
-refran-009,práctica,practice,[],,,noun,feminine
-refran-010,abarca,grasps,[],,abarcar,verb,
-refran-010,aprieta,squeezes,[],,apretar,verb,
-refran-011,bien,good,"[""well""]",,,noun,masculine
-refran-011,mal,bad,"[""evil""]",,,noun,masculine
-refran-012,acompañado,accompanied,[],,,adjective,
-refran-012,solo,alone,[],,,adjective,
-refran-013,gusto,taste,"[""pleasure""]",,,noun,masculine
-refran-013,variedad,variety,[],,,noun,feminine
-refran-014,necesidad,necessity,[],,,noun,feminine
-refran-014,obliga,compels,[],,obligar,verb,
-refran-015,ave,bird,[],,,noun,feminine
-refran-015,mano,hand,[],,,noun,feminine
-refran-015,volando,flying,[],,volar,verb,
-refran-016,juzgues,you judge,[],,juzgar,verb,
-refran-016,portada,cover,[],,,noun,feminine
-refran-017,andas,you walk,[],,andar,verb,
-refran-017,eres,you are,[],,ser,verb,
-refran-018,habla,speaks,[],,hablar,verb,
-refran-018,yerra,errs,[],,errar,verb,
-refran-019,ayuda,helps,[],,ayudar,verb,
-refran-019,madruga,rises early,[],,madrugar,verb,
-refran-020,lluvia,rain,[],,,noun,feminine
-refran-020,sol,sun,[],,,noun,masculine
-refran-021,duro,hard,[],,,adjective,
-refran-021,hambre,hunger,[],,,noun,feminine
-refran-022,boca,mouth,[],,,noun,feminine
-refran-022,moscas,flies,[],,,noun,feminine
-refran-023,fueres,you go,[],,ir,verb,
-refran-023,vieres,you see,[],,ver,verb,
-refran-024,cuervos,crows,[],,,noun,masculine
-refran-024,ojos,eyes,[],,,noun,masculine
-refran-025,oír,to hear,[],,,verb,
-refran-025,sordo,deaf,[],,,adjective,
-refran-026,siembra,sows,[],,sembrar,verb,
-refran-026,tempestades,storms,[],,,noun,feminine
-refran-027,ayudan,help,[],,ayudar,verb,
-refran-028,clavo,nail,[],,,noun,masculine
-refran-028,saca,takes out,[],,sacar,verb,
-refran-029,año,year,[],,,noun,masculine
-refran-029,vida,life,[],,,noun,feminine
-refran-030,cara,face,[],,,noun,feminine
-refran-030,tiempo,time,"[""weather""]",,,noun,masculine
-refran-031,necias,foolish,[],,,adjective,
-refran-031,oídos,ears,[],,,noun,masculine
-refran-032,brota,springs forth,[],,brotar,verb,
-refran-032,discusión,discussion,[],,,noun,feminine
-refran-033,mazo,hammer,[],,,noun,masculine
-refran-033,rogando,praying,[],,rogar,verb,
-refran-034,miel,honey,[],,,noun,feminine
-refran-034,pega,sticks,[],,pegar,verb,
-refran-035,zapatero,shoemaker,[],,,noun,masculine
-refran-035,zapatos,shoes,[],,,noun,masculine
-refran-036,ladrón,thief,[],,,noun,masculine
-refran-036,ocasión,opportunity,[],,,noun,feminine
-refran-037,ciego,blind,[],,,adjective,
-refran-037,ver,to see,[],,,verb,
-refran-038,comida,meal,[],,,noun,feminine
-refran-038,compañía,company,[],,,noun,feminine
-refran-039,abrojos,caltrops,"[""thorny weeds""]",,,noun,masculine
-refran-039,coge,gathers,[],,coger,verb,
-refran-039,espinas,thorns,[],,,noun,feminine
-refran-040,aceituna,olive,[],,,noun,feminine
-refran-040,plata,silver,[],,,noun,feminine
-use-001,despacio,slowly,[],,,adverb,
-use-001,por favor,please,[],,,phrase,
-use-002,gustaría,would like,[],,gustar,verb,
-use-002,practicar,to practise,[],,,verb,
-use-003,estás,you are,[],Informal form of estar.,estar,verb,
-use-004,llamo,I am called,[],,llamarse,verb,
-use-005,conocerte,to meet you,[],,conocer,verb,
-use-005,gusto,pleasure,[],,,noun,masculine
-use-006,dónde,where,[],,,adverb,
-use-006,eres,you are,[],,ser,verb,
-use-007,hablo,I speak,[],,hablar,verb,
-use-008,luego,later,[],,,adverb,
-use-008,vemos,we see,[],,ver,verb,
-use-009,ayudar,to help,[],,,verb,
-use-009,perdón,sorry,[],,,noun,masculine
-use-010,baño,bathroom,[],,,noun,masculine
-use-010,disculpe,excuse me,[],Formal form of disculpar.,disculpar,verb,
-use-011,cuenta,bill,[],,,noun,feminine
-use-011,trae,brings,[],,traer,verb,
-use-012,despacio,slowly,[],,,adverb,
-use-012,repetirlo,to repeat it,[],Repetir plus lo.,repetir,verb,
-use-013,entiendo,I understand,[],,entender,verb,
-use-013,inglés,English,[],,,noun,masculine
-use-014,ayuda,help,[],,,noun,feminine
-use-014,gracias,thank you,[],,,noun,feminine
-use-015,estación,station,[],,,noun,feminine
-use-015,llego,I arrive,[],,llegar,verb,
-use-016,derecha,right,[],,,noun,feminine
-use-016,esquina,corner,[],,,noun,feminine
-use-016,gira,turn,[],,girar,verb,
-use-017,andando,walking,[],,andar,verb,
-use-017,cerca,close,[],,,adverb,
-use-018,billete,ticket,[],,,noun,masculine
-use-018,ida,outward trip,[],,,noun,feminine
-use-018,vuelta,return,[],,,noun,feminine
-use-019,hora,time,"[""hour""]",,,noun,feminine
-use-019,sale,leaves,[],,salir,verb,
-use-019,tren,train,[],,,noun,masculine
-use-020,camino,way,"[""path""]",,,noun,masculine
-use-020,perdido,lost,[],,,adjective,
-use-021,café,coffee,[],,,noun,masculine
-use-021,sopa,soup,[],,,noun,feminine
-use-022,cuesta,costs,[],,costar,verb,
-use-022,cuánto,how much,[],,,pronoun,
-use-023,carne,meat,[],,,noun,feminine
-use-023,tienen,you have,[],Formal plural of tener.,tener,verb,
-use-024,comida,food,[],,,noun,feminine
-use-024,deliciosa,delicious,[],,,adjective,
-use-025,enviar,to send,[],,,verb,
-use-025,mensaje,message,[],,,noun,masculine
-use-026,día,day,[],,,noun,masculine
-use-026,tengas,you have,[],Subjunctive of tener.,tener,verb,
+id,term,meaning,alternatives,note,lemma,part_of_speech,gender,tense,person,number
+expr-001,preocupes,worry,[],,preocuparse,verb,,present_subjunctive,second,singular
+expr-002,bien,well,"[""good""]",,,adverb,,,,
+expr-003,cansado,tired,[],,,adjective,,,,
+expr-004,hambre,hunger,[],,,noun,feminine,,,
+expr-004,poco,little,[],,,adverb,,,,
+expr-005,alegría,joy,[],,,noun,feminine,,,
+expr-005,verte,to see you,[],,,verb,,infinitive,,
+expr-006,pasa,happens,[],,pasar,verb,,present,third,singular
+expr-006,tranquilo,calm,[],,,adjective,,,,
+expr-007,elige,choose,[],,elegir,verb,,present,third,singular
+expr-007,igual,the same,"[""equal""]",,,adjective,,,,
+expr-008,lloviendo,raining,[],,llover,verb,,gerund,,
+expr-009,cabeza,head,[],,,noun,feminine,,,
+expr-009,duele,hurts,[],,doler,verb,,present,third,singular
+expr-010,médico,doctor,[],,,noun,masculine,,,
+expr-011,farmacia,pharmacy,[],,,noun,feminine,,,
+expr-012,policía,police,[],,,noun,feminine,,,
+expr-012,socorro,help,[],,,interjection,,,,
+expr-013,todo,everything,[],,,pronoun,,,,
+expr-013,va,goes,[],,ir,verb,,present,third,singular
+expr-014,plaza,square,[],,,noun,feminine,,,
+expr-015,llave,key,[],,,noun,feminine,,,
+expr-015,olvidó,forgot,[],,olvidar,verb,,preterite,third,singular
+grade-001,hace,makes,[],Used for weather.,hacer,verb,,present,third,singular
+grade-001,sol,sun,[],,,noun,masculine,,,
+grade-002,hermano,brother,[],,,noun,masculine,,,
+grade-002,lee,reads,[],,leer,verb,,present,third,singular
+grade-003,levanto,I get up,[],,levantarse,verb,,present,first,singular
+grade-003,mañana,morning,"[""tomorrow""]",,,noun,feminine,,,
+grade-004,antes,before,[],,,adverb,,,,
+grade-004,desayuno,I have breakfast,[],Also a noun.,desayunar,verb,,present,first,singular
+grade-005,trabajo,I work,[],Also a noun.,trabajar,verb,,present,first,singular
+grade-006,lunes,Monday,[],,,noun,masculine,,,
+grade-006,mercado,market,[],,,noun,masculine,,,
+grade-007,familia,family,[],,,noun,feminine,,,
+grade-007,noche,night,[],,,noun,feminine,,,
+grade-008,duermo,I sleep,[],,dormir,verb,,present,first,singular
+grade-008,horas,hours,[],,,noun,feminine,,,
+grade-009,cincuenta,fifty,[],,,determiner,,,,
+grade-009,doce,twelve,[],,,determiner,,,,
+grade-009,euros,euros,[],,,noun,masculine,,,
+grade-010,pago,I pay,[],,pagar,verb,,present,first,singular
+grade-010,posible,possible,[],,,adjective,,,,
+grade-010,tarjeta,card,[],,,noun,feminine,,,
+grade-011,hermano,brother,[],,,noun,masculine,,,
+grade-011,vive,lives,[],,vivir,verb,,present,third,singular
+grade-012,frío,cold,[],,,noun,masculine,,,
+grade-012,viento,wind,[],,,noun,masculine,,,
+grade-013,estudio,I study,[],,estudiar,verb,,present,first,singular
+grade-013,semana,week,[],,,noun,feminine,,,
+lit-001,acordarme,to remember,[],,acordarse,verb,,infinitive,,
+lit-001,lugar,place,[],,,noun,masculine,,,
+lit-002,astillero,rack,"[""shipyard""]",,,noun,masculine,,,
+lit-002,hidalgo,gentleman,[],,,noun,masculine,,,
+lit-003,aprended,learn,[],,aprender,verb,,imperative,second,plural
+lit-003,maravilla,marvel,[],,,noun,feminine,,,
+lit-004,riqueza,wealth,[],,,noun,feminine,,,
+lit-004,sueña,dreams,[],,soñar,verb,,present,third,singular
+lit-005,culpáis,you blame,[],,culpar,verb,,present,second,plural
+lit-005,necios,foolish,[],,,adjective,,,,
+lit-006,balcón,balcony,[],,,noun,masculine,,,
+lit-006,golondrinas,swallows,[],,,noun,feminine,,,
+refran-001,vale,it is worth,"[""is worth"", ""worth""]",,valer,verb,,present,third,singular
+refran-002,corazón,heart,[],,,noun,masculine,,,
+refran-002,ojos,eyes,[],,,noun,masculine,,,
+refran-003,dicho,saying,[],From decir.,,noun,masculine,,,
+refran-003,hecho,deed,[],,,noun,masculine,,,
+refran-003,trecho,distance,[],,,noun,masculine,,,
+refran-004,curar,to cure,[],,,verb,,infinitive,,
+refran-004,prevenir,to prevent,[],,,verb,,infinitive,,
+refran-005,camino,way,"[""path""]",,,noun,masculine,,,
+refran-005,voluntad,will,[],,,noun,feminine,,,
+refran-006,arriesga,risks,[],,arriesgar,verb,,present,third,singular
+refran-006,gana,wins,[],,ganar,verb,,present,third,singular
+refran-007,lejos,far,[],,,adverb,,,,
+refran-007,poco,little,[],,,adverb,,,,
+refran-008,dicha,good fortune,[],,,noun,feminine,,,
+refran-008,tarde,late,[],,,adverb,,,,
+refran-009,maestro,master,"[""teacher""]",,,noun,masculine,,,
+refran-009,práctica,practice,[],,,noun,feminine,,,
+refran-010,abarca,grasps,[],,abarcar,verb,,present,third,singular
+refran-010,aprieta,squeezes,[],,apretar,verb,,present,third,singular
+refran-011,bien,good,"[""well""]",,,noun,masculine,,,
+refran-011,mal,bad,"[""evil""]",,,noun,masculine,,,
+refran-012,acompañado,accompanied,[],,,adjective,,,,
+refran-012,solo,alone,[],,,adjective,,,,
+refran-013,gusto,taste,"[""pleasure""]",,,noun,masculine,,,
+refran-013,variedad,variety,[],,,noun,feminine,,,
+refran-014,necesidad,necessity,[],,,noun,feminine,,,
+refran-014,obliga,compels,[],,obligar,verb,,present,third,singular
+refran-015,ave,bird,[],,,noun,feminine,,,
+refran-015,mano,hand,[],,,noun,feminine,,,
+refran-015,volando,flying,[],,volar,verb,,gerund,,
+refran-016,juzgues,you judge,[],,juzgar,verb,,present_subjunctive,second,singular
+refran-016,portada,cover,[],,,noun,feminine,,,
+refran-017,andas,you walk,[],,andar,verb,,present,second,singular
+refran-017,eres,you are,[],,ser,verb,,present,second,singular
+refran-018,habla,speaks,[],,hablar,verb,,present,third,singular
+refran-018,yerra,errs,[],,errar,verb,,present,third,singular
+refran-019,ayuda,helps,[],,ayudar,verb,,present,third,singular
+refran-019,madruga,rises early,[],,madrugar,verb,,present,third,singular
+refran-020,lluvia,rain,[],,,noun,feminine,,,
+refran-020,sol,sun,[],,,noun,masculine,,,
+refran-021,duro,hard,[],,,adjective,,,,
+refran-021,hambre,hunger,[],,,noun,feminine,,,
+refran-022,boca,mouth,[],,,noun,feminine,,,
+refran-022,moscas,flies,[],,,noun,feminine,,,
+refran-023,fueres,you go,[],,ir,verb,,future_subjunctive,second,singular
+refran-023,vieres,you see,[],,ver,verb,,future_subjunctive,second,singular
+refran-024,cuervos,crows,[],,,noun,masculine,,,
+refran-024,ojos,eyes,[],,,noun,masculine,,,
+refran-025,oír,to hear,[],,,verb,,infinitive,,
+refran-025,sordo,deaf,[],,,adjective,,,,
+refran-026,siembra,sows,[],,sembrar,verb,,present,third,singular
+refran-026,tempestades,storms,[],,,noun,feminine,,,
+refran-027,ayudan,help,[],,ayudar,verb,,present,third,plural
+refran-028,clavo,nail,[],,,noun,masculine,,,
+refran-028,saca,takes out,[],,sacar,verb,,present,third,singular
+refran-029,año,year,[],,,noun,masculine,,,
+refran-029,vida,life,[],,,noun,feminine,,,
+refran-030,cara,face,[],,,noun,feminine,,,
+refran-030,tiempo,time,"[""weather""]",,,noun,masculine,,,
+refran-031,necias,foolish,[],,,adjective,,,,
+refran-031,oídos,ears,[],,,noun,masculine,,,
+refran-032,brota,springs forth,[],,brotar,verb,,present,third,singular
+refran-032,discusión,discussion,[],,,noun,feminine,,,
+refran-033,mazo,hammer,[],,,noun,masculine,,,
+refran-033,rogando,praying,[],,rogar,verb,,gerund,,
+refran-034,miel,honey,[],,,noun,feminine,,,
+refran-034,pega,sticks,[],,pegar,verb,,present,third,singular
+refran-035,zapatero,shoemaker,[],,,noun,masculine,,,
+refran-035,zapatos,shoes,[],,,noun,masculine,,,
+refran-036,ladrón,thief,[],,,noun,masculine,,,
+refran-036,ocasión,opportunity,[],,,noun,feminine,,,
+refran-037,ciego,blind,[],,,adjective,,,,
+refran-037,ver,to see,[],,,verb,,infinitive,,
+refran-038,comida,meal,[],,,noun,feminine,,,
+refran-038,compañía,company,[],,,noun,feminine,,,
+refran-039,abrojos,caltrops,"[""thorny weeds""]",,,noun,masculine,,,
+refran-039,coge,gathers,[],,coger,verb,,present,third,singular
+refran-039,espinas,thorns,[],,,noun,feminine,,,
+refran-040,aceituna,olive,[],,,noun,feminine,,,
+refran-040,plata,silver,[],,,noun,feminine,,,
+use-001,despacio,slowly,[],,,adverb,,,,
+use-001,por favor,please,[],,,phrase,,,,
+use-002,gustaría,would like,[],,gustar,verb,,conditional,third,singular
+use-002,practicar,to practise,[],,,verb,,infinitive,,
+use-003,estás,you are,[],Informal form of estar.,estar,verb,,present,second,singular
+use-004,llamo,I am called,[],,llamarse,verb,,present,first,singular
+use-005,conocerte,to meet you,[],,conocer,verb,,infinitive,,
+use-005,gusto,pleasure,[],,,noun,masculine,,,
+use-006,dónde,where,[],,,adverb,,,,
+use-006,eres,you are,[],,ser,verb,,present,second,singular
+use-007,hablo,I speak,[],,hablar,verb,,present,first,singular
+use-008,luego,later,[],,,adverb,,,,
+use-008,vemos,we see,[],,ver,verb,,present,first,plural
+use-009,ayudar,to help,[],,,verb,,infinitive,,
+use-009,perdón,sorry,[],,,noun,masculine,,,
+use-010,baño,bathroom,[],,,noun,masculine,,,
+use-010,disculpe,excuse me,[],Formal form of disculpar.,disculpar,verb,,imperative,third,singular
+use-011,cuenta,bill,[],,,noun,feminine,,,
+use-011,trae,brings,[],,traer,verb,,present,third,singular
+use-012,despacio,slowly,[],,,adverb,,,,
+use-012,repetirlo,to repeat it,[],Repetir plus lo.,repetir,verb,,infinitive,,
+use-013,entiendo,I understand,[],,entender,verb,,present,first,singular
+use-013,inglés,English,[],,,noun,masculine,,,
+use-014,ayuda,help,[],,,noun,feminine,,,
+use-014,gracias,thank you,[],,,noun,feminine,,,
+use-015,estación,station,[],,,noun,feminine,,,
+use-015,llego,I arrive,[],,llegar,verb,,present,first,singular
+use-016,derecha,right,[],,,noun,feminine,,,
+use-016,esquina,corner,[],,,noun,feminine,,,
+use-016,gira,turn,[],,girar,verb,,imperative,second,singular
+use-017,andando,walking,[],,andar,verb,,gerund,,
+use-017,cerca,close,[],,,adverb,,,,
+use-018,billete,ticket,[],,,noun,masculine,,,
+use-018,ida,outward trip,[],,,noun,feminine,,,
+use-018,vuelta,return,[],,,noun,feminine,,,
+use-019,hora,time,"[""hour""]",,,noun,feminine,,,
+use-019,sale,leaves,[],,salir,verb,,present,third,singular
+use-019,tren,train,[],,,noun,masculine,,,
+use-020,camino,way,"[""path""]",,,noun,masculine,,,
+use-020,perdido,lost,[],,,adjective,,,,
+use-021,café,coffee,[],,,noun,masculine,,,
+use-021,sopa,soup,[],,,noun,feminine,,,
+use-022,cuesta,costs,[],,costar,verb,,present,third,singular
+use-022,cuánto,how much,[],,,pronoun,,,,
+use-023,carne,meat,[],,,noun,feminine,,,
+use-023,tienen,you have,[],Formal plural of tener.,tener,verb,,present,third,plural
+use-024,comida,food,[],,,noun,feminine,,,
+use-024,deliciosa,delicious,[],,,adjective,,,,
+use-025,enviar,to send,[],,,verb,,infinitive,,
+use-025,mensaje,message,[],,,noun,masculine,,,
+use-026,día,day,[],,,noun,masculine,,,
+use-026,tengas,you have,[],Subjunctive of tener.,tener,verb,,present_subjunctive,second,singular
