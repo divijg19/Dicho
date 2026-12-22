@@ -95,7 +95,8 @@ class LessonScreens(unittest.TestCase):
         self.assertIn("\x1b[?1049h", text)
         self.assertIn("\x1b[?1049l", text)
         self.assertIn("dicho · 100 entries", text)
-        self.assertIn("j/k move · Enter read · q quit", text)
+        self.assertIn("j/k move · g/G ends · Enter read · q quit", text)
+        self.assertIn("1/100", text)
         self.assertIn("b back", text)
         self.assertIn("expr-001", text)
 
