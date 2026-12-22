@@ -77,6 +77,7 @@ mod vocabulary;
 use coach::*;
 use session::*;
 
+pub(super) use presentation::activity_label;
 pub(super) use session::{review, status};
 pub(super) use vocabulary::hinted_gloss;
 

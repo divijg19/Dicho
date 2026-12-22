@@ -637,3 +637,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Reduce README to a landing page and move the activity and command reference into the user guide.
 - Move the repository layout into the architecture docs and the project principles into the contributor guide.
+
+## v0.14.3: Split commands and share helpers
+
+- Move the interactive explorer and the history command into their own modules.
+- Share one plural helper and the lesson activity label instead of local copies.

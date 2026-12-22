@@ -1,7 +1,7 @@
 use super::*;
 
 /// Spanish-first name for an activity, with a short English cue.
-pub(super) fn activity_label(mode: LessonMode) -> &'static str {
+pub(crate) fn activity_label(mode: LessonMode) -> &'static str {
     match mode {
         LessonMode::Read => "Lectura · Read",
         LessonMode::Recall => "Recuerda · Translate",

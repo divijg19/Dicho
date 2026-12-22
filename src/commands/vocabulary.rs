@@ -145,7 +145,9 @@ pub fn run(
                     &[],
                     item.notes.as_deref(),
                     |terminal| {
-                        terminal.heading("Vocabulario · Recall the meaning")?;
+                        terminal.heading(super::lesson::activity_label(
+                            crate::lesson_state::LessonMode::Vocabulary,
+                        ))?;
                         terminal.blank()?;
                         if let Some(example) = &item.example {
                             terminal.line(&format!("  {example}"))?;
