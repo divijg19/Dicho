@@ -689,4 +689,9 @@
 - Toggle saved entries with `s` and narrow the list with `/text` while browsing interactively.
 - Keep the current list when a toggle cannot apply, such as saved mode with no saved entries.
 
+## v0.10.2: Complete commands in the shell
+
+- Add `dicho completions <shell>` for bash, zsh, fish and the other clap shells.
+- Buffer the output so a closed pipe ends quietly instead of panicking.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
