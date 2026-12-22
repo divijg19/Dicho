@@ -667,3 +667,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Add module-level docs to all source files and crate docs in main.rs.
 - Enable `missing_docs` so new public items are documented, and check the docs build.
+
+## v0.14.9: Tighten ci and add release builds
+
+- Split CI into parallel Rust and Python jobs with Rust and uv caches, a release build, a docs build and manual dispatch.
+- Add a tag-triggered release workflow that builds the Linux binary and attaches it to the GitHub release.
