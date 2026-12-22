@@ -95,10 +95,16 @@ class LessonScreens(unittest.TestCase):
         self.assertIn("\x1b[?1049h", text)
         self.assertIn("\x1b[?1049l", text)
         self.assertIn("dicho · 100 entries", text)
-        self.assertIn("j/k move · g/G ends · Enter read · q quit", text)
+        self.assertIn("j/k move · / search · Enter read · q quit", text)
         self.assertIn("1/100", text)
         self.assertIn("b back", text)
         self.assertIn("expr-001", text)
+
+    def test_tui_filters_entries(self):
+        text = run(["tui"], "/nunca\rbq", size=(24, 80))
+        self.assertIn("filter: /nunca", text)
+        self.assertIn("filter: nunca", text)
+        self.assertIn("1/2", text)
 
     def test_narrow_terminal_wraps_content(self):
         text = lesson("read", "q\n", size=(40, 40)).replace(CLEAR, "")
