@@ -12,7 +12,7 @@ Milestones describe completed project increments, not promises about exact featu
 | v0.5 | Interactive daily lessons and the finished CLI experience: eight activities, themes, personal decks, answer coaching, adaptive Repaso, streaks, source-aware state, terminal-aware presentation, and a 100-entry curated corpus |
 | v0.6 | Review sessions and learning history: spaced review with scheduling and card management, personal decks, history filters and summaries, and rule-based word analysis |
 | v0.7 | Spanish linguistic analysis: syllables, stress and accent rules, grammar metadata (class, gender, lemma, tense), and accent practice |
-| v0.8 | Content representation and discovery |
+| v0.8 | Content representation and discovery: grammar-aware filters, sorting, related entries, and full vocabulary details |
 | v0.9 | Personalised recommendations |
 | v0.10 | Terminal experience and experimental integration, including the optional TUI and Mojo experiment |
 

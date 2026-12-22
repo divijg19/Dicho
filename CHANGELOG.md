@@ -659,4 +659,9 @@
 
 - List up to three related entries at the end of `dicho show` and align the next-step line.
 
+## v0.8.5: Close the discovery milestone
+
+- Record the completed v0.8 scope in the roadmap.
+- Keep discovery, sorting and related-entry tests with the commands they cover.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
