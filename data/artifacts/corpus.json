@@ -40,11 +40,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "eyes",
+          "part_of_speech": "noun",
           "term": "ojos"
         },
         {
+          "gender": "masculine",
           "meaning": "heart",
+          "part_of_speech": "noun",
           "term": "corazón"
         }
       ]
@@ -63,16 +67,22 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "saying",
           "note": "From decir.",
+          "part_of_speech": "noun",
           "term": "dicho"
         },
         {
+          "gender": "masculine",
           "meaning": "deed",
+          "part_of_speech": "noun",
           "term": "hecho"
         },
         {
+          "gender": "masculine",
           "meaning": "distance",
+          "part_of_speech": "noun",
           "term": "trecho"
         }
       ]
@@ -92,10 +102,12 @@
       "vocabulary": [
         {
           "meaning": "to prevent",
+          "part_of_speech": "verb",
           "term": "prevenir"
         },
         {
           "meaning": "to cure",
+          "part_of_speech": "verb",
           "term": "curar"
         }
       ]
@@ -114,14 +126,18 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "will",
+          "part_of_speech": "noun",
           "term": "voluntad"
         },
         {
           "alternatives": [
             "path"
           ],
+          "gender": "masculine",
           "meaning": "way",
+          "part_of_speech": "noun",
           "term": "camino"
         }
       ]
@@ -168,10 +184,12 @@
       "vocabulary": [
         {
           "meaning": "little",
+          "part_of_speech": "adverb",
           "term": "poco"
         },
         {
           "meaning": "far",
+          "part_of_speech": "adverb",
           "term": "lejos"
         }
       ]
@@ -190,11 +208,14 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "good fortune",
+          "part_of_speech": "noun",
           "term": "dicha"
         },
         {
           "meaning": "late",
+          "part_of_speech": "adverb",
           "term": "tarde"
         }
       ]
@@ -213,14 +234,18 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "practice",
+          "part_of_speech": "noun",
           "term": "práctica"
         },
         {
           "alternatives": [
             "teacher"
           ],
+          "gender": "masculine",
           "meaning": "master",
+          "part_of_speech": "noun",
           "term": "maestro"
         }
       ]
@@ -269,14 +294,18 @@
           "alternatives": [
             "evil"
           ],
+          "gender": "masculine",
           "meaning": "bad",
+          "part_of_speech": "noun",
           "term": "mal"
         },
         {
           "alternatives": [
             "well"
           ],
+          "gender": "masculine",
           "meaning": "good",
+          "part_of_speech": "noun",
           "term": "bien"
         }
       ]
@@ -296,10 +325,12 @@
       "vocabulary": [
         {
           "meaning": "alone",
+          "part_of_speech": "adjective",
           "term": "solo"
         },
         {
           "meaning": "accompanied",
+          "part_of_speech": "adjective",
           "term": "acompañado"
         }
       ]
@@ -318,14 +349,18 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "variety",
+          "part_of_speech": "noun",
           "term": "variedad"
         },
         {
           "alternatives": [
             "pleasure"
           ],
+          "gender": "masculine",
           "meaning": "taste",
+          "part_of_speech": "noun",
           "term": "gusto"
         }
       ]
@@ -344,7 +379,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "necessity",
+          "part_of_speech": "noun",
           "term": "necesidad"
         },
         {
@@ -369,11 +406,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "bird",
+          "part_of_speech": "noun",
           "term": "ave"
         },
         {
+          "gender": "feminine",
           "meaning": "hand",
+          "part_of_speech": "noun",
           "term": "mano"
         },
         {
@@ -404,7 +445,9 @@
           "term": "juzgues"
         },
         {
+          "gender": "feminine",
           "meaning": "cover",
+          "part_of_speech": "noun",
           "term": "portada"
         }
       ]
@@ -504,11 +547,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "rain",
+          "part_of_speech": "noun",
           "term": "lluvia"
         },
         {
+          "gender": "masculine",
           "meaning": "sun",
+          "part_of_speech": "noun",
           "term": "sol"
         }
       ]
@@ -528,11 +575,14 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "hunger",
+          "part_of_speech": "noun",
           "term": "hambre"
         },
         {
           "meaning": "hard",
+          "part_of_speech": "adjective",
           "term": "duro"
         }
       ]
@@ -551,11 +601,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "mouth",
+          "part_of_speech": "noun",
           "term": "boca"
         },
         {
+          "gender": "feminine",
           "meaning": "flies",
+          "part_of_speech": "noun",
           "term": "moscas"
         }
       ]
@@ -601,11 +655,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "crows",
+          "part_of_speech": "noun",
           "term": "cuervos"
         },
         {
+          "gender": "masculine",
           "meaning": "eyes",
+          "part_of_speech": "noun",
           "term": "ojos"
         }
       ]
@@ -625,10 +683,12 @@
       "vocabulary": [
         {
           "meaning": "deaf",
+          "part_of_speech": "adjective",
           "term": "sordo"
         },
         {
           "meaning": "to hear",
+          "part_of_speech": "verb",
           "term": "oír"
         }
       ]
@@ -653,7 +713,9 @@
           "term": "siembra"
         },
         {
+          "gender": "feminine",
           "meaning": "storms",
+          "part_of_speech": "noun",
           "term": "tempestades"
         }
       ]
@@ -693,7 +755,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "nail",
+          "part_of_speech": "noun",
           "term": "clavo"
         },
         {
@@ -718,11 +782,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "year",
+          "part_of_speech": "noun",
           "term": "año"
         },
         {
+          "gender": "feminine",
           "meaning": "life",
+          "part_of_speech": "noun",
           "term": "vida"
         }
       ]
@@ -744,11 +812,15 @@
           "alternatives": [
             "weather"
           ],
+          "gender": "masculine",
           "meaning": "time",
+          "part_of_speech": "noun",
           "term": "tiempo"
         },
         {
+          "gender": "feminine",
           "meaning": "face",
+          "part_of_speech": "noun",
           "term": "cara"
         }
       ]
@@ -768,10 +840,13 @@
       "vocabulary": [
         {
           "meaning": "foolish",
+          "part_of_speech": "adjective",
           "term": "necias"
         },
         {
+          "gender": "masculine",
           "meaning": "ears",
+          "part_of_speech": "noun",
           "term": "oídos"
         }
       ]
@@ -790,7 +865,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "discussion",
+          "part_of_speech": "noun",
           "term": "discusión"
         },
         {
@@ -821,7 +898,9 @@
           "term": "rogando"
         },
         {
+          "gender": "masculine",
           "meaning": "hammer",
+          "part_of_speech": "noun",
           "term": "mazo"
         }
       ]
@@ -840,7 +919,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "honey",
+          "part_of_speech": "noun",
           "term": "miel"
         },
         {
@@ -865,11 +946,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "shoemaker",
+          "part_of_speech": "noun",
           "term": "zapatero"
         },
         {
+          "gender": "masculine",
           "meaning": "shoes",
+          "part_of_speech": "noun",
           "term": "zapatos"
         }
       ]
@@ -888,11 +973,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "opportunity",
+          "part_of_speech": "noun",
           "term": "ocasión"
         },
         {
+          "gender": "masculine",
           "meaning": "thief",
+          "part_of_speech": "noun",
           "term": "ladrón"
         }
       ]
@@ -912,10 +1001,12 @@
       "vocabulary": [
         {
           "meaning": "blind",
+          "part_of_speech": "adjective",
           "term": "ciego"
         },
         {
           "meaning": "to see",
+          "part_of_speech": "verb",
           "term": "ver"
         }
       ]
@@ -934,11 +1025,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "meal",
+          "part_of_speech": "noun",
           "term": "comida"
         },
         {
+          "gender": "feminine",
           "meaning": "company",
+          "part_of_speech": "noun",
           "term": "compañía"
         }
       ]
@@ -960,11 +1055,15 @@
           "alternatives": [
             "thorny weeds"
           ],
+          "gender": "masculine",
           "meaning": "caltrops",
+          "part_of_speech": "noun",
           "term": "abrojos"
         },
         {
+          "gender": "feminine",
           "meaning": "thorns",
+          "part_of_speech": "noun",
           "term": "espinas"
         },
         {
@@ -989,11 +1088,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "olive",
+          "part_of_speech": "noun",
           "term": "aceituna"
         },
         {
+          "gender": "feminine",
           "meaning": "silver",
+          "part_of_speech": "noun",
           "term": "plata"
         }
       ]
@@ -1037,6 +1140,7 @@
             "good"
           ],
           "meaning": "well",
+          "part_of_speech": "adverb",
           "term": "bien"
         }
       ]
@@ -1056,6 +1160,7 @@
       "vocabulary": [
         {
           "meaning": "tired",
+          "part_of_speech": "adjective",
           "term": "cansado"
         }
       ]
@@ -1075,11 +1180,14 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "hunger",
+          "part_of_speech": "noun",
           "term": "hambre"
         },
         {
           "meaning": "little",
+          "part_of_speech": "adverb",
           "term": "poco"
         }
       ]
@@ -1099,11 +1207,14 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "joy",
+          "part_of_speech": "noun",
           "term": "alegría"
         },
         {
           "meaning": "to see you",
+          "part_of_speech": "verb",
           "term": "verte"
         }
       ]
@@ -1130,6 +1241,7 @@
         },
         {
           "meaning": "calm",
+          "part_of_speech": "adjective",
           "term": "tranquilo"
         }
       ]
@@ -1152,6 +1264,7 @@
             "equal"
           ],
           "meaning": "the same",
+          "part_of_speech": "adjective",
           "term": "igual"
         },
         {
@@ -1204,7 +1317,9 @@
           "term": "duele"
         },
         {
+          "gender": "feminine",
           "meaning": "head",
+          "part_of_speech": "noun",
           "term": "cabeza"
         }
       ]
@@ -1224,7 +1339,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "doctor",
+          "part_of_speech": "noun",
           "term": "médico"
         }
       ]
@@ -1244,7 +1361,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "pharmacy",
+          "part_of_speech": "noun",
           "term": "farmacia"
         }
       ]
@@ -1264,10 +1383,13 @@
       "vocabulary": [
         {
           "meaning": "help",
+          "part_of_speech": "interjection",
           "term": "socorro"
         },
         {
+          "gender": "feminine",
           "meaning": "police",
+          "part_of_speech": "noun",
           "term": "policía"
         }
       ]
@@ -1287,6 +1409,7 @@
       "vocabulary": [
         {
           "meaning": "everything",
+          "part_of_speech": "pronoun",
           "term": "todo"
         },
         {
@@ -1312,7 +1435,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "square",
+          "part_of_speech": "noun",
           "term": "plaza"
         }
       ]
@@ -1337,7 +1462,9 @@
           "term": "olvidó"
         },
         {
+          "gender": "feminine",
           "meaning": "key",
+          "part_of_speech": "noun",
           "term": "llave"
         }
       ]
@@ -1358,10 +1485,12 @@
       "vocabulary": [
         {
           "meaning": "slowly",
+          "part_of_speech": "adverb",
           "term": "despacio"
         },
         {
           "meaning": "please",
+          "part_of_speech": "phrase",
           "term": "por favor"
         }
       ]
@@ -1388,6 +1517,7 @@
         },
         {
           "meaning": "to practise",
+          "part_of_speech": "verb",
           "term": "practicar"
         }
       ]
@@ -1452,7 +1582,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "pleasure",
+          "part_of_speech": "noun",
           "term": "gusto"
         },
         {
@@ -1479,6 +1611,7 @@
       "vocabulary": [
         {
           "meaning": "where",
+          "part_of_speech": "adverb",
           "term": "dónde"
         },
         {
@@ -1527,6 +1660,7 @@
       "vocabulary": [
         {
           "meaning": "later",
+          "part_of_speech": "adverb",
           "term": "luego"
         },
         {
@@ -1552,11 +1686,14 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "sorry",
+          "part_of_speech": "noun",
           "term": "perdón"
         },
         {
           "meaning": "to help",
+          "part_of_speech": "verb",
           "term": "ayudar"
         }
       ]
@@ -1583,7 +1720,9 @@
           "term": "disculpe"
         },
         {
+          "gender": "masculine",
           "meaning": "bathroom",
+          "part_of_speech": "noun",
           "term": "baño"
         }
       ]
@@ -1609,7 +1748,9 @@
           "term": "trae"
         },
         {
+          "gender": "feminine",
           "meaning": "bill",
+          "part_of_speech": "noun",
           "term": "cuenta"
         }
       ]
@@ -1637,6 +1778,7 @@
         },
         {
           "meaning": "slowly",
+          "part_of_speech": "adverb",
           "term": "despacio"
         }
       ]
@@ -1656,11 +1798,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "entender",
           "meaning": "I understand",
+          "part_of_speech": "verb",
           "term": "entiendo"
         },
         {
+          "gender": "masculine",
           "meaning": "English",
+          "part_of_speech": "noun",
           "term": "inglés"
         }
       ]
@@ -1680,11 +1826,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "thank you",
+          "part_of_speech": "noun",
           "term": "gracias"
         },
         {
+          "gender": "feminine",
           "meaning": "help",
+          "part_of_speech": "noun",
           "term": "ayuda"
         }
       ]
@@ -1710,7 +1860,9 @@
           "term": "llego"
         },
         {
+          "gender": "feminine",
           "meaning": "station",
+          "part_of_speech": "noun",
           "term": "estación"
         }
       ]
@@ -1736,11 +1888,15 @@
           "term": "gira"
         },
         {
+          "gender": "feminine",
           "meaning": "right",
+          "part_of_speech": "noun",
           "term": "derecha"
         },
         {
+          "gender": "feminine",
           "meaning": "corner",
+          "part_of_speech": "noun",
           "term": "esquina"
         }
       ]
@@ -1761,6 +1917,7 @@
       "vocabulary": [
         {
           "meaning": "close",
+          "part_of_speech": "adverb",
           "term": "cerca"
         },
         {
@@ -1785,15 +1942,21 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "ticket",
+          "part_of_speech": "noun",
           "term": "billete"
         },
         {
+          "gender": "feminine",
           "meaning": "outward trip",
+          "part_of_speech": "noun",
           "term": "ida"
         },
         {
+          "gender": "feminine",
           "meaning": "return",
+          "part_of_speech": "noun",
           "term": "vuelta"
         }
       ]
@@ -1816,7 +1979,9 @@
           "alternatives": [
             "hour"
           ],
+          "gender": "feminine",
           "meaning": "time",
+          "part_of_speech": "noun",
           "term": "hora"
         },
         {
@@ -1826,7 +1991,9 @@
           "term": "sale"
         },
         {
+          "gender": "masculine",
           "meaning": "train",
+          "part_of_speech": "noun",
           "term": "tren"
         }
       ]
@@ -1847,13 +2014,16 @@
       "vocabulary": [
         {
           "meaning": "lost",
+          "part_of_speech": "adjective",
           "term": "perdido"
         },
         {
           "alternatives": [
             "path"
           ],
+          "gender": "masculine",
           "meaning": "way",
+          "part_of_speech": "noun",
           "term": "camino"
         }
       ]
@@ -1873,11 +2043,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "soup",
+          "part_of_speech": "noun",
           "term": "sopa"
         },
         {
+          "gender": "masculine",
           "meaning": "coffee",
+          "part_of_speech": "noun",
           "term": "café"
         }
       ]
@@ -1898,6 +2072,7 @@
       "vocabulary": [
         {
           "meaning": "how much",
+          "part_of_speech": "pronoun",
           "term": "cuánto"
         },
         {
@@ -1923,12 +2098,16 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "tener",
           "meaning": "you have",
           "note": "Formal plural of tener.",
+          "part_of_speech": "verb",
           "term": "tienen"
         },
         {
+          "gender": "feminine",
           "meaning": "meat",
+          "part_of_speech": "noun",
           "term": "carne"
         }
       ]
@@ -1948,11 +2127,14 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "food",
+          "part_of_speech": "noun",
           "term": "comida"
         },
         {
           "meaning": "delicious",
+          "part_of_speech": "adjective",
           "term": "deliciosa"
         }
       ]
@@ -1973,10 +2155,13 @@
       "vocabulary": [
         {
           "meaning": "to send",
+          "part_of_speech": "verb",
           "term": "enviar"
         },
         {
+          "gender": "masculine",
           "meaning": "message",
+          "part_of_speech": "noun",
           "term": "mensaje"
         }
       ]
@@ -2003,7 +2188,9 @@
           "term": "tengas"
         },
         {
+          "gender": "masculine",
           "meaning": "day",
+          "part_of_speech": "noun",
           "term": "día"
         }
       ]
@@ -2030,7 +2217,9 @@
           "term": "hace"
         },
         {
+          "gender": "masculine",
           "meaning": "sun",
+          "part_of_speech": "noun",
           "term": "sol"
         }
       ]
@@ -2050,7 +2239,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "brother",
+          "part_of_speech": "noun",
           "term": "hermano"
         },
         {
@@ -2086,7 +2277,9 @@
           "alternatives": [
             "tomorrow"
           ],
+          "gender": "feminine",
           "meaning": "morning",
+          "part_of_speech": "noun",
           "term": "mañana"
         }
       ]
@@ -2115,6 +2308,7 @@
         },
         {
           "meaning": "before",
+          "part_of_speech": "adverb",
           "term": "antes"
         }
       ]
@@ -2159,11 +2353,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "Monday",
+          "part_of_speech": "noun",
           "term": "lunes"
         },
         {
+          "gender": "masculine",
           "meaning": "market",
+          "part_of_speech": "noun",
           "term": "mercado"
         }
       ]
@@ -2184,11 +2382,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "night",
+          "part_of_speech": "noun",
           "term": "noche"
         },
         {
+          "gender": "feminine",
           "meaning": "family",
+          "part_of_speech": "noun",
           "term": "familia"
         }
       ]
@@ -2215,7 +2417,9 @@
           "term": "duermo"
         },
         {
+          "gender": "feminine",
           "meaning": "hours",
+          "part_of_speech": "noun",
           "term": "horas"
         }
       ]
@@ -2237,14 +2441,18 @@
       "vocabulary": [
         {
           "meaning": "twelve",
+          "part_of_speech": "determiner",
           "term": "doce"
         },
         {
+          "gender": "masculine",
           "meaning": "euros",
+          "part_of_speech": "noun",
           "term": "euros"
         },
         {
           "meaning": "fifty",
+          "part_of_speech": "determiner",
           "term": "cincuenta"
         }
       ]
@@ -2265,15 +2473,20 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "pagar",
           "meaning": "I pay",
+          "part_of_speech": "verb",
           "term": "pago"
         },
         {
+          "gender": "feminine",
           "meaning": "card",
+          "part_of_speech": "noun",
           "term": "tarjeta"
         },
         {
           "meaning": "possible",
+          "part_of_speech": "adjective",
           "term": "posible"
         }
       ]
@@ -2293,7 +2506,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "brother",
+          "part_of_speech": "noun",
           "term": "hermano"
         },
         {
@@ -2319,11 +2534,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "cold",
+          "part_of_speech": "noun",
           "term": "frío"
         },
         {
+          "gender": "masculine",
           "meaning": "wind",
+          "part_of_speech": "noun",
           "term": "viento"
         }
       ]
@@ -2350,7 +2569,9 @@
           "term": "estudio"
         },
         {
+          "gender": "feminine",
           "meaning": "week",
+          "part_of_speech": "noun",
           "term": "semana"
         }
       ]
@@ -2370,7 +2591,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "place",
+          "part_of_speech": "noun",
           "term": "lugar"
         },
         {
@@ -2396,14 +2619,18 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "masculine",
           "meaning": "gentleman",
+          "part_of_speech": "noun",
           "term": "hidalgo"
         },
         {
           "alternatives": [
             "shipyard"
           ],
+          "gender": "masculine",
           "meaning": "rack",
+          "part_of_speech": "noun",
           "term": "astillero"
         }
       ]
@@ -2429,7 +2656,9 @@
           "term": "aprended"
         },
         {
+          "gender": "feminine",
           "meaning": "marvel",
+          "part_of_speech": "noun",
           "term": "maravilla"
         }
       ]
@@ -2455,7 +2684,9 @@
           "term": "sueña"
         },
         {
+          "gender": "feminine",
           "meaning": "wealth",
+          "part_of_speech": "noun",
           "term": "riqueza"
         }
       ]
@@ -2476,6 +2707,7 @@
       "vocabulary": [
         {
           "meaning": "foolish",
+          "part_of_speech": "adjective",
           "term": "necios"
         },
         {
@@ -2501,16 +2733,20 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "gender": "feminine",
           "meaning": "swallows",
+          "part_of_speech": "noun",
           "term": "golondrinas"
         },
         {
+          "gender": "masculine",
           "meaning": "balcony",
+          "part_of_speech": "noun",
           "term": "balcón"
         }
       ]
     }
   ],
   "schema_version": 1,
-  "source_sha256": "ddad4fdebeb8e502ae3bf39757b569adc6df7700d09311d9298bd8a84d059a54"
+  "source_sha256": "a2b37f52d427761029a66e97a9a29724f0a054274498ba663e4c0fba7166a3fc"
 }
