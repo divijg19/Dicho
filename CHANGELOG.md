@@ -760,4 +760,9 @@
 - Add `docs/ARCHITECTURE.md`: module map, output rules, state stores, the Python pipeline and the four test layers.
 - Link it from the README.
 
+## v0.12.6: Test the documented examples
+
+- Run every shell example from the README and docs against a seeded temporary state in CI.
+- Skip only interactive, placeholder or personal-collection commands.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
