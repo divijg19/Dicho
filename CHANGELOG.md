@@ -650,4 +650,9 @@
 - List all vocabulary records with meaning, syllables, stress and grammar in `show` instead of only the first.
 - Keep encounters and lessons on the compact featured line.
 
+## v0.8.3: Sort discovered entries
+
+- Add `--sort id|difficulty|length` to browse and search, applied before paging.
+- Keep identifier order as the default and cover each order in tests.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

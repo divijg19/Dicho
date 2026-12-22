@@ -2,7 +2,7 @@ use std::path::Path;
 
 use anyhow::{Result, anyhow};
 
-use crate::cli::{Command, Filters, Paging};
+use crate::cli::{Command, Filters, Paging, Sort};
 use crate::content::Entry;
 use crate::{
     browse, daily, daily_state, display, filter, history, io, saved, search, storage, vocab,
@@ -94,10 +94,11 @@ pub(super) fn run(
         }
         Command::Browse {
             saved,
+            sort,
             paging,
             filters,
         } => {
-            list_entries(entries, &filters, saved, &paging, source, terminal)?;
+            list_entries(entries, &filters, saved, sort, &paging, source, terminal)?;
         }
         Command::Show { id } => {
             show_entry(find_entry(entries, &id)?, source, terminal)?;
@@ -123,6 +124,7 @@ pub(super) fn run(
             query,
             substring,
             saved,
+            sort,
             paging,
             filters,
         } => {
@@ -138,7 +140,7 @@ pub(super) fn run(
                 .map(|(_, entry)| entry.clone())
                 .collect();
             let found = filter::apply(&found, &filters)?;
-            print_entries(found, saved, &paging, source, terminal)?;
+            print_entries(found, saved, sort, &paging, source, terminal)?;
         }
         Command::Save { id } => {
             find_entry(entries, &id)?;
@@ -157,6 +159,7 @@ pub(super) fn run(
             entries,
             &Filters::default(),
             true,
+            Sort::Id,
             &Paging::default(),
             source,
             terminal,
@@ -266,22 +269,40 @@ fn list_entries(
     entries: &[Entry],
     filters: &Filters,
     only_saved: bool,
+    sort: Sort,
     paging: &Paging,
     source: Option<&Path>,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
     let found = filter::apply(entries, filters)?;
-    print_entries(found, only_saved, paging, source, terminal)
+    print_entries(found, only_saved, sort, paging, source, terminal)
 }
 
 /// Apply the saved filter, then print one page of results.
 fn print_entries(
     mut found: Vec<Entry>,
     only_saved: bool,
+    sort: Sort,
     paging: &Paging,
     source: Option<&Path>,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
+    match sort {
+        Sort::Id => found.sort_by(|left, right| left.id.cmp(&right.id)),
+        Sort::Difficulty => found.sort_by(|left, right| {
+            left.difficulty
+                .unwrap_or(f32::MAX)
+                .total_cmp(&right.difficulty.unwrap_or(f32::MAX))
+                .then(left.id.cmp(&right.id))
+        }),
+        Sort::Length => found.sort_by(|left, right| {
+            left.es
+                .chars()
+                .count()
+                .cmp(&right.es.chars().count())
+                .then(left.id.cmp(&right.id))
+        }),
+    }
     if only_saved {
         let ids = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
         if ids.is_empty() {
