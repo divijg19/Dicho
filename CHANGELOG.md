@@ -699,4 +699,9 @@
 - Record the delivered v0.10 terminal experience; the optional TUI and Mojo experiments stay open.
 - Keep the interactive explorer, completions and broken-pipe behaviour covered by tests.
 
+## v0.11.0: Check the analyzer against the corpus
+
+- Assert for every curated word that syllables rejoin to it, none are empty, and exactly one is stressed.
+- Keep the analysis rules covered as the corpus grows.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

@@ -322,6 +322,36 @@ mod tests {
     }
 
     #[test]
+    fn every_corpus_word_rejoins_from_its_syllables() {
+        let entries = crate::content::load().expect("embedded content");
+        let words = entries
+            .iter()
+            .flat_map(|entry| entry.es.split_whitespace())
+            .chain(
+                entries
+                    .iter()
+                    .flat_map(|entry| entry.vocabulary.iter().map(|item| item.term.as_str())),
+            );
+        let mut checked = 0;
+        for token in words {
+            let Some(word) = analyze(token) else { continue };
+            checked += 1;
+            assert_eq!(word.syllables.concat(), word.text, "{token}");
+            assert!(
+                word.syllables.iter().all(|syllable| !syllable.is_empty()),
+                "{token}"
+            );
+            let marked: Vec<&str> = word.marked.split('-').collect();
+            assert_eq!(marked.len(), word.syllables.len(), "{token}");
+            let stressed = marked
+                .iter()
+                .position(|syllable| syllable.chars().any(char::is_uppercase));
+            assert!(stressed.is_some(), "{token}");
+        }
+        assert!(checked > 500, "checked {checked} words");
+    }
+
+    #[test]
     fn punctuation_is_ignored() {
         let word = analyze("¡Hola!").unwrap();
         assert_eq!(word.text, "Hola");
