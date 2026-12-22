@@ -19,8 +19,9 @@
             "is worth",
             "worth"
           ],
+          "lemma": "valer",
           "meaning": "it is worth",
-          "note": "From valer.",
+          "part_of_speech": "verb",
           "term": "vale"
         }
       ]
@@ -139,13 +140,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "arriesgar",
           "meaning": "risks",
-          "note": "From arriesgar.",
+          "part_of_speech": "verb",
           "term": "arriesga"
         },
         {
+          "lemma": "ganar",
           "meaning": "wins",
-          "note": "From ganar.",
+          "part_of_speech": "verb",
           "term": "gana"
         }
       ]
@@ -236,13 +239,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "abarcar",
           "meaning": "grasps",
-          "note": "From abarcar.",
+          "part_of_speech": "verb",
           "term": "abarca"
         },
         {
+          "lemma": "apretar",
           "meaning": "squeezes",
-          "note": "From apretar.",
+          "part_of_speech": "verb",
           "term": "aprieta"
         }
       ]
@@ -343,8 +348,9 @@
           "term": "necesidad"
         },
         {
+          "lemma": "obligar",
           "meaning": "compels",
-          "note": "From obligar.",
+          "part_of_speech": "verb",
           "term": "obliga"
         }
       ]
@@ -371,8 +377,9 @@
           "term": "mano"
         },
         {
+          "lemma": "volar",
           "meaning": "flying",
-          "note": "From volar.",
+          "part_of_speech": "verb",
           "term": "volando"
         }
       ]
@@ -391,8 +398,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "juzgar",
           "meaning": "you judge",
-          "note": "From juzgar.",
+          "part_of_speech": "verb",
           "term": "juzgues"
         },
         {
@@ -415,13 +423,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "andar",
           "meaning": "you walk",
-          "note": "From andar.",
+          "part_of_speech": "verb",
           "term": "andas"
         },
         {
+          "lemma": "ser",
           "meaning": "you are",
-          "note": "From ser.",
+          "part_of_speech": "verb",
           "term": "eres"
         }
       ]
@@ -440,13 +450,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "hablar",
           "meaning": "speaks",
-          "note": "From hablar.",
+          "part_of_speech": "verb",
           "term": "habla"
         },
         {
+          "lemma": "errar",
           "meaning": "errs",
-          "note": "From errar.",
+          "part_of_speech": "verb",
           "term": "yerra"
         }
       ]
@@ -465,13 +477,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "madrugar",
           "meaning": "rises early",
-          "note": "From madrugar.",
+          "part_of_speech": "verb",
           "term": "madruga"
         },
         {
+          "lemma": "ayudar",
           "meaning": "helps",
-          "note": "From ayudar.",
+          "part_of_speech": "verb",
           "term": "ayuda"
         }
       ]
@@ -560,13 +574,15 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "ir",
           "meaning": "you go",
-          "note": "From ir.",
+          "part_of_speech": "verb",
           "term": "fueres"
         },
         {
+          "lemma": "ver",
           "meaning": "you see",
-          "note": "From ver.",
+          "part_of_speech": "verb",
           "term": "vieres"
         }
       ]
@@ -631,8 +647,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "sembrar",
           "meaning": "sows",
-          "note": "From sembrar.",
+          "part_of_speech": "verb",
           "term": "siembra"
         },
         {
@@ -655,8 +672,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "ayudar",
           "meaning": "help",
-          "note": "From ayudar.",
+          "part_of_speech": "verb",
           "term": "ayudan"
         }
       ]
@@ -679,8 +697,9 @@
           "term": "clavo"
         },
         {
+          "lemma": "sacar",
           "meaning": "takes out",
-          "note": "From sacar.",
+          "part_of_speech": "verb",
           "term": "saca"
         }
       ]
@@ -775,8 +794,9 @@
           "term": "discusión"
         },
         {
+          "lemma": "brotar",
           "meaning": "springs forth",
-          "note": "From brotar.",
+          "part_of_speech": "verb",
           "term": "brota"
         }
       ]
@@ -795,8 +815,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "rogar",
           "meaning": "praying",
-          "note": "From rogar.",
+          "part_of_speech": "verb",
           "term": "rogando"
         },
         {
@@ -823,8 +844,9 @@
           "term": "miel"
         },
         {
+          "lemma": "pegar",
           "meaning": "sticks",
-          "note": "From pegar.",
+          "part_of_speech": "verb",
           "term": "pega"
         }
       ]
@@ -946,8 +968,9 @@
           "term": "espinas"
         },
         {
+          "lemma": "coger",
           "meaning": "gathers",
-          "note": "From coger.",
+          "part_of_speech": "verb",
           "term": "coge"
         }
       ]
@@ -989,8 +1012,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "preocuparse",
           "meaning": "worry",
-          "note": "From preocuparse.",
+          "part_of_speech": "verb",
           "term": "preocupes"
         }
       ]
@@ -1099,8 +1123,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "pasar",
           "meaning": "happens",
-          "note": "From pasar.",
+          "part_of_speech": "verb",
           "term": "pasa"
         },
         {
@@ -1130,8 +1155,9 @@
           "term": "igual"
         },
         {
+          "lemma": "elegir",
           "meaning": "choose",
-          "note": "From elegir.",
+          "part_of_speech": "verb",
           "term": "elige"
         }
       ]
@@ -1150,8 +1176,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "llover",
           "meaning": "raining",
-          "note": "From llover.",
+          "part_of_speech": "verb",
           "term": "lloviendo"
         }
       ]
@@ -1171,8 +1198,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "doler",
           "meaning": "hurts",
-          "note": "From doler.",
+          "part_of_speech": "verb",
           "term": "duele"
         },
         {
@@ -1262,8 +1290,9 @@
           "term": "todo"
         },
         {
+          "lemma": "ir",
           "meaning": "goes",
-          "note": "From ir.",
+          "part_of_speech": "verb",
           "term": "va"
         }
       ]
@@ -1302,8 +1331,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "olvidar",
           "meaning": "forgot",
-          "note": "From olvidar.",
+          "part_of_speech": "verb",
           "term": "olvidó"
         },
         {
@@ -1351,8 +1381,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "gustar",
           "meaning": "would like",
-          "note": "From gustar.",
+          "part_of_speech": "verb",
           "term": "gustaría"
         },
         {
@@ -1376,8 +1407,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "estar",
           "meaning": "you are",
           "note": "Informal form of estar.",
+          "part_of_speech": "verb",
           "term": "estás"
         }
       ]
@@ -1397,8 +1430,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "llamarse",
           "meaning": "I am called",
-          "note": "From llamarse.",
+          "part_of_speech": "verb",
           "term": "llamo"
         }
       ]
@@ -1422,8 +1456,9 @@
           "term": "gusto"
         },
         {
+          "lemma": "conocer",
           "meaning": "to meet you",
-          "note": "From conocer.",
+          "part_of_speech": "verb",
           "term": "conocerte"
         }
       ]
@@ -1447,8 +1482,9 @@
           "term": "dónde"
         },
         {
+          "lemma": "ser",
           "meaning": "you are",
-          "note": "From ser.",
+          "part_of_speech": "verb",
           "term": "eres"
         }
       ]
@@ -1468,8 +1504,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "hablar",
           "meaning": "I speak",
-          "note": "From hablar.",
+          "part_of_speech": "verb",
           "term": "hablo"
         }
       ]
@@ -1493,8 +1530,9 @@
           "term": "luego"
         },
         {
+          "lemma": "ver",
           "meaning": "we see",
-          "note": "From ver.",
+          "part_of_speech": "verb",
           "term": "vemos"
         }
       ]
@@ -1538,8 +1576,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "disculpar",
           "meaning": "excuse me",
           "note": "Formal form of disculpar.",
+          "part_of_speech": "verb",
           "term": "disculpe"
         },
         {
@@ -1563,8 +1603,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "traer",
           "meaning": "brings",
-          "note": "From traer.",
+          "part_of_speech": "verb",
           "term": "trae"
         },
         {
@@ -1588,8 +1629,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "repetir",
           "meaning": "to repeat it",
           "note": "Repetir plus lo.",
+          "part_of_speech": "verb",
           "term": "repetirlo"
         },
         {
@@ -1661,8 +1704,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "llegar",
           "meaning": "I arrive",
-          "note": "From llegar.",
+          "part_of_speech": "verb",
           "term": "llego"
         },
         {
@@ -1686,8 +1730,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "girar",
           "meaning": "turn",
-          "note": "From girar.",
+          "part_of_speech": "verb",
           "term": "gira"
         },
         {
@@ -1719,8 +1764,9 @@
           "term": "cerca"
         },
         {
+          "lemma": "andar",
           "meaning": "walking",
-          "note": "From andar.",
+          "part_of_speech": "verb",
           "term": "andando"
         }
       ]
@@ -1774,8 +1820,9 @@
           "term": "hora"
         },
         {
+          "lemma": "salir",
           "meaning": "leaves",
-          "note": "From salir.",
+          "part_of_speech": "verb",
           "term": "sale"
         },
         {
@@ -1854,8 +1901,9 @@
           "term": "cuánto"
         },
         {
+          "lemma": "costar",
           "meaning": "costs",
-          "note": "From costar.",
+          "part_of_speech": "verb",
           "term": "cuesta"
         }
       ]
@@ -1948,8 +1996,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "tener",
           "meaning": "you have",
           "note": "Subjunctive of tener.",
+          "part_of_speech": "verb",
           "term": "tengas"
         },
         {
@@ -1973,8 +2023,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "hacer",
           "meaning": "makes",
           "note": "Used for weather.",
+          "part_of_speech": "verb",
           "term": "hace"
         },
         {
@@ -2002,8 +2054,9 @@
           "term": "hermano"
         },
         {
+          "lemma": "leer",
           "meaning": "reads",
-          "note": "From leer.",
+          "part_of_speech": "verb",
           "term": "lee"
         }
       ]
@@ -2024,8 +2077,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "levantarse",
           "meaning": "I get up",
-          "note": "From levantarse.",
+          "part_of_speech": "verb",
           "term": "levanto"
         },
         {
@@ -2053,8 +2107,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "desayunar",
           "meaning": "I have breakfast",
           "note": "Also a noun.",
+          "part_of_speech": "verb",
           "term": "desayuno"
         },
         {
@@ -2079,8 +2135,10 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "trabajar",
           "meaning": "I work",
           "note": "Also a noun.",
+          "part_of_speech": "verb",
           "term": "trabajo"
         }
       ]
@@ -2151,8 +2209,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "dormir",
           "meaning": "I sleep",
-          "note": "From dormir.",
+          "part_of_speech": "verb",
           "term": "duermo"
         },
         {
@@ -2238,8 +2297,9 @@
           "term": "hermano"
         },
         {
+          "lemma": "vivir",
           "meaning": "lives",
-          "note": "From vivir.",
+          "part_of_speech": "verb",
           "term": "vive"
         }
       ]
@@ -2284,7 +2344,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "estudiar",
           "meaning": "I study",
+          "part_of_speech": "verb",
           "term": "estudio"
         },
         {
@@ -2312,8 +2374,9 @@
           "term": "lugar"
         },
         {
+          "lemma": "acordarse",
           "meaning": "to remember",
-          "note": "From acordarse.",
+          "part_of_speech": "verb",
           "term": "acordarme"
         }
       ]
@@ -2360,8 +2423,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "aprender",
           "meaning": "learn",
-          "note": "From aprender.",
+          "part_of_speech": "verb",
           "term": "aprended"
         },
         {
@@ -2385,8 +2449,9 @@
       "translation_status": "draft",
       "vocabulary": [
         {
+          "lemma": "soñar",
           "meaning": "dreams",
-          "note": "From soñar.",
+          "part_of_speech": "verb",
           "term": "sueña"
         },
         {
@@ -2414,8 +2479,9 @@
           "term": "necios"
         },
         {
+          "lemma": "culpar",
           "meaning": "you blame",
-          "note": "From culpar.",
+          "part_of_speech": "verb",
           "term": "culpáis"
         }
       ]
@@ -2446,5 +2512,5 @@
     }
   ],
   "schema_version": 1,
-  "source_sha256": "200cc4e356ff8b8c3af78b49051e780cc4d1f3447898aca3be3fe87cd3c1ec20"
+  "source_sha256": "ddad4fdebeb8e502ae3bf39757b569adc6df7700d09311d9298bd8a84d059a54"
 }

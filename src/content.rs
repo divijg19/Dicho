@@ -320,6 +320,26 @@ mod tests {
     const SAMPLE: &str = r#"{"id":"test-001","es":"Hola.","en":"Hello.","category":"proverb","source":"Test","license":"Public domain","translation_status":"draft","vocabulary":[{"term":"hola","meaning":"hello"}]}"#;
 
     #[test]
+    fn curated_vocabulary_records_grammar() {
+        let entries = load().expect("embedded content");
+        let vale = entries
+            .iter()
+            .find(|entry| entry.id == "refran-001")
+            .expect("entry")
+            .vocabulary[0]
+            .clone();
+        assert_eq!(vale.part_of_speech, Some(PartOfSpeech::Verb));
+        assert_eq!(vale.lemma.as_deref(), Some("valer"));
+        assert_eq!(vale.note, None);
+        assert!(
+            entries
+                .iter()
+                .flat_map(|entry| &entry.vocabulary)
+                .any(|item| item.part_of_speech.is_some())
+        );
+    }
+
+    #[test]
     fn grammar_fields_are_validated() {
         let mut entry = load().unwrap().remove(0);
         entry.vocabulary[0].part_of_speech = Some(PartOfSpeech::Verb);

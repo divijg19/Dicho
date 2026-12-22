@@ -606,4 +606,9 @@
 - Display grammar in `show` and `analyze`, export it in vocabulary tables, and document the fields.
 - Move development to `dev` and tag merge commits on `main`.
 
+## v0.7.1: Structure the vocabulary lemmas
+
+- Move the infinitive from free-text notes into `lemma` for 58 inflected verb records and label them as verbs.
+- Keep notes that add more than the infinitive and regenerate the vocabulary tables.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
