@@ -725,4 +725,9 @@
 - Check the encounter rotation alongside every other state file.
 - Document each state file and what it holds in the README.
 
+## v0.11.5: Close the hardening milestone
+
+- Record the delivered v0.11 hardening and diagnostics scope in the roadmap.
+- Keep the analyzer, parser, reading and doctor checks covered by the suite.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
