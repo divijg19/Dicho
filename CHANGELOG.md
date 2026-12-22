@@ -735,4 +735,9 @@
 - Add the experimental `dicho tui`: a full-screen entry list and detail view with raw-mode keys and the alternate screen.
 - Restore the terminal on exit and require an interactive Unix terminal.
 
+## v0.12.1: Polish the full-screen browser
+
+- Re-read the terminal size every frame so resizing works, and keep the selection in view.
+- Show the selected position and jump to either end with g and G.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

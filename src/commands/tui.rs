@@ -60,6 +60,8 @@ enum Key {
     Down,
     Enter,
     Back,
+    Home,
+    End,
     Quit,
     Other,
 }
@@ -72,6 +74,8 @@ fn read_key(input: &mut impl Read) -> std::io::Result<Key> {
         b'j' => Key::Down,
         b'\r' | b'\n' => Key::Enter,
         b'b' | 0x7f | 0x08 => Key::Back,
+        b'g' => Key::Home,
+        b'G' => Key::End,
         b'q' => Key::Quit,
         _ => Key::Other,
     })
@@ -84,11 +88,12 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
     if entries.is_empty() {
         bail!("the collection is empty");
     }
-    let (width, height) = terminal_size::terminal_size().map_or((80, 24), |(width, height)| {
-        (usize::from(width.0), usize::from(height.0))
-    });
-    let (width, height) = (width.max(20), height.max(6));
-    let rows = height - 2;
+    let size = || {
+        let (width, height) = terminal_size::terminal_size().map_or((80, 24), |(width, height)| {
+            (usize::from(width.0), usize::from(height.0))
+        });
+        (width.max(20), height.max(6))
+    };
 
     let _raw = RawMode::enter()?;
     let mut output = std::io::stdout();
@@ -97,6 +102,12 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
     let (mut selected, mut offset) = (0, 0);
     let mut detail: Option<(usize, usize)> = None;
     loop {
+        // Re-read the size so a resize between keys is honoured.
+        let (width, height) = size();
+        let rows = height - 2;
+        if selected >= offset + rows {
+            offset = selected + 1 - rows;
+        }
         let lines = match detail {
             Some((index, scroll)) => detail_lines(&entries[index], scroll, rows, width),
             None => list_lines(entries, selected, offset, rows, width),
@@ -131,6 +142,14 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
                     offset = offset.min(selected);
                 }
             }
+            Key::Home => {
+                selected = 0;
+                offset = 0;
+            }
+            Key::End => {
+                selected = entries.len() - 1;
+                offset = entries.len().saturating_sub(rows);
+            }
             Key::Other => {}
         }
     }
@@ -163,12 +182,20 @@ fn list_lines(
     rows: usize,
     width: usize,
 ) -> Vec<String> {
-    let mut lines = vec![fit(&format!("dicho · {} entries", entries.len()), width)];
+    let mut lines = vec![fit(
+        &format!(
+            "dicho · {} entries · {}/{}",
+            entries.len(),
+            selected + 1,
+            entries.len()
+        ),
+        width,
+    )];
     for (index, entry) in entries.iter().enumerate().skip(offset).take(rows) {
         let marker = if index == selected { ">" } else { " " };
         lines.push(fit(&format!("{marker} {}  {}", entry.id, entry.es), width));
     }
-    lines.push(fit("j/k move · Enter read · q quit", width));
+    lines.push(fit("j/k move · g/G ends · Enter read · q quit", width));
     lines
 }
 
