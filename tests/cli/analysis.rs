@@ -62,7 +62,7 @@ fn accent_practice_accepts_and_hints_answers() {
         .stdout(predicate::str::contains(
             "Accent practice complete. 0/1 correct.",
         ))
-        .stdout(predicate::str::contains("1 answered with hints."));
+        .stdout(predicate::str::contains("Hints used: 1."));
     command(&["accent", "--limit", "1"])
         .write_stdin("cancion\nq\n")
         .assert()

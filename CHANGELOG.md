@@ -657,3 +657,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Style the header, footer and selected row, and add a key map on `?`.
 - Support the arrow keys alongside j and k.
+
+## v0.14.7: Canonicalise wording
+
+- Use one vocabulary for outcomes: with a hint, recovered and needs review.
+- Keep errors lowercase without a final period, and report hint use plainly.

@@ -736,7 +736,7 @@ fn lesson_decks_and_explicit_entries_choose_new_lessons() {
         .assert()
         .failure()
         .stderr(predicate::str::contains(
-            "No saved entries. Save one with 'dicho save <id>'.",
+            "no saved entries; save one with 'dicho save <id>'",
         ));
     command().args(["save", "refran-001"]).assert().success();
     command()
@@ -771,13 +771,13 @@ fn lesson_decks_and_explicit_entries_choose_new_lessons() {
         .assert()
         .failure()
         .stderr(predicate::str::contains(
-            "Saved entries are not in this collection",
+            "saved entries are not in this collection",
         ));
     command()
         .args(["lesson", "--from", "vocab"])
         .assert()
         .failure()
-        .stderr(predicate::str::contains("No vocabulary items are linked"));
+        .stderr(predicate::str::contains("no vocabulary items are linked"));
     command()
         .args([
             "vocab",
@@ -1000,7 +1000,7 @@ fn review_can_draw_from_personal_decks() {
     command(&["review", "--from", "saved"])
         .assert()
         .failure()
-        .stderr(predicate::str::contains("No saved entries."));
+        .stderr(predicate::str::contains("no saved entries"));
     command(&["save", "refran-001"]).assert().success();
     command(&["review", "--from", "saved", "--list"])
         .assert()
@@ -1215,7 +1215,7 @@ fn hint_use_appears_in_the_summary() {
         .success()
         .stdout(predicate::str::contains("Hint:"))
         .stdout(predicate::str::contains("Recuerda"))
-        .stdout(predicate::str::contains("with hint"));
+        .stdout(predicate::str::contains("with a hint"));
     fs::remove_dir_all(dir).ok();
 }
 

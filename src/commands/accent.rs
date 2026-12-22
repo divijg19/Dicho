@@ -58,7 +58,7 @@ pub(super) fn run(
         "Accent practice complete. {correct}/{done} correct."
     ))?;
     if assisted > 0 {
-        terminal.line(&format!("{assisted} answered with hints."))?;
+        terminal.line(&format!("Hints used: {assisted}."))?;
     }
     Ok(())
 }

@@ -132,7 +132,7 @@ pub fn run(
             chosen.rotate_left(start);
             if chosen.is_empty() {
                 bail!(
-                    "No personal vocabulary. Add one with 'dicho vocab add <term> --meaning <text>'."
+                    "no personal vocabulary; add one with 'dicho vocab add <term> --meaning <text>'"
                 );
             }
             let planned = chosen.len().min(limit.unwrap_or(usize::MAX));

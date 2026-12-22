@@ -12,7 +12,7 @@ fn vocab_practice_runs_personal_terms() {
         .args(["vocab", "practice"])
         .assert()
         .failure()
-        .stderr(predicate::str::contains("No personal vocabulary."));
+        .stderr(predicate::str::contains("no personal vocabulary"));
     for (term, meaning) in [("uno", "one"), ("dos", "two")] {
         command()
             .args(["vocab", "add", term, "--meaning", meaning])
