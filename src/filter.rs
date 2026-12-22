@@ -1,7 +1,7 @@
 use anyhow::{Result, bail};
 
 use crate::cli::Filters;
-use crate::content::{Category, Entry};
+use crate::content::{Category, Entry, Gender, PartOfSpeech};
 use crate::search::fold;
 
 pub fn apply(entries: &[Entry], filters: &Filters) -> Result<Vec<Entry>> {
@@ -31,6 +31,24 @@ pub fn apply(entries: &[Entry], filters: &Filters) -> Result<Vec<Entry>> {
         None
     };
     let tag = filters.tag.as_ref().map(|value| fold(value));
+    let class = if let Some(value) = &filters.class {
+        let Some(class) = PartOfSpeech::parse(value) else {
+            let expected = PartOfSpeech::ALL.map(PartOfSpeech::name).join(", ");
+            bail!("unknown part of speech '{value}' (expected one of: {expected})")
+        };
+        Some(class)
+    } else {
+        None
+    };
+    let gender = if let Some(value) = &filters.gender {
+        let Some(gender) = Gender::parse(value) else {
+            let expected = Gender::ALL.map(Gender::name).join(", ");
+            bail!("unknown gender '{value}' (expected one of: {expected})")
+        };
+        Some(gender)
+    } else {
+        None
+    };
 
     Ok(entries
         .iter()
@@ -52,6 +70,22 @@ pub fn apply(entries: &[Entry], filters: &Filters) -> Result<Vec<Entry>> {
             }
             if let Some(max) = filters.max_difficulty
                 && entry.difficulty.is_none_or(|value| value > max)
+            {
+                return false;
+            }
+            if let Some(expected) = class
+                && !entry
+                    .vocabulary
+                    .iter()
+                    .any(|item| item.part_of_speech == Some(expected))
+            {
+                return false;
+            }
+            if let Some(expected) = gender
+                && !entry
+                    .vocabulary
+                    .iter()
+                    .any(|item| item.gender == Some(expected))
             {
                 return false;
             }
@@ -112,6 +146,43 @@ mod tests {
             |entry| matches!(entry.difficulty, Some(value) if (0.40..=0.55).contains(&value))
         ));
         assert!(found.iter().any(|entry| entry.id == "refran-039"));
+    }
+
+    #[test]
+    fn grammar_filters_match_any_vocabulary_item() {
+        let filters = Filters {
+            class: Some("VERB".to_owned()),
+            ..Filters::default()
+        };
+        let found = apply(&entries(), &filters).expect("filter should succeed");
+        assert!(!found.is_empty());
+        assert!(found.iter().all(|entry| {
+            entry
+                .vocabulary
+                .iter()
+                .any(|item| item.part_of_speech == Some(PartOfSpeech::Verb))
+        }));
+
+        let filters = Filters {
+            class: Some("noun".to_owned()),
+            gender: Some("feminine".to_owned()),
+            ..Filters::default()
+        };
+        let found = apply(&entries(), &filters).expect("filter should succeed");
+        assert!(!found.is_empty());
+        assert!(found.iter().all(|entry| {
+            entry
+                .vocabulary
+                .iter()
+                .any(|item| item.gender == Some(Gender::Feminine))
+        }));
+
+        let bad = Filters {
+            class: Some("gerund".to_owned()),
+            ..Filters::default()
+        };
+        let error = apply(&entries(), &bad).expect_err("class should be rejected");
+        assert!(error.to_string().contains("expected one of: noun"));
     }
 
     #[test]

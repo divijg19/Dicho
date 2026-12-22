@@ -635,4 +635,9 @@
 - Record the completed v0.7 scope in the roadmap after the full journey audit.
 - Keep the analyzer, grammar metadata and accent practice covered by the suite.
 
+## v0.8.0: Discover entries by grammar
+
+- Add `--class` and `--gender` filters to browse and search, matching any vocabulary item.
+- Report unknown classes and genders with the accepted values.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

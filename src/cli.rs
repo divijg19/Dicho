@@ -252,6 +252,12 @@ pub struct Filters {
     /// Only entries at or below this difficulty
     #[arg(long, value_name = "VALUE")]
     pub max_difficulty: Option<f32>,
+    /// Only entries with vocabulary of this class
+    #[arg(long = "class", value_name = "CLASS")]
+    pub class: Option<String>,
+    /// Only entries with a noun of this gender
+    #[arg(long, value_name = "GENDER")]
+    pub gender: Option<String>,
 }
 
 #[derive(Debug, Clone, Subcommand)]

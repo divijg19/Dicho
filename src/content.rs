@@ -83,6 +83,25 @@ pub enum PartOfSpeech {
 }
 
 impl PartOfSpeech {
+    pub const ALL: [Self; 10] = [
+        Self::Noun,
+        Self::Verb,
+        Self::Adjective,
+        Self::Adverb,
+        Self::Pronoun,
+        Self::Determiner,
+        Self::Preposition,
+        Self::Conjunction,
+        Self::Interjection,
+        Self::Phrase,
+    ];
+
+    /// Resolve a user-provided name, ignoring case.
+    pub fn parse(value: &str) -> Option<Self> {
+        let value = value.trim().to_lowercase();
+        Self::ALL.into_iter().find(|class| class.name() == value)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Self::Noun => "noun",
@@ -109,6 +128,14 @@ pub enum Gender {
 }
 
 impl Gender {
+    pub const ALL: [Self; 3] = [Self::Masculine, Self::Feminine, Self::Common];
+
+    /// Resolve a user-provided name, ignoring case.
+    pub fn parse(value: &str) -> Option<Self> {
+        let value = value.trim().to_lowercase();
+        Self::ALL.into_iter().find(|gender| gender.name() == value)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Self::Masculine => "masculine",
