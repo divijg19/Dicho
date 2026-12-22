@@ -537,6 +537,26 @@ mod tests {
     }
 
     #[test]
+    fn broken_lines_are_reported_not_panicked() {
+        let characters: Vec<char> = SAMPLE.chars().collect();
+        for cut in [0, 1, 10, 50, characters.len() / 2, characters.len() - 1] {
+            let line: String = characters[..cut].iter().collect();
+            assert!(parse(&format!("{line}\n{line}\n")).is_err(), "cut {cut}");
+        }
+        // Any single substitution must still produce a value or an error.
+        for index in 0..characters.len() {
+            let original = characters[index];
+            let mut changed = characters.clone();
+            changed[index] = '"';
+            if changed != characters {
+                let text: String = changed.iter().collect();
+                let _ = parse(&format!("{text}\n"));
+            }
+            assert_eq!(characters[index], original);
+        }
+    }
+
+    #[test]
     fn control_characters_are_rejected() {
         let mut entry = load().unwrap().remove(0);
         entry.es = "Hola\u{1b}[31m.".into();
