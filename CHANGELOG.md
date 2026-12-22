@@ -750,4 +750,9 @@
 - Toggle saved state on the open entry with s and show the result in the footer.
 - Record the save or unsave in history like the command line does.
 
+## v0.12.4: Write the user guide
+
+- Add `docs/USER_GUIDE.md` covering lessons, review, vocabulary, discovery, analysis, configuration, terminal behaviour, state and troubleshooting.
+- Link it from the README documentation list.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
