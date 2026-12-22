@@ -55,32 +55,45 @@ impl Drop for Screen {
     }
 }
 
-enum Key {
-    Up,
-    Down,
-    Enter,
-    Back,
-    Home,
-    End,
-    Quit,
-    Other,
-}
-
-fn read_key(input: &mut impl Read) -> std::io::Result<Key> {
+fn read_byte(input: &mut impl Read) -> std::io::Result<u8> {
     let mut byte = [0_u8; 1];
     input.read_exact(&mut byte)?;
-    Ok(match byte[0] {
-        b'k' => Key::Up,
-        b'j' => Key::Down,
-        b'\r' | b'\n' => Key::Enter,
-        b'b' | 0x7f | 0x08 => Key::Back,
-        b'g' => Key::Home,
-        b'G' => Key::End,
-        b'q' => Key::Quit,
-        _ => Key::Other,
-    })
+    Ok(byte[0])
 }
 
+/// Decode one typed UTF-8 character, keeping incomplete bytes for later.
+fn decode(pending: &mut Vec<u8>, byte: u8) -> Option<char> {
+    pending.push(byte);
+    match std::str::from_utf8(pending) {
+        Ok(text) => {
+            let character = text.chars().next();
+            pending.clear();
+            character
+        }
+        Err(_) if pending.len() < 4 => None,
+        Err(_) => {
+            pending.clear();
+            None
+        }
+    }
+}
+
+/// Entry positions matching a filter, in collection order.
+fn matching(entries: &[Entry], query: Option<&str>) -> Vec<usize> {
+    let Some(query) = query else {
+        return (0..entries.len()).collect();
+    };
+    let parsed = crate::search::Query::parse(query, false);
+    if parsed.is_empty() {
+        return (0..entries.len()).collect();
+    }
+    let index = crate::search::SearchIndex::new(entries);
+    (0..entries.len())
+        .filter(|position| index.matches(*position, &parsed))
+        .collect()
+}
+
+#[allow(clippy::too_many_lines)]
 pub(super) fn run(entries: &[Entry]) -> Result<()> {
     if !io::Terminal::is_interactive() {
         bail!("the full-screen browser needs interactive input and output");
@@ -100,6 +113,10 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
     let _screen = Screen::enter(&mut output)?;
     let mut input = std::io::stdin().lock();
     let (mut selected, mut offset) = (0, 0);
+    let mut query: Option<String> = None;
+    let mut typing: Option<String> = None;
+    let mut pending: Vec<u8> = Vec::new();
+    let mut visible: Vec<usize> = (0..entries.len()).collect();
     let mut detail: Option<(usize, usize)> = None;
     loop {
         // Re-read the size so a resize between keys is honoured.
@@ -110,31 +127,75 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
         }
         let lines = match detail {
             Some((index, scroll)) => detail_lines(&entries[index], scroll, rows, width),
-            None => list_lines(entries, selected, offset, rows, width),
+            None => list_lines(
+                entries,
+                &visible,
+                selected,
+                offset,
+                rows,
+                width,
+                query.as_deref(),
+                typing.as_deref(),
+            ),
         };
         draw(&mut output, &lines, width)?;
-        match read_key(&mut input)? {
-            Key::Quit => break,
-            Key::Back => match detail {
-                Some(_) => detail = None,
-                None => break,
-            },
-            Key::Enter => {
-                if detail.is_none() {
-                    detail = Some((selected, 0));
+        let byte = read_byte(&mut input)?;
+        if let Some(buffer) = &mut typing {
+            match byte {
+                b'\r' | b'\n' => {
+                    let text = typing.take().unwrap_or_default();
+                    query = (!text.trim().is_empty()).then_some(text);
+                    visible = matching(entries, query.as_deref());
+                    selected = 0;
+                    offset = 0;
+                }
+                0x1b => typing = None,
+                0x7f | 0x08 => {
+                    buffer.pop();
+                }
+                other if other >= 0x20 => {
+                    if let Some(character) = decode(&mut pending, other) {
+                        buffer.push(character);
+                    }
+                }
+                _ => {}
+            }
+            continue;
+        }
+        match byte {
+            b'q' => break,
+            b'/' => {
+                typing = Some(query.clone().unwrap_or_default());
+                pending.clear();
+            }
+            b'b' | 0x7f | 0x08 => {
+                if detail.is_some() {
+                    detail = None;
+                } else if query.is_some() {
+                    query = None;
+                    visible = (0..entries.len()).collect();
+                    selected = 0;
+                    offset = 0;
+                } else {
+                    break;
                 }
             }
-            Key::Down => {
+            b'\r' | b'\n' => {
+                if detail.is_none() && !visible.is_empty() {
+                    detail = Some((visible[selected], 0));
+                }
+            }
+            b'j' => {
                 if let Some((_, scroll)) = &mut detail {
                     *scroll += 1;
-                } else {
-                    selected = (selected + 1).min(entries.len() - 1);
+                } else if selected + 1 < visible.len() {
+                    selected += 1;
                     if selected >= offset + rows {
                         offset += 1;
                     }
                 }
             }
-            Key::Up => {
+            b'k' => {
                 if let Some((_, scroll)) = &mut detail {
                     *scroll = scroll.saturating_sub(1);
                 } else {
@@ -142,15 +203,15 @@ pub(super) fn run(entries: &[Entry]) -> Result<()> {
                     offset = offset.min(selected);
                 }
             }
-            Key::Home => {
+            b'g' => {
                 selected = 0;
                 offset = 0;
             }
-            Key::End => {
-                selected = entries.len() - 1;
-                offset = entries.len().saturating_sub(rows);
+            b'G' => {
+                selected = visible.len().saturating_sub(1);
+                offset = visible.len().saturating_sub(rows);
             }
-            Key::Other => {}
+            _ => {}
         }
     }
     Ok(())
@@ -175,27 +236,47 @@ fn fit(text: &str, width: usize) -> String {
     fitted
 }
 
+#[allow(clippy::too_many_arguments)]
 fn list_lines(
     entries: &[Entry],
+    visible: &[usize],
     selected: usize,
     offset: usize,
     rows: usize,
     width: usize,
+    query: Option<&str>,
+    typing: Option<&str>,
 ) -> Vec<String> {
+    let filter = match (typing, query) {
+        (Some(text), _) => format!(" · filter: /{text}"),
+        (None, Some(text)) => format!(" · filter: {text}"),
+        (None, None) => String::new(),
+    };
+    let position = if visible.is_empty() { 0 } else { selected + 1 };
     let mut lines = vec![fit(
         &format!(
-            "dicho · {} entries · {}/{}",
+            "dicho · {} entries{filter} · {position}/{}",
             entries.len(),
-            selected + 1,
-            entries.len()
+            visible.len()
         ),
         width,
     )];
-    for (index, entry) in entries.iter().enumerate().skip(offset).take(rows) {
+    if visible.is_empty() {
+        lines.push(fit("No matches. / edits, b clears.", width));
+    }
+    for (index, position) in visible.iter().enumerate().skip(offset).take(rows) {
+        let entry = &entries[*position];
         let marker = if index == selected { ">" } else { " " };
         lines.push(fit(&format!("{marker} {}  {}", entry.id, entry.es), width));
     }
-    lines.push(fit("j/k move · g/G ends · Enter read · q quit", width));
+    lines.push(fit(
+        if typing.is_some() {
+            "Enter apply · Esc cancel"
+        } else {
+            "j/k move · / search · Enter read · q quit"
+        },
+        width,
+    ));
     lines
 }
 

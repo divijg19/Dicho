@@ -740,4 +740,9 @@
 - Re-read the terminal size every frame so resizing works, and keep the selection in view.
 - Show the selected position and jump to either end with g and G.
 
+## v0.12.2: Search inside the full-screen browser
+
+- Type / to filter entries, Enter to apply and Esc or b to clear, with the match count in the header.
+- Decode typed UTF-8 and keep the selection in view.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
