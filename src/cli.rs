@@ -448,6 +448,12 @@ pub enum Command {
     },
     /// Show resolved paths and settings
     Config,
+    /// Print shell completions
+    Completions {
+        /// Shell to generate completions for
+        #[arg(value_enum)]
+        shell: clap_complete::Shell,
+    },
     /// Manage personal vocabulary
     #[command(after_help = "Shorthand: 'dicho vocab search <query>' filters by text.")]
     Vocab {

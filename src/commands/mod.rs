@@ -117,6 +117,19 @@ pub fn run(
             analyze::run(&collection, &text.join(" "), terminal)
         }
         Some(Command::Next) => next::run(source, terminal),
+        Some(Command::Completions { shell }) => {
+            use clap::CommandFactory;
+            use std::io::Write;
+            // Buffer first so a closed pipe ends quietly, like every other command.
+            let mut output = Vec::new();
+            clap_complete::generate(shell, &mut crate::cli::Cli::command(), "dicho", &mut output);
+            if let Err(error) = std::io::stdout().write_all(&output)
+                && error.kind() != std::io::ErrorKind::BrokenPipe
+            {
+                return Err(error.into());
+            }
+            Ok(())
+        }
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {
             limit,

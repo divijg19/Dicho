@@ -17,7 +17,7 @@ fn version_flag_reports_package_version() {
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::contains("dicho 0.10.1"));
+        .stdout(predicate::str::contains("dicho 0.10.2"));
 }
 
 #[test]
@@ -43,4 +43,19 @@ fn help_flag_describes_the_project() {
 #[test]
 fn unknown_flag_is_rejected() {
     dicho().arg("--bogus").assert().failure();
+}
+
+#[test]
+fn completions_are_generated_for_each_shell() {
+    for shell in ["bash", "zsh", "fish"] {
+        let output = dicho()
+            .args(["completions", shell])
+            .output()
+            .expect("command should run");
+        assert!(output.status.success(), "{shell}");
+        assert!(
+            String::from_utf8_lossy(&output.stdout).contains("dicho"),
+            "{shell}"
+        );
+    }
 }
