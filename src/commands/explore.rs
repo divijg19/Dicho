@@ -1,3 +1,5 @@
+//! The line-based interactive entry explorer.
+
 use std::path::Path;
 
 use anyhow::Result;

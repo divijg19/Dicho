@@ -1,3 +1,5 @@
+//! Personal vocabulary model and store.
+
 use std::collections::HashSet;
 use std::fs::File;
 use std::path::PathBuf;

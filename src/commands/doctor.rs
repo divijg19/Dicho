@@ -1,3 +1,5 @@
+//! Best-effort checks of local state and configuration.
+
 use anyhow::Result;
 
 use crate::content::Entry;

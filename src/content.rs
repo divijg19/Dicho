@@ -1,3 +1,5 @@
+//! Curated entry model, parsing, validation and the embedded collection.
+
 use std::collections::HashSet;
 use std::fs;
 use std::path::Path;

@@ -1,3 +1,5 @@
+//! Lesson entry point, options and activity dispatch.
+
 // Activity modules deliberately share their parent's imports.
 #![allow(clippy::wildcard_imports)]
 

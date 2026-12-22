@@ -662,3 +662,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Use one vocabulary for outcomes: with a hint, recovered and needs review.
 - Keep errors lowercase without a final period, and report hint use plainly.
+
+## v0.14.8: Document every module
+
+- Add module-level docs to all source files and crate docs in main.rs.
+- Enable `missing_docs` so new public items are documented, and check the docs build.

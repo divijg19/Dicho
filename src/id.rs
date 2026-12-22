@@ -1,3 +1,5 @@
+//! Stable hashing, identifiers and index folding.
+
 /// Stable 64 bit FNV-1a hash.
 ///
 /// This is used instead of the standard library hasher because its output is

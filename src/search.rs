@@ -1,3 +1,5 @@
+//! Folded text search and its index.
+
 use std::collections::HashSet;
 
 use crate::content::Entry;

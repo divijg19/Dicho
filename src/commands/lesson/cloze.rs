@@ -1,3 +1,5 @@
+//! Fill the missing word from its sentence.
+
 use super::read::read;
 use super::recall::recall;
 use super::*;

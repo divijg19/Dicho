@@ -1,3 +1,5 @@
+//! Rebuild a sentence from numbered words.
+
 use super::*;
 
 pub(super) fn order(

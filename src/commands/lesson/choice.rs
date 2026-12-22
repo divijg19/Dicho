@@ -1,3 +1,5 @@
+//! Multiple-choice recognition.
+
 use super::*;
 
 pub(super) fn choice(

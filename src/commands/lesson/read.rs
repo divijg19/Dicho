@@ -1,3 +1,5 @@
+//! The reading step.
+
 use super::*;
 
 pub(super) fn read(entry: &Entry, terminal: &mut Terminal) -> Result<bool> {

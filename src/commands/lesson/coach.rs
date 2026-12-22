@@ -1,3 +1,5 @@
+//! Answer matching, feedback, hints and fallbacks.
+
 use super::*;
 use unicode_normalization::UnicodeNormalization;
 

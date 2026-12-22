@@ -1,3 +1,5 @@
+//! One recommended next step.
+
 use std::fmt::Write as _;
 
 use anyhow::Result;

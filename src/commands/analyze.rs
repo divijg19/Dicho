@@ -1,3 +1,5 @@
+//! Word and entry analysis output.
+
 use anyhow::Result;
 
 use crate::content::Entry;

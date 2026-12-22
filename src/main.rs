@@ -1,3 +1,9 @@
+//! `dicho`: a local-first Spanish companion for the terminal.
+//!
+//! [`commands`] owns every command, [`cli`] defines the command surface and
+//! [`io`] owns terminal interaction. See `docs/ARCHITECTURE.md` for the map.
+
+#![warn(missing_docs)]
 mod browse;
 mod cli;
 mod commands;

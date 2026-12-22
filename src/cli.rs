@@ -1,3 +1,5 @@
+//! Command-line definitions, value enums and parser tests.
+
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};

@@ -1,3 +1,5 @@
+//! Command dispatch and shared command helpers.
+
 mod accent;
 mod analyze;
 mod doctor;
