@@ -14,6 +14,6 @@ Milestones describe completed project increments, not promises about exact featu
 | v0.7 | Spanish linguistic analysis: syllables, stress and accent rules, grammar metadata (class, gender, lemma, tense), and accent practice |
 | v0.8 | Content representation and discovery: grammar-aware filters, sorting, related entries, and full vocabulary details |
 | v0.9 | Personalised recommendations: next-step suggestions from lesson state, due reviews, weak activities and personal material |
-| v0.10 | Terminal experience and experimental integration, including the optional TUI and Mojo experiment |
+| v0.10 | Terminal experience: interactive browsing, shell completions, and the foundations for the optional TUI and Mojo experiments |
 
 Areas beyond the initial roadmap are recorded in the project specification and are not commitments for a particular release.
