@@ -446,6 +446,8 @@ pub enum Command {
         #[arg(long)]
         stats: bool,
     },
+    /// Check local state and configuration
+    Doctor,
     /// Show resolved paths and settings
     Config,
     /// Print shell completions

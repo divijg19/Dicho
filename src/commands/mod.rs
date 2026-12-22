@@ -1,5 +1,6 @@
 mod accent;
 mod analyze;
+mod doctor;
 mod entries;
 mod lesson;
 mod next;
@@ -130,6 +131,7 @@ pub fn run(
             }
             Ok(())
         }
+        Some(Command::Doctor) => doctor::run(source, load, terminal),
         Some(Command::Config) => show_config(terminal),
         Some(Command::History {
             limit,

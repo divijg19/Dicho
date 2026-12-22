@@ -289,3 +289,30 @@ fn config_source_is_used_without_a_flag() {
     assert!(!text.contains('\u{1b}'));
     fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn doctor_reports_state_problems() {
+    let dir = temp_data_dir("doctor");
+    let command = || {
+        let mut command = dicho();
+        command
+            .env("DICHO_DATA_DIR", &dir)
+            .env("DICHO_CONFIG_DIR", &dir)
+            .arg("doctor");
+        command
+    };
+    command()
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Everything looks fine."))
+        .stdout(predicate::str::contains("Content      ok"));
+    fs::write(dir.join("review.json"), "{\"version\":9,\"items\":{}}")
+        .expect("state should be written");
+    command()
+        .assert()
+        .failure()
+        .stdout(predicate::str::contains("Review       error:"))
+        .stdout(predicate::str::contains("History      ok"))
+        .stderr(predicate::str::contains("need attention"));
+    fs::remove_dir_all(dir).ok();
+}
