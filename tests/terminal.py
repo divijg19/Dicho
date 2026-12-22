@@ -90,6 +90,15 @@ class LessonScreens(unittest.TestCase):
         for line in text.splitlines():
             self.assertLessEqual(len(line), 40, line)
 
+    def test_tui_navigates_and_restores_the_screen(self):
+        text = run(["tui"], "j\rbq", size=(24, 80))
+        self.assertIn("\x1b[?1049h", text)
+        self.assertIn("\x1b[?1049l", text)
+        self.assertIn("dicho · 100 entries", text)
+        self.assertIn("j/k move · Enter read · q quit", text)
+        self.assertIn("b back", text)
+        self.assertIn("expr-001", text)
+
     def test_narrow_terminal_wraps_content(self):
         text = lesson("read", "q\n", size=(40, 40)).replace(CLEAR, "")
         for line in text.splitlines():

@@ -17,7 +17,7 @@ fn version_flag_reports_package_version() {
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::contains("dicho 0.11.5"));
+        .stdout(predicate::str::contains("dicho 0.12.0"));
 }
 
 #[test]
@@ -38,6 +38,17 @@ fn help_flag_describes_the_project() {
         .stdout(predicate::str::contains("Discovery:"))
         .stdout(predicate::str::contains("Saved entries:"))
         .stdout(predicate::str::contains("Personal vocabulary:"));
+}
+
+#[test]
+fn tui_requires_a_terminal() {
+    dicho()
+        .arg("tui")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "needs interactive input and output",
+        ));
 }
 
 #[test]
