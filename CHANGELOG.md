@@ -694,4 +694,9 @@
 - Add `dicho completions <shell>` for bash, zsh, fish and the other clap shells.
 - Buffer the output so a closed pipe ends quietly instead of panicking.
 
+## v0.10.3: Close the terminal milestone
+
+- Record the delivered v0.10 terminal experience; the optional TUI and Mojo experiments stay open.
+- Keep the interactive explorer, completions and broken-pipe behaviour covered by tests.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
