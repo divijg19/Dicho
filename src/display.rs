@@ -5,7 +5,21 @@ use crate::io::Terminal;
 
 pub fn print_detail(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
     terminal.line(&format!("Entry: {}", entry.id))?;
-    print_entry(terminal, entry, "Spanish entry")?;
+    print_entry_with(terminal, entry, "Spanish entry", false)?;
+    if !entry.vocabulary.is_empty() {
+        terminal.blank()?;
+        terminal.line("Vocabulary:")?;
+        for item in &entry.vocabulary {
+            let mut tail = crate::spanish::analyze(&item.term)
+                .map_or_default(|word| format!("{} · {}", word.marked, word.stress.name()));
+            let grammar = item.grammar();
+            if !grammar.is_empty() {
+                tail.push_str(" · ");
+                tail.push_str(&grammar.join(" · "));
+            }
+            terminal.line(&format!("  {:<12} {:<18} {tail}", item.term, item.meaning))?;
+        }
+    }
     terminal.blank()?;
     if let Some(author) = &entry.author {
         terminal.line(&format!("  Author: {author}"))?;
@@ -24,6 +38,17 @@ pub fn print_detail(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
 }
 
 pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Result<()> {
+    print_entry_with(terminal, entry, heading, true)
+}
+
+/// Entry text and metadata. `featured` adds the first vocabulary item, which
+/// `show` leaves out because it lists every item instead.
+fn print_entry_with(
+    terminal: &mut Terminal,
+    entry: &Entry,
+    heading: &str,
+    featured: bool,
+) -> Result<()> {
     terminal.heading(heading)?;
     terminal.blank()?;
     terminal.paragraph(&format!("  {}", entry.es))?;
@@ -31,7 +56,7 @@ pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Res
     terminal.blank()?;
     terminal.emphasis(&format!("  Category: {}", entry.category.as_str()))?;
 
-    if let Some(featured) = entry.vocabulary.first() {
+    if let Some(featured) = entry.vocabulary.first().filter(|_| featured) {
         terminal.blank()?;
         // One-word terms get their syllable split and stress alongside the gloss.
         let analysis = if featured.term.split_whitespace().count() == 1 {
