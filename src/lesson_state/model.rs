@@ -184,7 +184,6 @@ pub struct Lesson {
 }
 
 impl Lesson {
-    /// Activities in this lesson. Older single-activity records have none stored.
     pub fn plan(&self) -> Vec<LessonMode> {
         self.activities.clone()
     }

@@ -38,7 +38,7 @@ python/src/dicho_data/       lesson_state/,       display.rs
 | `io.rs` | Injectable terminal IO: prompts, styling, paging, wrapping. |
 | `search.rs`, `filter.rs` | Text search index and browse filters. |
 | `spanish.rs` | Rule-based syllables, stress and accent explanation. |
-| `storage.rs` | XDG paths, source keys, locks and versioned atomic state files. |
+| `storage.rs` | XDG paths, source keys, locks and atomic state files. |
 | `id.rs` | Stable hashing, identifiers and index folding. |
 
 ### Output rules
@@ -50,7 +50,7 @@ python/src/dicho_data/       lesson_state/,       display.rs
 
 ### State
 
-Every store writes through `storage::save_versioned`, which serialises a `{version, ...}` envelope to a temporary file and renames it atomically. Mutations that read-modify-write hold `storage::lock_state` for the whole cycle. Files are keyed by content source where the data belongs to a collection.
+Every store writes through `storage::save_state`, which serialises plain JSON to a temporary file and renames it atomically. State types deny unknown fields, so a file from an older shape fails loudly instead of being read partially. Mutations that read-modify-write hold `storage::lock_state` for the whole cycle. Files are keyed by content source where the data belongs to a collection.
 
 | File | Store |
 | --- | --- |
@@ -58,7 +58,7 @@ Every store writes through `storage::save_versioned`, which serialises a `{versi
 | `vocabulary.json` | `vocab::VocabStore` |
 | `lessons.json` | `lesson_state::LessonStore` |
 | `review.json` | `review::ReviewStore` |
-| `history.jsonl` | `history` |
+| `events.jsonl` | `history` |
 | `daily-state.json` | `daily_state::Rotation` |
 
 ## Python data package

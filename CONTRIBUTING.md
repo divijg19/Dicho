@@ -29,7 +29,7 @@ Keep the runtime small and offline. The direct Rust dependencies are:
 | --- | --- |
 | `anyhow` | Error context |
 | `clap` | Command parsing and help |
-| `serde`, `serde_json` | Configuration and versioned local state |
+| `serde`, `serde_json` | Configuration and local state |
 | `terminal_size` | Terminal width and height |
 | `unicode-normalization` | Composed and decomposed Spanish letters |
 

@@ -398,7 +398,7 @@ fn practice_never_changes_daily_state_and_can_repeat() {
         .stdout(predicate::str::contains("Practice ended after"));
     assert!(!dir.join("lessons.json").exists());
     assert!(!dir.join("daily-state.json").exists());
-    assert!(!dir.join("history.jsonl").exists());
+    assert!(!dir.join("events.jsonl").exists());
     dicho()
         .env("DICHO_DATA_DIR", &dir)
         .args(["lesson", "--status"])
