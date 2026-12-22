@@ -361,6 +361,9 @@ pub enum Command {
         /// Only entries saved with 'dicho save', in collection order
         #[arg(long)]
         saved: bool,
+        /// Read entries one page at a time
+        #[arg(long, short)]
+        interactive: bool,
         /// Order of the listed entries
         #[arg(long, value_enum, default_value_t)]
         sort: Sort,
@@ -556,6 +559,7 @@ mod tests {
         .expect("filters should parse");
         let Command::Browse {
             saved,
+            interactive,
             sort,
             paging,
             filters,
@@ -564,6 +568,7 @@ mod tests {
             panic!("expected browse");
         };
         assert!(!saved);
+        assert!(!interactive);
         assert_eq!(sort, Sort::Length);
         assert_eq!(paging.limit, None);
         assert_eq!(paging.offset, 0);

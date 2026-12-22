@@ -679,4 +679,9 @@
 - Record the completed v0.9 scope in the roadmap.
 - Keep the recommendation order and reasons covered by unit tests.
 
+## v0.10.0: Explore entries interactively
+
+- Add `browse --interactive`: a page of entries, read one in full, move with n and p, quit with q.
+- Replace the screen between prompts in a terminal and keep append-only output when redirected.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

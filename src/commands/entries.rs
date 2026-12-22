@@ -72,6 +72,7 @@ fn show_next_steps(
     Ok(())
 }
 
+#[allow(clippy::too_many_lines)]
 pub(super) fn run(
     command: Command,
     entries: &[Entry],
@@ -94,11 +95,16 @@ pub(super) fn run(
         }
         Command::Browse {
             saved,
+            interactive,
             sort,
             paging,
             filters,
         } => {
-            list_entries(entries, &filters, saved, sort, &paging, source, terminal)?;
+            if interactive {
+                explore(entries, &filters, saved, sort, source, terminal)?;
+            } else {
+                list_entries(entries, &filters, saved, sort, &paging, source, terminal)?;
+            }
         }
         Command::Show { id } => {
             show_entry(entries, find_entry(entries, &id)?, source, terminal)?;
@@ -275,6 +281,107 @@ fn show_entry(
     Ok(())
 }
 
+/// Order listed entries.
+fn sort_entries(found: &mut [Entry], sort: Sort) {
+    match sort {
+        Sort::Id => found.sort_by(|left, right| left.id.cmp(&right.id)),
+        Sort::Difficulty => found.sort_by(|left, right| {
+            left.difficulty
+                .unwrap_or(f32::MAX)
+                .total_cmp(&right.difficulty.unwrap_or(f32::MAX))
+                .then(left.id.cmp(&right.id))
+        }),
+        Sort::Length => found.sort_by(|left, right| {
+            left.es
+                .chars()
+                .count()
+                .cmp(&right.es.chars().count())
+                .then(left.id.cmp(&right.id))
+        }),
+    }
+}
+
+/// Keep only saved entries. Reports and returns nothing when none are saved.
+fn restrict_saved(
+    found: Vec<Entry>,
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<Option<Vec<Entry>>> {
+    let ids = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
+    if ids.is_empty() {
+        terminal.line("No saved entries.")?;
+        return Ok(None);
+    }
+    Ok(Some(
+        found
+            .into_iter()
+            .filter(|entry| ids.contains(&entry.id))
+            .collect(),
+    ))
+}
+
+/// Read entries one page at a time, replacing the screen in a terminal.
+fn explore(
+    entries: &[Entry],
+    filters: &Filters,
+    only_saved: bool,
+    sort: Sort,
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
+    const PAGE: usize = 10;
+    let mut found = filter::apply(entries, filters)?;
+    if only_saved {
+        let Some(restricted) = restrict_saved(found, source, terminal)? else {
+            return Ok(());
+        };
+        found = restricted;
+    }
+    sort_entries(&mut found, sort);
+    if found.is_empty() {
+        return terminal.line("No entries match. Try fewer filters or 'dicho browse'.");
+    }
+
+    let paged = terminal.can_redraw();
+    if paged {
+        terminal.begin_page();
+    }
+    let mut start = 0;
+    let result = loop {
+        let end = (start + PAGE).min(found.len());
+        terminal.heading(&format!("Browse {}-{} of {}", start + 1, end, found.len()))?;
+        terminal.blank()?;
+        for (offset, entry) in found[start..end].iter().enumerate() {
+            terminal.line(&format!(
+                "  {:>2}. {}  {}",
+                start + offset + 1,
+                entry.id,
+                entry.es
+            ))?;
+        }
+        terminal.blank()?;
+        let Some(answer) = terminal.prompt("Number to read, n next, p previous, q quit:")? else {
+            break Ok(());
+        };
+        terminal.blank()?;
+        match answer.as_str() {
+            "" => {}
+            "n" if end < found.len() => start += PAGE,
+            "p" if start > 0 => start -= PAGE,
+            other => match other.parse::<usize>() {
+                Ok(number) if (1..=found.len()).contains(&number) => {
+                    display::print_entry(terminal, &found[number - 1], "Spanish entry")?;
+                    terminal.blank()?;
+                    terminal.prompt("Press Enter to return:")?;
+                }
+                _ => terminal.line("Enter a listed number, n, p or q.")?,
+            },
+        }
+    };
+    let ended = if paged { terminal.end_page() } else { Ok(()) };
+    result.and(ended)
+}
+
 /// List entries, optionally only saved ones, after applying content filters.
 fn list_entries(
     entries: &[Entry],
@@ -298,28 +405,12 @@ fn print_entries(
     source: Option<&Path>,
     terminal: &mut io::Terminal,
 ) -> Result<()> {
-    match sort {
-        Sort::Id => found.sort_by(|left, right| left.id.cmp(&right.id)),
-        Sort::Difficulty => found.sort_by(|left, right| {
-            left.difficulty
-                .unwrap_or(f32::MAX)
-                .total_cmp(&right.difficulty.unwrap_or(f32::MAX))
-                .then(left.id.cmp(&right.id))
-        }),
-        Sort::Length => found.sort_by(|left, right| {
-            left.es
-                .chars()
-                .count()
-                .cmp(&right.es.chars().count())
-                .then(left.id.cmp(&right.id))
-        }),
-    }
+    sort_entries(&mut found, sort);
     if only_saved {
-        let ids = saved::Store::new(saved::Store::default_path()?).load_for(source)?;
-        if ids.is_empty() {
-            return terminal.line("No saved entries.");
-        }
-        found.retain(|entry| ids.contains(&entry.id));
+        let Some(restricted) = restrict_saved(found, source, terminal)? else {
+            return Ok(());
+        };
+        found = restricted;
     }
     let total = found.len();
     if total == 0 {
