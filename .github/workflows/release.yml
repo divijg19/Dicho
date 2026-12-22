@@ -1,0 +1,46 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust 1.100.0
+        run: rustup toolchain install 1.100.0 --profile minimal
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo +1.100.0 build --release --locked
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp target/release/dicho dist/dicho-linux-x86_64
+          tar -C dist -czf dist/dicho-linux-x86_64.tar.gz dicho-linux-x86_64
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "$tag" --notes "Release $tag"
+          gh release upload "$tag" dist/dicho-linux-x86_64.tar.gz --clobber
