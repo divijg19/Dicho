@@ -236,3 +236,18 @@ fn browse_can_sort_by_difficulty_or_length() {
         .collect();
     assert!(lengths.windows(2).all(|pair| pair[0] <= pair[1]));
 }
+
+#[test]
+fn show_suggests_related_entries() {
+    let output = dicho()
+        .args(["show", "refran-001"])
+        .output()
+        .expect("command should run");
+    assert!(output.status.success());
+    let text = String::from_utf8_lossy(&output.stdout);
+    let related = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("Related: "))
+        .expect("related line");
+    assert!(!related.contains("refran-001"));
+}

@@ -101,7 +101,7 @@ pub(super) fn run(
             list_entries(entries, &filters, saved, sort, &paging, source, terminal)?;
         }
         Command::Show { id } => {
-            show_entry(find_entry(entries, &id)?, source, terminal)?;
+            show_entry(entries, find_entry(entries, &id)?, source, terminal)?;
         }
         Command::Related { id, limit } => {
             let entry = find_entry(entries, &id)?;
@@ -239,7 +239,12 @@ pub(super) fn show_history(
 }
 
 /// Full entry detail with its personal vocabulary and saved state.
-fn show_entry(entry: &Entry, source: Option<&Path>, terminal: &mut io::Terminal) -> Result<()> {
+fn show_entry(
+    entries: &[Entry],
+    entry: &Entry,
+    source: Option<&Path>,
+    terminal: &mut io::Terminal,
+) -> Result<()> {
     display::print_detail(terminal, entry)?;
     let store = vocab::VocabStore::new(vocab::VocabStore::default_path()?);
     let linked: Vec<vocab::VocabItem> = store
@@ -259,7 +264,12 @@ fn show_entry(entry: &Entry, source: Option<&Path>, terminal: &mut io::Terminal)
         terminal.line("  Saved: yes")?;
     } else {
         terminal.line("  Saved: no")?;
-        terminal.line(&format!("Next: 'dicho save {}'.", entry.id))?;
+        terminal.line(&format!("  Next: 'dicho save {}'.", entry.id))?;
+    }
+    let related = browse::related(entries, entry, 3);
+    if !related.is_empty() {
+        let ids: Vec<&str> = related.iter().map(|entry| entry.id.as_str()).collect();
+        terminal.line(&format!("  Related: {}", ids.join(", ")))?;
     }
     Ok(())
 }
