@@ -239,6 +239,18 @@ pub struct Paging {
     pub offset: usize,
 }
 
+/// Order of listed entries.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum Sort {
+    /// By stable identifier
+    #[default]
+    Id,
+    /// Easiest first
+    Difficulty,
+    /// Shortest Spanish text first
+    Length,
+}
+
 #[derive(Debug, Clone, Default, Args)]
 pub struct Filters {
     /// Only entries in this category
@@ -346,6 +358,9 @@ pub enum Command {
         /// Only entries saved with 'dicho save', in collection order
         #[arg(long)]
         saved: bool,
+        /// Order of the listed entries
+        #[arg(long, value_enum, default_value_t)]
+        sort: Sort,
         #[command(flatten)]
         paging: Paging,
         #[command(flatten)]
@@ -385,6 +400,9 @@ pub enum Command {
         /// Only entries saved with 'dicho save'
         #[arg(long)]
         saved: bool,
+        /// Order of the found entries
+        #[arg(long, value_enum, default_value_t)]
+        sort: Sort,
         #[command(flatten)]
         paging: Paging,
         #[command(flatten)]
@@ -527,10 +545,15 @@ mod tests {
             "0.2",
             "--max-difficulty",
             "0.8",
+            "--class",
+            "noun",
+            "--sort",
+            "length",
         ])
         .expect("filters should parse");
         let Command::Browse {
             saved,
+            sort,
             paging,
             filters,
         } = cli.command.expect("command")
@@ -538,8 +561,10 @@ mod tests {
             panic!("expected browse");
         };
         assert!(!saved);
+        assert_eq!(sort, Sort::Length);
         assert_eq!(paging.limit, None);
         assert_eq!(paging.offset, 0);
+        assert_eq!(filters.class.as_deref(), Some("noun"));
         assert_eq!(filters.category.as_deref(), Some("proverb"));
         assert_eq!(filters.tag.as_deref(), Some("time"));
         assert_eq!(filters.min_difficulty, Some(0.2));

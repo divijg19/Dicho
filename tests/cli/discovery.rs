@@ -215,3 +215,24 @@ fn related_ranks_other_entries() {
     assert!(!results.is_empty() && results.len() <= 3);
     assert!(!results.contains(&"refran-001"));
 }
+
+#[test]
+fn browse_can_sort_by_difficulty_or_length() {
+    let text = |args: &[&str]| {
+        let output = dicho().args(args).output().expect("command should run");
+        assert!(output.status.success());
+        String::from_utf8_lossy(&output.stdout).into_owned()
+    };
+    let difficulties: Vec<f32> = text(&["browse", "--sort", "difficulty", "--limit", "5"])
+        .lines()
+        .filter(|line| line.contains("difficulty "))
+        .map(|line| line.rsplit("difficulty ").next().unwrap().parse().unwrap())
+        .collect();
+    assert!(difficulties.windows(2).all(|pair| pair[0] <= pair[1]));
+    let lengths: Vec<usize> = text(&["browse", "--sort", "length", "--limit", "5"])
+        .lines()
+        .filter(|line| line.contains("difficulty "))
+        .map(|line| line.split("  ").nth(1).unwrap().chars().count())
+        .collect();
+    assert!(lengths.windows(2).all(|pair| pair[0] <= pair[1]));
+}
