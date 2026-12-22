@@ -674,4 +674,9 @@
 - Suggest a ready-to-run practice command for the newest weak activity, with its mode.
 - Keep the order: lesson, due reviews, weak activity, personal material, then an encounter.
 
+## v0.9.2: Close the recommendation milestone
+
+- Record the completed v0.9 scope in the roadmap.
+- Keep the recommendation order and reasons covered by unit tests.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
