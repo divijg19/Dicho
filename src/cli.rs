@@ -96,6 +96,7 @@ Daily use:
 Discovery:
   dicho browse --category proverb
   dicho search buenos días
+  dicho related refran-001        Find entries sharing vocabulary or tags
   dicho analyze refran-001      Split words into syllables with their stress
 
 Saved entries:
@@ -360,6 +361,14 @@ pub enum Command {
     Show {
         /// Stable entry identifier
         id: String,
+    },
+    /// List entries related to one by shared vocabulary, tags or category
+    Related {
+        /// Stable entry identifier
+        id: String,
+        /// Show at most this many entries
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
     },
     /// List categories with entry counts
     Categories,

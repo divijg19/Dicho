@@ -197,3 +197,21 @@ fn search_ignores_punctuation_in_queries() {
         .success()
         .stdout(predicate::str::contains("refran-035"));
 }
+
+#[test]
+fn related_ranks_other_entries() {
+    let output = dicho()
+        .args(["related", "refran-001", "--limit", "3"])
+        .output()
+        .expect("command should run");
+    assert!(output.status.success());
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("Related to refran-001:"));
+    let results: Vec<&str> = text
+        .lines()
+        .skip(1)
+        .map(|line| line.split_whitespace().next().expect("id"))
+        .collect();
+    assert!(!results.is_empty() && results.len() <= 3);
+    assert!(!results.contains(&"refran-001"));
+}

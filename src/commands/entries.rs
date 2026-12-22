@@ -102,6 +102,17 @@ pub(super) fn run(
         Command::Show { id } => {
             show_entry(find_entry(entries, &id)?, source, terminal)?;
         }
+        Command::Related { id, limit } => {
+            let entry = find_entry(entries, &id)?;
+            let found = browse::related(entries, entry, limit.max(1));
+            if found.is_empty() {
+                terminal.line(&format!("No entries related to {}.", entry.id))?;
+            } else {
+                terminal.line(&format!("Related to {}:", entry.id))?;
+                let found: Vec<Entry> = found.into_iter().cloned().collect();
+                print_lines(terminal, browse::browse_lines(&found))?;
+            }
+        }
         Command::Categories => {
             print_lines(terminal, browse::category_lines(entries))?;
         }

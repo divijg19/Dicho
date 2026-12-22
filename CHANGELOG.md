@@ -640,4 +640,9 @@
 - Add `--class` and `--gender` filters to browse and search, matching any vocabulary item.
 - Report unknown classes and genders with the accepted values.
 
+## v0.8.1: Relate entries to each other
+
+- Add `dicho related <id>` ranking entries by shared vocabulary, tags and category, with `--limit`.
+- Document the command in help and the README.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
