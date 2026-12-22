@@ -51,6 +51,9 @@ def frames(entries: list[dict[str, Any]]) -> dict[str, pl.DataFrame]:
             "lemma": item.get("lemma"),
             "part_of_speech": item.get("part_of_speech"),
             "gender": item.get("gender"),
+            "tense": item.get("tense"),
+            "person": item.get("person"),
+            "number": item.get("number"),
         }
         for entry in entries
         for item in entry.get("vocabulary", [])
@@ -68,6 +71,9 @@ def frames(entries: list[dict[str, Any]]) -> dict[str, pl.DataFrame]:
                 "lemma",
                 "part_of_speech",
                 "gender",
+                "tense",
+                "person",
+                "number",
             )
         },
     ).sort(["id", "term"])

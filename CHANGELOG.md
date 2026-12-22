@@ -621,4 +621,9 @@
 - Add `dicho accent` with `--entry` and `--limit`: restore the accent of a word shown in its sentence.
 - Offer progressive hints (syllables, stress, accent position), score hinted answers separately, and skip words on Enter.
 
+## v0.7.4: Conjugate the vocabulary
+
+- Add optional `tense`, `person` and `number` to vocabulary, validated for verbs only.
+- Annotate all 69 verb records with their form and export the fields in vocabulary tables.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
