@@ -645,4 +645,9 @@
 - Add `dicho related <id>` ranking entries by shared vocabulary, tags and category, with `--limit`.
 - Document the command in help and the README.
 
+## v0.8.2: Show every vocabulary item
+
+- List all vocabulary records with meaning, syllables, stress and grammar in `show` instead of only the first.
+- Keep encounters and lessons on the compact featured line.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

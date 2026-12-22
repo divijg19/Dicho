@@ -88,7 +88,7 @@ fn analyze_and_show_display_grammar() {
         "translation_status": "draft",
         "vocabulary": [
             {"term": "valiente", "meaning": "brave", "part_of_speech": "adjective"},
-            {"term": "vale", "meaning": "it is worth", "lemma": "valer", "part_of_speech": "verb"}
+            {"term": "vale", "meaning": "it is worth", "lemma": "valer", "part_of_speech": "verb", "tense": "present", "person": "third", "number": "singular"}
         ]
     });
     fs::write(&source, format!("{entry}\n")).expect("source should be written");
@@ -98,7 +98,9 @@ fn analyze_and_show_display_grammar() {
         .assert()
         .success()
         .stdout(predicate::str::contains("adjective"))
-        .stdout(predicate::str::contains("verb · from valer"))
+        .stdout(predicate::str::contains(
+            "verb · present, 3rd singular · from valer",
+        ))
         .stdout(predicate::str::contains(
             "Vocabulary: 2 (1 adjective, 1 verb)",
         ));
@@ -107,7 +109,11 @@ fn analyze_and_show_display_grammar() {
         .arg(&source)
         .assert()
         .success()
-        .stdout(predicate::str::contains("Grammar: adjective"));
+        .stdout(predicate::str::contains("Vocabulary:"))
+        .stdout(predicate::str::contains("valiente"))
+        .stdout(predicate::str::contains("adjective"))
+        .stdout(predicate::str::contains("vale"))
+        .stdout(predicate::str::contains("present, 3rd singular"));
     fs::remove_dir_all(dir).ok();
 }
 
