@@ -652,3 +652,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Hash each position once when shuffling lesson activities instead of once per comparison.
 - Write unwrapped paragraphs directly instead of allocating a line vector.
+
+## v0.14.6: Style the full-screen browser
+
+- Style the header, footer and selected row, and add a key map on `?`.
+- Support the arrow keys alongside j and k.

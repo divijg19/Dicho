@@ -95,10 +95,15 @@ class LessonScreens(unittest.TestCase):
         self.assertIn("\x1b[?1049h", text)
         self.assertIn("\x1b[?1049l", text)
         self.assertIn("dicho · 100 entries", text)
-        self.assertIn("j/k move · / search · Enter read · q quit", text)
+        self.assertIn("j/k move · / search · Enter read · ? keys · q quit", text)
         self.assertIn("1/100", text)
         self.assertIn("b back", text)
         self.assertIn("expr-001", text)
+
+    def test_tui_help_and_arrows(self):
+        text = run(["tui"], "?\x1b[B\r\x1b[B\x1b[A\x1b[A\x1b[A\x1b[Aq", size=(24, 80))
+        self.assertIn("dicho · keys", text)
+        self.assertIn("any key to close", text)
 
     def test_tui_filters_entries(self):
         text = run(["tui"], "/nunca\rbq", size=(24, 80))
