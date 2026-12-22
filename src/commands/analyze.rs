@@ -76,7 +76,7 @@ pub(super) fn run(entries: &[Entry], text: &str, terminal: &mut Terminal) -> Res
                 analysis.push_str(" · ");
                 analysis.push_str(&grammar.join(" · "));
             }
-            terminal.line(&format!("  {:<12} {:<11} {analysis}", item.term, status))?;
+            terminal.paragraph(&format!("  {:<12} {:<11} {analysis}", item.term, status))?;
         }
     }
     Ok(())

@@ -9,16 +9,7 @@ pub fn print_detail(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
     if !entry.vocabulary.is_empty() {
         terminal.blank()?;
         terminal.line("Vocabulary:")?;
-        for item in &entry.vocabulary {
-            let mut tail = crate::spanish::analyze(&item.term)
-                .map_or_default(|word| format!("{} · {}", word.marked, word.stress.name()));
-            let grammar = item.grammar();
-            if !grammar.is_empty() {
-                tail.push_str(" · ");
-                tail.push_str(&grammar.join(" · "));
-            }
-            terminal.line(&format!("  {:<12} {:<18} {tail}", item.term, item.meaning))?;
-        }
+        print_vocabulary(terminal, entry)?;
     }
     terminal.blank()?;
     if let Some(author) = &entry.author {
@@ -33,6 +24,32 @@ pub fn print_detail(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
         terminal.line(&format!(
             "  Difficulty: {difficulty:.2}, heuristic estimate"
         ))?;
+    }
+    Ok(())
+}
+
+/// One aligned line per vocabulary record: term, meaning, syllables, grammar.
+pub fn print_vocabulary(terminal: &mut Terminal, entry: &Entry) -> Result<()> {
+    for item in &entry.vocabulary {
+        let mut tail = crate::spanish::analyze(&item.term)
+            .map_or_default(|word| format!("{} · {}", word.marked, word.stress.name()));
+        let grammar = item.grammar();
+        if !grammar.is_empty() {
+            tail.push_str(" · ");
+            tail.push_str(&grammar.join(" · "));
+        }
+        terminal.paragraph(&format!("  {:<12} {:<18} {tail}", item.term, item.meaning))?;
+    }
+    Ok(())
+}
+
+/// Entry text with every vocabulary item, for a lesson reading step.
+pub fn print_reading(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Result<()> {
+    print_entry_with(terminal, entry, heading, false)?;
+    if !entry.vocabulary.is_empty() {
+        terminal.blank()?;
+        terminal.line("Vocabulary:")?;
+        print_vocabulary(terminal, entry)?;
     }
     Ok(())
 }

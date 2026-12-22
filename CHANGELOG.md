@@ -704,4 +704,10 @@
 - Assert for every curated word that syllables rejoin to it, none are empty, and exactly one is stressed.
 - Keep the analysis rules covered as the corpus grows.
 
+## v0.11.1: Read the whole vocabulary
+
+- List every vocabulary item with syllables, stress and grammar in the lesson reading step.
+- Share the vocabulary listing between `show` and reading.
+- Wrap long vocabulary lines on narrow terminals.
+
 Version milestones are tracked here until tagging begins at v0.3.x.

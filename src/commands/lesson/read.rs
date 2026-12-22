@@ -2,7 +2,7 @@ use super::*;
 
 pub(super) fn read(entry: &Entry, terminal: &mut Terminal) -> Result<bool> {
     let show = |terminal: &mut Terminal| {
-        display::print_entry(
+        display::print_reading(
             terminal,
             entry,
             presentation::activity_label(LessonMode::Read),
