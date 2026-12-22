@@ -44,16 +44,15 @@ pub struct Event {
     pub time: String,
     pub kind: EventKind,
     pub id: String,
-    /// Content source key, absent in events recorded before sources were kept.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source: Option<String>,
+    /// Content source key.
+    pub source: String,
     /// Extra context such as the reviewed activity and outcome.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
 }
 
 fn path() -> Result<PathBuf> {
-    Ok(data_dir()?.join("history.jsonl"))
+    Ok(data_dir()?.join("events.jsonl"))
 }
 
 fn read_events(path: &Path) -> Result<Vec<Event>> {
@@ -88,7 +87,7 @@ fn append_event(
         time: daily::timestamp()?,
         kind,
         id: id.to_owned(),
-        source: Some(source.to_owned()),
+        source: source.to_owned(),
         detail: detail.map(str::to_owned),
     };
     let line = serde_json::to_string(&event)?;
@@ -119,9 +118,7 @@ pub fn record_daily_if_new(date: &str, id: &str, source: Option<&Path>) -> Resul
     let key = source_key(source)?;
     let events = read_events(&path)?;
     if events.iter().any(|event| {
-        event.kind == EventKind::Daily
-            && event.time.starts_with(date)
-            && event.source.as_deref().unwrap_or("embedded") == key
+        event.kind == EventKind::Daily && event.time.starts_with(date) && event.source == key
     }) {
         return Ok(false);
     }
@@ -147,7 +144,7 @@ fn selected(
             kind.is_none_or(|kind| event.kind == kind)
                 && entry.is_none_or(|entry| event.id == entry)
                 && since.is_none_or(|since| event.time.get(0..10).is_some_and(|date| date >= since))
-                && source.is_none_or(|key| event.source.as_deref().unwrap_or("embedded") == key)
+                && source.is_none_or(|key| event.source == key)
         })
         .collect())
 }
@@ -188,9 +185,10 @@ pub fn lines(events: &[Event]) -> Vec<String> {
     events
         .iter()
         .map(|event| {
-            let source = match event.source.as_deref() {
-                None | Some("embedded") => String::new(),
-                Some(key) => format!("  [{}]", source_display(key)),
+            let source = if event.source == "embedded" {
+                String::new()
+            } else {
+                format!("  [{}]", source_display(&event.source))
             };
             let detail = event
                 .detail
@@ -241,7 +239,7 @@ mod tests {
                 time: "2026-11-26T09:30:00Z".to_owned(),
                 kind: EventKind::Daily,
                 id: "refran-001".to_owned(),
-                source: Some("embedded".to_owned()),
+                source: "embedded".to_owned(),
                 detail: None,
             },
             Event {
@@ -249,7 +247,7 @@ mod tests {
                 kind: EventKind::Save,
                 id: "refran-002".to_owned(),
                 // Hex-encoded "/tmp/collection.jsonl".
-                source: Some("2f746d702f636f6c6c656374696f6e2e6a736f6e6c".to_owned()),
+                source: "2f746d702f636f6c6c656374696f6e2e6a736f6e6c".to_owned(),
                 detail: Some("recall correct".to_owned()),
             },
         ];

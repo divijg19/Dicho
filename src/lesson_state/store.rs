@@ -9,14 +9,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::cli::Direction;
 use crate::content::Entry;
-use crate::storage::{load_versioned, lock_state, save_versioned, source_key};
+use crate::storage::{load_state, lock_state, save_state, source_key};
 
 use super::model::{
     Lesson, LessonMode, LessonTheme, Outcome, WeakActivity, compose, conflict_label,
 };
 
-const STATE_VERSION: u32 = 1;
 #[derive(Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct LessonState {
     // Date, then source. A lesson finishing after midnight updates its start date.
     days: BTreeMap<String, BTreeMap<String, Lesson>>,
@@ -48,7 +48,7 @@ impl LessonStore {
         direction: Direction,
     ) -> Result<(Lesson, &'a Entry)> {
         let _lock = self.lock()?;
-        let mut state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let mut state: LessonState = load_state(&self.path)?;
         let saved = state
             .days
             .get(&self.date)
@@ -93,7 +93,7 @@ impl LessonStore {
 
     /// Report today's lesson without creating or changing it.
     pub fn status(&self) -> Result<Option<Lesson>> {
-        let state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let state: LessonState = load_state(&self.path)?;
         let lesson = state
             .days
             .get(&self.date)
@@ -124,7 +124,7 @@ impl LessonStore {
         direction: Direction,
     ) -> Result<(Lesson, &'a Entry)> {
         let _lock = self.lock()?;
-        let mut state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let mut state: LessonState = load_state(&self.path)?;
         let saved_theme = state
             .days
             .get(&self.date)
@@ -181,13 +181,13 @@ impl LessonStore {
             .entry(self.date.clone())
             .or_default()
             .insert(self.source.clone(), lesson.clone());
-        save_versioned(&self.path, STATE_VERSION, state)?;
+        save_state(&self.path, state)?;
         Ok((lesson, entry))
     }
 
     /// Consecutive days with a completed lesson, ending today or yesterday.
     pub fn streak(&self) -> Result<u32> {
-        let state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let state: LessonState = load_state(&self.path)?;
         let completed = |date: &str| {
             state
                 .days
@@ -272,7 +272,7 @@ impl LessonStore {
         change: impl FnOnce(&mut Lesson) -> Result<T>,
     ) -> Result<T> {
         let _lock = self.lock()?;
-        let mut state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let mut state: LessonState = load_state(&self.path)?;
         let lesson = state
             .days
             .get_mut(&self.date)
@@ -283,14 +283,14 @@ impl LessonStore {
         }
         self.check_lesson(lesson)?;
         let result = change(lesson)?;
-        save_versioned(&self.path, STATE_VERSION, &state)?;
+        save_state(&self.path, &state)?;
         Ok(result)
     }
 
     /// Weakest finished activities in the last `days`, newest first and
     /// deduplicated by entry and activity.
     pub fn weak(&self, days: u32) -> Result<Vec<WeakActivity>> {
-        let state: LessonState = load_versioned(&self.path, STATE_VERSION)?;
+        let state: LessonState = load_state(&self.path)?;
         let mut cutoff = self.date.clone();
         for _ in 1..days.max(1) {
             match crate::daily::previous_date(&cutoff) {
@@ -369,7 +369,7 @@ mod tests {
         let path = dir.join("lessons.json");
         fs::write(
             &path,
-            r#"{"version":1,"days":{"2026-12-01":{"embedded":{"entry_id":"refran-001","mode":"read","completed":false,"activities":["read"],"position":2,"outcomes":["done"],"replayed":false,"theme":"daily","direction":"en_es","pool_ids":[]}}}}"#,
+            r#"{"days":{"2026-12-01":{"embedded":{"entry_id":"refran-001","mode":"read","completed":false,"activities":["read"],"position":2,"outcomes":["done"],"replayed":false,"replay_outcomes":[],"theme":"daily","direction":"en-es","pool_ids":[]}}}}"#,
         )
         .unwrap();
         let entries = content::load().expect("embedded content");
@@ -428,40 +428,6 @@ mod tests {
         assert_eq!(second.mode, LessonMode::Choice);
         assert!(!second.completed);
         assert_eq!(store.status().unwrap().unwrap().mode, LessonMode::Choice);
-        fs::remove_dir_all(dir).ok();
-    }
-
-    #[test]
-    fn version_one_read_lesson_preserves_mode_and_completion() {
-        let dir = std::env::temp_dir().join(format!("dicho-lesson-legacy-{}", std::process::id()));
-        let entries = content::load().expect("embedded content");
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(
-            dir.join("lessons.json"),
-            serde_json::json!({
-                "version": 1,
-                "days": {"2026-12-01": {"embedded": {
-                    "entry_id": entries[0].id, "mode": "read", "completed": true
-                }}}
-            })
-            .to_string(),
-        )
-        .unwrap();
-        let store = LessonStore::new(&dir, "2026-12-01".to_owned(), None).unwrap();
-        let (lesson, entry) = store
-            .start(
-                &entries,
-                &entries,
-                Some(LessonMode::Recall),
-                Some(LessonMode::Read),
-                Some(LessonTheme::Daily),
-                Direction::EnEs,
-            )
-            .unwrap();
-        assert_eq!(entry.id, entries[0].id);
-        assert_eq!(lesson.mode, LessonMode::Read);
-        assert_eq!(lesson.plan(), vec![LessonMode::Read]);
-        assert!(lesson.completed);
         fs::remove_dir_all(dir).ok();
     }
 

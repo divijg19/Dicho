@@ -130,7 +130,7 @@ fn saved_entries_round_trip() {
         .stdout(predicate::str::contains("Saved refran-001"));
     dicho()
         .env("DICHO_DATA_DIR", &dir)
-        .arg("saved")
+        .args(["browse", "--saved"])
         .assert()
         .success()
         .stdout(predicate::str::contains("refran-001"));
@@ -141,7 +141,7 @@ fn saved_entries_round_trip() {
         .success();
     dicho()
         .env("DICHO_DATA_DIR", &dir)
-        .arg("saved")
+        .args(["browse", "--saved"])
         .assert()
         .success()
         .stdout(predicate::str::contains("No saved entries."));
@@ -276,7 +276,7 @@ fn repeated_unsave_records_one_event() {
 }
 
 #[test]
-fn browse_saved_replaces_the_saved_command() {
+fn browse_saved_lists_saved_entries() {
     let dir = temp_data_dir("saved-browse");
     let command = || {
         let mut command = dicho();
@@ -284,20 +284,18 @@ fn browse_saved_replaces_the_saved_command() {
         command
     };
     command()
-        .arg("saved")
+        .args(["browse", "--saved"])
         .assert()
         .success()
         .stdout("No saved entries.\n");
     command().args(["save", "refran-001"]).assert().success();
     command().args(["save", "refran-002"]).assert().success();
 
-    let saved = command().arg("saved").output().expect("command should run");
     let browse = command()
         .args(["browse", "--saved"])
         .output()
         .expect("command should run");
-    assert!(saved.status.success());
-    assert_eq!(saved.stdout, browse.stdout);
+    assert!(browse.status.success());
     let text = String::from_utf8_lossy(&browse.stdout);
     assert!(text.contains("refran-001  "));
     assert!(text.contains("refran-002  "));
@@ -309,38 +307,6 @@ fn browse_saved_replaces_the_saved_command() {
         .success()
         .stdout("No entries match. Try fewer filters or 'dicho browse'.\n");
     fs::remove_dir_all(dir).ok();
-}
-
-#[test]
-fn help_hides_the_saved_command() {
-    dicho()
-        .arg("--help")
-        .assert()
-        .success()
-        .stdout(predicate::str::contains("  saved ").not())
-        .stdout(predicate::str::contains("dicho browse --saved"));
-    dicho()
-        .args(["browse", "--help"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains("--saved"))
-        .stdout(predicate::str::contains(
-            "'dicho saved' lists only saved entries",
-        ));
-    dicho()
-        .args(["daily", "--help"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains(
-            "'dicho repeat' shows today's entry again",
-        ));
-    dicho()
-        .args(["vocab", "list", "--help"])
-        .assert()
-        .success()
-        .stdout(predicate::str::contains(
-            "'dicho vocab search <query>' filters by text",
-        ));
 }
 
 #[test]
@@ -399,7 +365,7 @@ fn concurrent_daily_invocations_record_one_history_event() {
         assert!(child.wait().expect("process should finish").success());
     }
 
-    let history = fs::read_to_string(dir.join("history.jsonl")).expect("history file");
+    let history = fs::read_to_string(dir.join("events.jsonl")).expect("history file");
     assert_eq!(history.lines().count(), 1);
     fs::remove_dir_all(dir).ok();
 }

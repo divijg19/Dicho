@@ -622,3 +622,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Record v0.12 in the roadmap: the full-screen browser, the user guide and architecture docs, the changelog archive, and documented-example checks.
 - Every documented milestone through v0.12 is now released; later work is maintenance.
+
+## v0.14.0: Drop legacy state and aliases
+
+- State files are plain JSON without version envelopes, and old shapes are rejected rather than half-read.
+- Remove the legacy saved and vocabulary id lists, the repeat alias and the hidden saved command, and move history to events.jsonl.
