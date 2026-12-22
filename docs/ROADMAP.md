@@ -16,5 +16,6 @@ Milestones describe completed project increments, not promises about exact featu
 | v0.9 | Personalised recommendations: next-step suggestions from lesson state, due reviews, weak activities and personal material |
 | v0.10 | Terminal experience: interactive browsing, shell completions, and the foundations for the optional TUI and Mojo experiments |
 | v0.11 | Hardening and diagnostics: corpus-wide analyzer invariants, generated-input checks, full vocabulary in reading, and `dicho doctor` |
+| v0.12 | Full-screen browser, user guide and architecture docs, changelog archive, and a check that every documented example runs |
 
 Areas beyond the initial roadmap are recorded in the project specification and are not commitments for a particular release.
