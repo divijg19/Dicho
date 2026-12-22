@@ -655,4 +655,8 @@
 - Add `--sort id|difficulty|length` to browse and search, applied before paging.
 - Keep identifier order as the default and cover each order in tests.
 
+## v0.8.4: Suggest related entries in show
+
+- List up to three related entries at the end of `dicho show` and align the next-step line.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
