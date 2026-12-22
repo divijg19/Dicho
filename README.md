@@ -4,7 +4,7 @@ A Spanish language companion for your terminal.
 
 `dicho` is a local-first, offline-capable command-line tool whose purpose is to make Spanish a recurring part of everyday computing. It combines curated expressions and literature, a personal vocabulary collection, learning history, linguistic analysis, and personalised content discovery.
 
-> Status: v0.12.4. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+> Status: v0.12.5. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
 
 ## Principles
 
@@ -193,6 +193,7 @@ If a configured collection is unavailable, `history`, `unsave`, and personal voc
 ## Documentation
 
 - [User guide](docs/USER_GUIDE.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Content provenance policy](docs/CONTENT_PROVENANCE.md)
 - [Content audit](docs/CONTENT_AUDIT.md)
 - [Roadmap](docs/ROADMAP.md)
