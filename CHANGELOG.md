@@ -617,3 +617,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Move releases before v0.5.0 into `docs/CHANGELOG_ARCHIVE.md` and link the archive from the changelog.
 - Keep the release bumper appending when the legacy marker is gone.
+
+## v0.13.0: Close the documented roadmap
+
+- Record v0.12 in the roadmap: the full-screen browser, the user guide and architecture docs, the changelog archive, and documented-example checks.
+- Every documented milestone through v0.12 is now released; later work is maintenance.
