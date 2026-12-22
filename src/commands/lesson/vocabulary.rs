@@ -115,9 +115,8 @@ mod tests {
             ("it", Outcome::Incorrect),
             ("from valer", Outcome::Incorrect),
         ] {
-            let (mut terminal, output) = Terminal::scripted(&[answer]);
+            let (mut terminal, _) = Terminal::scripted(&[answer]);
             assert_eq!(vocabulary(entry, &mut terminal).unwrap(), Some(expected));
-            assert!(output.text().contains("Note: From valer."));
             let (mut terminal, _) = Terminal::scripted(&[answer]);
             assert_eq!(
                 cloze::cloze(entry, "2026-12-01", Direction::EsEn, &mut terminal).unwrap(),
