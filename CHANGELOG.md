@@ -715,4 +715,9 @@
 - Analyse 2000 generated strings and assert they never panic and always rejoin from their syllables.
 - Mutate a curated line at every position and require a value or an error, never a panic.
 
+## v0.11.3: Diagnose local state
+
+- Add `dicho doctor`, checking configuration, content, saved entries, vocabulary, lessons, review cards and history.
+- Keep checking after a failure, then exit non-zero when anything needs attention.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
