@@ -630,4 +630,9 @@
 
 - Count an entry vocabulary by part of speech in `analyze`, next to the per-word grammar.
 
+## v0.7.6: Close the linguistic milestone
+
+- Record the completed v0.7 scope in the roadmap after the full journey audit.
+- Keep the analyzer, grammar metadata and accent practice covered by the suite.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
