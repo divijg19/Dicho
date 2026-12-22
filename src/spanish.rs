@@ -359,4 +359,34 @@ mod tests {
         assert!(analyze("¿?").is_none());
         assert!(analyze("123").is_none());
     }
+
+    #[test]
+    fn arbitrary_text_is_analysed_without_panicking() {
+        let alphabet: Vec<char> = "aáeéiíoóuúüñhlrsctnqygBC- .,ÁÑ1h".chars().collect();
+        let mut seed = 0x1234_5678_u64;
+        let mut next = || {
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            seed
+        };
+        for _ in 0..2000 {
+            let length = crate::id::index(next() >> 33, 12) + 1;
+            let text: String = (0..length)
+                .map(|_| alphabet[crate::id::index(next() >> 33, alphabet.len())])
+                .collect();
+            if let Some(word) = analyze(&text) {
+                assert_eq!(word.syllables.concat(), word.text, "{text:?}");
+                assert!(
+                    word.syllables.iter().all(|syllable| !syllable.is_empty()),
+                    "{text:?}"
+                );
+                assert_eq!(
+                    word.marked.split('-').count(),
+                    word.syllables.len(),
+                    "{text:?}"
+                );
+            }
+        }
+    }
 }

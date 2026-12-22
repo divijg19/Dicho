@@ -710,4 +710,9 @@
 - Share the vocabulary listing between `show` and reading.
 - Wrap long vocabulary lines on narrow terminals.
 
+## v0.11.2: Fuzz the analyzer and parser
+
+- Analyse 2000 generated strings and assert they never panic and always rejoin from their syllables.
+- Mutate a curated line at every position and require a value or an error, never a panic.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
