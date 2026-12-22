@@ -53,6 +53,7 @@ pub(crate) fn hinted_gloss(
         meaning: meaning.to_owned(),
         alternatives: alternatives.to_vec(),
         note: note.map(str::to_owned),
+        ..Default::default()
     };
     let outcome = gloss_feedback(terminal, &answer, &item)?;
     Ok(Some(if assisted && outcome == Outcome::Correct {

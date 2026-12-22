@@ -64,6 +64,58 @@ pub enum TranslationStatus {
     Reviewed,
 }
 
+/// Grammatical class of a vocabulary term.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PartOfSpeech {
+    Noun,
+    Verb,
+    Adjective,
+    Adverb,
+    Pronoun,
+    Determiner,
+    Preposition,
+    Conjunction,
+    Interjection,
+    Phrase,
+}
+
+impl PartOfSpeech {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Noun => "noun",
+            Self::Verb => "verb",
+            Self::Adjective => "adjective",
+            Self::Adverb => "adverb",
+            Self::Pronoun => "pronoun",
+            Self::Determiner => "determiner",
+            Self::Preposition => "preposition",
+            Self::Conjunction => "conjunction",
+            Self::Interjection => "interjection",
+            Self::Phrase => "phrase",
+        }
+    }
+}
+
+/// Grammatical gender of a noun.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Gender {
+    Masculine,
+    Feminine,
+    Common,
+}
+
+impl Gender {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Masculine => "masculine",
+            Self::Feminine => "feminine",
+            Self::Common => "common",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Vocabulary {
     pub term: String,
@@ -71,6 +123,31 @@ pub struct Vocabulary {
     #[serde(default)]
     pub alternatives: Vec<String>,
     pub note: Option<String>,
+    /// Base form when the term is inflected.
+    #[serde(default)]
+    pub lemma: Option<String>,
+    #[serde(default)]
+    pub part_of_speech: Option<PartOfSpeech>,
+    /// Only meaningful for nouns.
+    #[serde(default)]
+    pub gender: Option<Gender>,
+}
+
+impl Vocabulary {
+    /// Short grammatical labels: class, gender, then lemma.
+    pub fn grammar(&self) -> Vec<String> {
+        let mut parts = Vec::new();
+        if let Some(class) = self.part_of_speech {
+            parts.push(class.name().to_owned());
+        }
+        if let Some(gender) = self.gender {
+            parts.push(gender.name().to_owned());
+        }
+        if let Some(lemma) = &self.lemma {
+            parts.push(format!("from {lemma}"));
+        }
+        parts
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -217,6 +294,15 @@ fn validate(entry: &Entry, line_number: usize) -> Result<()> {
                 bail!("line {line_number}: duplicate vocabulary answer: {answer}");
             }
         }
+        if let Some(lemma) = &item.lemma {
+            if lemma.trim().is_empty() {
+                return Err(required("vocabulary lemma"));
+            }
+            clean("vocabulary lemma", lemma)?;
+        }
+        if item.gender.is_some() && item.part_of_speech != Some(PartOfSpeech::Noun) {
+            bail!("line {line_number}: vocabulary gender is only valid for nouns");
+        }
     }
     for tag in &entry.tags {
         if tag.trim().is_empty() {
@@ -232,6 +318,22 @@ mod tests {
     use super::*;
 
     const SAMPLE: &str = r#"{"id":"test-001","es":"Hola.","en":"Hello.","category":"proverb","source":"Test","license":"Public domain","translation_status":"draft","vocabulary":[{"term":"hola","meaning":"hello"}]}"#;
+
+    #[test]
+    fn grammar_fields_are_validated() {
+        let mut entry = load().unwrap().remove(0);
+        entry.vocabulary[0].part_of_speech = Some(PartOfSpeech::Verb);
+        entry.vocabulary[0].lemma = Some("valer".into());
+        validate(&entry, 1).expect("verb with lemma");
+        assert_eq!(entry.vocabulary[0].grammar(), ["verb", "from valer"]);
+
+        entry.vocabulary[0].gender = Some(Gender::Feminine);
+        let error = validate(&entry, 1).expect_err("gender needs a noun");
+        assert!(error.to_string().contains("only valid for nouns"));
+        entry.vocabulary[0].gender = None;
+        entry.vocabulary[0].lemma = Some(" ".into());
+        assert!(validate(&entry, 1).is_err());
+    }
 
     #[test]
     fn control_characters_are_rejected() {

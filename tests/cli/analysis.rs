@@ -31,6 +31,40 @@ fn analyze_accepts_a_curated_entry() {
 }
 
 #[test]
+fn analyze_and_show_display_grammar() {
+    let dir = temp_data_dir("analysis-grammar");
+    let source = dir.join("collection.jsonl");
+    let entry = serde_json::json!({
+        "id": "grammar-entry",
+        "es": "El valiente vale mucho.",
+        "en": "The brave man is worth a lot.",
+        "category": "useful_sentence",
+        "source": "Test source",
+        "license": "Public domain",
+        "translation_status": "draft",
+        "vocabulary": [
+            {"term": "valiente", "meaning": "brave", "part_of_speech": "adjective"},
+            {"term": "vale", "meaning": "it is worth", "lemma": "valer", "part_of_speech": "verb"}
+        ]
+    });
+    fs::write(&source, format!("{entry}\n")).expect("source should be written");
+    dicho()
+        .args(["analyze", "grammar-entry", "--source"])
+        .arg(&source)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("adjective"))
+        .stdout(predicate::str::contains("verb · from valer"));
+    dicho()
+        .args(["show", "grammar-entry", "--source"])
+        .arg(&source)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Grammar: adjective"));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn analyze_ignores_words_without_letters() {
     dicho()
         .args(["analyze", "123", "¡Hola!"])

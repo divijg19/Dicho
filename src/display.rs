@@ -47,6 +47,10 @@ pub fn print_entry(terminal: &mut Terminal, entry: &Entry, heading: &str) -> Res
         if let Some(note) = &featured.note {
             terminal.line(&format!("  Note: {note}"))?;
         }
+        let grammar = featured.grammar();
+        if !grammar.is_empty() {
+            terminal.line(&format!("  Grammar: {}", grammar.join(" · ")))?;
+        }
     }
 
     if entry.translation_status == crate::content::TranslationStatus::Draft {
