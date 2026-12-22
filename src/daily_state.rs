@@ -106,6 +106,20 @@ impl Rotation {
         &self.data.recent
     }
 
+    /// Short description of the saved rotation, for diagnostics.
+    pub fn summary(&self) -> String {
+        if self.data.date.is_empty() {
+            "no rotation yet".to_owned()
+        } else {
+            format!(
+                "{} encounters on {}, {} recent",
+                self.data.count,
+                self.data.date,
+                self.data.recent.len()
+            )
+        }
+    }
+
     pub fn remember(&mut self, id: &str) {
         if let Some(position) = self.data.recent.iter().position(|value| value == id) {
             self.data.recent.remove(position);

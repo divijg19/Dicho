@@ -4,7 +4,7 @@ use crate::content::Entry;
 use crate::io::Terminal;
 use crate::lesson_state::LessonStore;
 use crate::review::ReviewStore;
-use crate::{config, daily, history, saved, storage, vocab};
+use crate::{config, daily, daily_state, history, saved, storage, vocab};
 
 /// Check every local state file and report what is wrong, without stopping at
 /// the first problem.
@@ -70,6 +70,10 @@ pub(super) fn run(
         "Review",
         cards.map(|cards| format!("{} cards", cards.len())),
     )? {
+        failed += 1;
+    }
+    let rotation = daily_state::Rotation::load(source).map(|rotation| rotation.summary());
+    if !report(terminal, "Daily", rotation)? {
         failed += 1;
     }
     let events = history::recent(usize::MAX, None, None, None, None);

@@ -720,4 +720,9 @@
 - Add `dicho doctor`, checking configuration, content, saved entries, vocabulary, lessons, review cards and history.
 - Keep checking after a failure, then exit non-zero when anything needs attention.
 
+## v0.11.4: Cover daily rotation in doctor
+
+- Check the encounter rotation alongside every other state file.
+- Document each state file and what it holds in the README.
+
 Version milestones are tracked here until tagging begins at v0.3.x.
