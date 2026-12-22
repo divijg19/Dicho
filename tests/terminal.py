@@ -106,6 +106,14 @@ class LessonScreens(unittest.TestCase):
         self.assertIn("filter: nunca", text)
         self.assertIn("1/2", text)
 
+    def test_tui_can_save_an_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            text = run(["tui"], "\rsbq", directory=directory, size=(24, 80))
+            self.assertIn("j/k scroll · s save · b back · q quit", text)
+            self.assertIn("Saved expr-001.", text)
+            listed = run(["browse", "--saved"], directory=directory, stdout=False)
+            self.assertIn("expr-001", listed)
+
     def test_narrow_terminal_wraps_content(self):
         text = lesson("read", "q\n", size=(40, 40)).replace(CLEAR, "")
         for line in text.splitlines():
