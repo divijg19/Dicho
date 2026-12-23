@@ -90,6 +90,16 @@ dicho converse --scenario restaurante
 
 The app plays one side of a short everyday conversation and asks you to reply in Spanish. Answers ignore case and accents and count when they contain the words of an accepted reply. `?` gives a hint, `q` ends the session, and finished conversations are recorded in history.
 
+For free conversation, point chat at a model command you already have:
+
+```sh
+export DICHO_CHAT_COMMAND="llm -m gpt-4o"
+dicho chat
+dicho chat --entry refran-001
+```
+
+Nothing is trained or shipped: the command receives the prompt on stdin and its output is shown. Keep your own model and keys.
+
 ## Personal vocabulary
 
 ```sh

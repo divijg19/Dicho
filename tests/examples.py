@@ -47,7 +47,8 @@ class ExampleTest(unittest.TestCase):
                 # one saved entry and one personal term.
                 with tempfile.TemporaryDirectory() as directory:
                     env = dict(os.environ, DICHO_DATA_DIR=directory,
-                               DICHO_CONFIG_DIR=directory, NO_COLOR="1")
+                               DICHO_CONFIG_DIR=directory, NO_COLOR="1",
+                               DICHO_CHAT_COMMAND="cat")
                     for seed in (["save", "refran-001"],
                                  ["vocab", "add", "hola", "--meaning", "hello"]):
                         subprocess.run([binary, *seed], env=env,

@@ -32,9 +32,13 @@ jobs:
 
       - name: Package
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          name="dicho_v${version}_linux_amd64"
           mkdir -p dist
-          cp target/release/dicho dist/dicho-linux-x86_64
-          tar -C dist -czf dist/dicho-linux-x86_64.tar.gz dicho-linux-x86_64
+          cp target/release/dicho "dist/${name}"
+          tar -C dist -czf "dist/${name}.tar.gz" "${name}"
+          (cd dist && sha256sum ./*.tar.gz > checksums.txt)
+          cat dist/checksums.txt
 
       - name: Attach to the release
         env:
@@ -43,4 +47,4 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           gh release view "$tag" >/dev/null 2>&1 || \
             gh release create "$tag" --title "$tag" --notes "Release $tag"
-          gh release upload "$tag" dist/dicho-linux-x86_64.tar.gz --clobber
+          gh release upload "$tag" dist/*.tar.gz dist/checksums.txt --clobber

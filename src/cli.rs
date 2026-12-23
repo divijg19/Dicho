@@ -278,6 +278,12 @@ pub enum Command {
         #[arg(long)]
         list: bool,
     },
+    /// Chat freely through a configured model command
+    Chat {
+        /// Keep this entry in context
+        #[arg(long, value_name = "ID")]
+        entry: Option<String>,
+    },
     /// Show today's entry without a prompt
     Daily,
     /// Show a random entry

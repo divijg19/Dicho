@@ -682,3 +682,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Add introductions, directions, shopping, pharmacy, hotel, small talk and train-station scenarios beside the restaurant one.
 - Keep prompts, hints and accepted replies in the scenario data validated by both pipelines.
+
+## v0.15.2: Chat through your own model
+
+- Add `dicho chat [--entry <id>]`, driving a model command from `DICHO_CHAT_COMMAND` for free conversation with context.
+- Name release assets after the version (`dicho_v<version>_linux_amd64.tar.gz`) and publish `checksums.txt`.
