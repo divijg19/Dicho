@@ -677,3 +677,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Add `dicho converse`: scripted everyday conversations with accepted replies, hints, scoring and history.
 - Embed scenarios from `data/scenarios/conversations.jsonl`, validate them in the Python pipeline, and ship the pilot restaurant scenario.
+
+## v0.15.1: Write eight conversations
+
+- Add introductions, directions, shopping, pharmacy, hotel, small talk and train-station scenarios beside the restaurant one.
+- Keep prompts, hints and accepted replies in the scenario data validated by both pipelines.
