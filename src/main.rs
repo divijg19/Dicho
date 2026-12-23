@@ -9,6 +9,7 @@ mod cli;
 mod commands;
 mod config;
 mod content;
+mod conversation;
 mod daily;
 mod daily_state;
 mod display;

@@ -672,3 +672,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Split CI into parallel Rust and Python jobs with Rust and uv caches, a release build, a docs build and manual dispatch.
 - Add a tag-triggered release workflow that builds the Linux binary and attaches it to the GitHub release.
+
+## v0.15.0: Start conversations
+
+- Add `dicho converse`: scripted everyday conversations with accepted replies, hints, scoring and history.
+- Embed scenarios from `data/scenarios/conversations.jsonl`, validate them in the Python pipeline, and ship the pilot restaurant scenario.

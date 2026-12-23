@@ -19,15 +19,17 @@ pub enum EventKind {
     Save,
     Unsave,
     Review,
+    Converse,
 }
 
 impl EventKind {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Daily,
         Self::Lesson,
         Self::Save,
         Self::Unsave,
         Self::Review,
+        Self::Converse,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -37,6 +39,7 @@ impl EventKind {
             Self::Save => "save",
             Self::Unsave => "unsave",
             Self::Review => "review",
+            Self::Converse => "converse",
         }
     }
 }

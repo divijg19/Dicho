@@ -16,6 +16,7 @@ from .pipeline import (
     normalise_candidates,
     regenerate,
 )
+from .scenarios import validate_file as validate_scenarios
 from .schema import SCHEMA_VERSION, validate_file
 
 
@@ -49,6 +50,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict",
         action="store_true",
         help="fail when quality findings are present",
+    )
+
+    scenarios = commands.add_parser(
+        "scenarios",
+        help="validate conversation scenarios",
+    )
+    scenarios.add_argument(
+        "--path",
+        type=str,
+        help="scenario JSONL, defaulting to the repository copy",
     )
 
     import_command = commands.add_parser(
@@ -184,6 +195,20 @@ def main(argv: list[str] | None = None) -> int:
         tags = Path(args.tags) if args.tags else None
         tables = transform(corpus, entries, vocabulary, tags)
         print(f"Transformed {tables['entries'].height} entries")
+        return 0
+
+    if args.command == "scenarios":
+        path = (
+            Path(args.path)
+            if args.path
+            else repo_root() / "data" / "scenarios" / "conversations.jsonl"
+        )
+        problems = validate_scenarios(path)
+        if problems:
+            for problem in problems:
+                print(problem)
+            return 1
+        print(f"Scenarios OK: {path}")
         return 0
 
     if args.command == "regenerate":

@@ -35,6 +35,8 @@ mod analysis;
 mod basics;
 #[path = "cli/configuration.rs"]
 mod configuration;
+#[path = "cli/conversation.rs"]
+mod conversation;
 #[path = "cli/daily.rs"]
 mod daily;
 #[path = "cli/discovery.rs"]
