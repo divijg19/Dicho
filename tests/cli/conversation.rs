@@ -38,3 +38,33 @@ fn conversations_run_and_record_history() {
         .stdout(predicate::str::contains("1 answered with a hint."));
     fs::remove_dir_all(dir).ok();
 }
+
+#[test]
+fn chat_uses_the_configured_command() {
+    dicho()
+        .arg("chat")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("DICHO_CHAT_COMMAND"));
+    dicho()
+        .env("DICHO_CHAT_COMMAND", "tail -n 1")
+        .arg("chat")
+        .write_stdin("Hola\nq\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Reply: User: Hola"));
+    dicho()
+        .env("DICHO_CHAT_COMMAND", "cat")
+        .args(["chat", "--entry", "refran-001"])
+        .write_stdin("Hola\nq\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Más vale tarde que nunca."));
+    dicho()
+        .env("DICHO_CHAT_COMMAND", "echo no >&2; exit 3")
+        .arg("chat")
+        .write_stdin("Hola\nq\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("The chat command failed: no"));
+}

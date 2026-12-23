@@ -2,6 +2,7 @@
 
 mod accent;
 mod analyze;
+mod chat;
 mod converse;
 mod doctor;
 mod entries;
@@ -145,6 +146,7 @@ pub fn run(
             let result = Err(anyhow!("the full-screen browser needs a Unix terminal"));
             result
         }
+        Some(Command::Chat { entry }) => chat::run(entry.as_deref(), load, terminal),
         Some(Command::Converse { scenario, list }) => {
             converse::run(scenario.as_deref(), list, terminal)
         }

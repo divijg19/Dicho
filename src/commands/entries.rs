@@ -172,6 +172,7 @@ pub(super) fn run(
         | Command::Completions { .. }
         | Command::Doctor
         | Command::Converse { .. }
+        | Command::Chat { .. }
         | Command::Tui
         | Command::Analyze { .. }
         | Command::Accent { .. }
