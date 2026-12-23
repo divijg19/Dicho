@@ -80,6 +80,16 @@ Each finished review updates a card: correct answers move it up (reviewed after 
 
 `dicho lesson --status` shows how many cards exist and how many are due.
 
+## Conversations
+
+```sh
+dicho converse                          # today's scenario
+dicho converse --list
+dicho converse --scenario restaurante
+```
+
+The app plays one side of a short everyday conversation and asks you to reply in Spanish. Answers ignore case and accents and count when they contain the words of an accepted reply. `?` gives a hint, `q` ends the session, and finished conversations are recorded in history.
+
 ## Personal vocabulary
 
 ```sh
@@ -202,6 +212,7 @@ Everything lives under the XDG data directory (`DICHO_DATA_DIR` overrides it):
 | `dicho lesson [--mode read\|recall\|vocabulary\|choice\|cloze\|matching\|order\|guess]` | Start a lesson in the chosen mode or restart it in the saved mode |
 | `dicho review` | Revisit activities you missed in recent lessons (`--days`, `--limit`) |
 | `dicho next` | One suggestion for what to do next, with the reason |
+| `dicho converse` | Practise a short conversation in Spanish |
 | `dicho lesson --status` | Show today's lesson state without changing it |
 | `dicho lesson --restart [--mode <mode>]` | Discard today's lesson and start again |
 | `dicho lesson --practice [--mode <mode>]` | Try a lesson without affecting today's progress |

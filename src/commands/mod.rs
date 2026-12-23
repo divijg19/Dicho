@@ -2,6 +2,7 @@
 
 mod accent;
 mod analyze;
+mod converse;
 mod doctor;
 mod entries;
 mod explore;
@@ -143,6 +144,9 @@ pub fn run(
             #[cfg(not(unix))]
             let result = Err(anyhow!("the full-screen browser needs a Unix terminal"));
             result
+        }
+        Some(Command::Converse { scenario, list }) => {
+            converse::run(scenario.as_deref(), list, terminal)
         }
         Some(Command::Doctor) => doctor::run(source, load, terminal),
         Some(Command::Config) => show_config(terminal),

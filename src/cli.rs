@@ -31,6 +31,7 @@ Daily use:
   dicho lesson --practice        Try a lesson without changing progress
   dicho review                   Revisit weak material or a personal deck
   dicho next                     Suggest what to do next
+  dicho converse                 Practise a conversation
   dicho review --from saved      Review saved entries
   dicho review --cards           See scheduled reviews
   dicho daily                    Show today's entry without a prompt
@@ -268,6 +269,15 @@ pub enum Command {
     },
     /// Suggest what to do next
     Next,
+    /// Practise a conversation
+    Converse {
+        /// Play this scenario
+        #[arg(long, value_name = "ID")]
+        scenario: Option<String>,
+        /// List the available scenarios
+        #[arg(long)]
+        list: bool,
+    },
     /// Show today's entry without a prompt
     Daily,
     /// Show a random entry
