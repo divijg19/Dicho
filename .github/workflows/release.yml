@@ -16,9 +16,18 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  build:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
 
@@ -33,10 +42,29 @@ jobs:
       - name: Package
         run: |
           version="${GITHUB_REF_NAME#v}"
-          name="dicho_v${version}_linux_amd64"
+          name="dicho_v${version}_linux_${{ matrix.arch }}"
           mkdir -p dist
           cp target/release/dicho "dist/${name}"
           tar -C dist -czf "dist/${name}.tar.gz" "${name}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: dist/*.tar.gz
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Build checksums
+        run: |
           (cd dist && sha256sum ./*.tar.gz > checksums.txt)
           cat dist/checksums.txt
 
