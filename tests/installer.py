@@ -7,10 +7,12 @@ import platform
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "v0.15.12"
+RELEASE = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+VERSION = f"v{RELEASE}"
 ARCH = {
     "x86_64": "amd64",
     "amd64": "amd64",
@@ -34,7 +36,7 @@ class InstallerTest(unittest.TestCase):
             dist.mkdir()
 
             payload = dist / BINARY
-            payload.write_text('#!/bin/sh\necho "dicho 0.15.12"\n', encoding="utf-8")
+            payload.write_text(f'#!/bin/sh\necho "dicho {RELEASE}"\n', encoding="utf-8")
             payload.chmod(0o755)
             archive = dist / ARCHIVE
             with tarfile.open(archive, "w:gz") as tar:
@@ -59,7 +61,7 @@ class InstallerTest(unittest.TestCase):
             self.assertIn("Verifying checksum", result.stderr)
             self.assertEqual(
                 subprocess.check_output([str(target / "dicho"), "--version"], text=True).strip(),
-                "dicho 0.15.12",
+                f"dicho {RELEASE}",
             )
 
     def test_rejects_a_wrong_checksum(self):
@@ -70,7 +72,7 @@ class InstallerTest(unittest.TestCase):
             dist.mkdir()
 
             payload = dist / BINARY
-            payload.write_text('#!/bin/sh\necho "dicho 0.15.12"\n', encoding="utf-8")
+            payload.write_text(f'#!/bin/sh\necho "dicho {RELEASE}"\n', encoding="utf-8")
             archive = dist / ARCHIVE
             with tarfile.open(archive, "w:gz") as tar:
                 tar.add(payload, arcname=BINARY)

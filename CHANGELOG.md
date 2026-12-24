@@ -737,3 +737,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 ## v0.15.13: Update GitHub Actions
 
 - Use floating current major tags for checkout, Rust cache, and artifact upload/download, and the latest release tag for uv setup because it publishes no floating major tag.
+
+## v0.15.14: Sync release versions
+
+- Bump the Rust and Python package metadata and README status so the released binary reports the tagged version.
+- Derive the installer test version from the Cargo manifest to keep it aligned with releases.
