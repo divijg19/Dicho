@@ -95,6 +95,5 @@ The CI workflow runs formatting, Clippy with pedantic lints, all Rust tests, the
 | `data/processed/` | Derived linguistic features |
 | `data/artifacts/` | Generated files consumed by the Rust application |
 | `python/` | Standalone data-preparation package (`dicho-data`) |
-| `experiments/mojo/` | Optional numerical experiments |
 | `docs/` | Provenance policy and roadmap |
 | `tests/` | Rust integration tests |

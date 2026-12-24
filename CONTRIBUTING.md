@@ -26,8 +26,9 @@ Redirecting input or output turns the bare command into a single entry, so it is
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+uv sync --project python --locked
 uv run --project python python -m unittest discover -s python/tests
 ```
 
@@ -50,13 +51,12 @@ Keep the runtime small and offline. The direct Rust dependencies are:
 
 - The daily Spanish experience comes first. It is the reason the project exists.
 - Core functionality is local and offline, with no network and no account required.
-- Rust is the application language. The CLI must work with Python and Mojo absent.
+- Rust is the application language. The CLI must work with Python absent.
 - Python prepares data and analysis offline, never as a runtime dependency.
-- Mojo work stays isolated from the core application.
 - The project remains small enough to maintain as a personal learning tool.
 
 ## Rules that should not be relaxed
 
 - The CLI must remain usable offline and without Python installed.
-- Experimental components (Mojo, and later the optional TUI) must not become mandatory runtime dependencies.
+- The optional experimental TUI must not become a mandatory runtime dependency.
 - Attribution must never be invented; see [docs/CONTENT_PROVENANCE.md](docs/CONTENT_PROVENANCE.md).
