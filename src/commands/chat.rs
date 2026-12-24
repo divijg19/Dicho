@@ -82,12 +82,11 @@ fn ask(command: &str, prompt: &str) -> Result<String> {
         .stderr(Stdio::piped())
         .spawn()
         .with_context(|| format!("cannot start {command}"))?;
-    if let Some(mut stdin) = child.stdin.take() {
-        if let Err(error) = stdin.write_all(prompt.as_bytes())
-            && error.kind() != std::io::ErrorKind::BrokenPipe
-        {
-            return Err(error).context("writing to chat command");
-        }
+    if let Some(mut stdin) = child.stdin.take()
+        && let Err(error) = stdin.write_all(prompt.as_bytes())
+        && error.kind() != std::io::ErrorKind::BrokenPipe
+    {
+        return Err(error).context("writing to chat command");
     }
     let output = child.wait_with_output()?;
     if !output.status.success() {
