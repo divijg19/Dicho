@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import json
 import re
-import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .text import folded_words
+from .text import folded_words, normalise
 
 SCHEMA_VERSION = 1
 
@@ -195,7 +194,7 @@ def validate_text(text: str, source: str = "<text>") -> Report:
                     continue
                 if any(_has_control(text) for text in [item["term"], item["meaning"], note or "", *alternatives]):
                     _error(report, line_number, entry_id, "control_character", "vocabulary contains control characters")
-                answers = [unicodedata.normalize("NFC", a.strip()).lower() for a in [item["meaning"], *alternatives]]
+                answers = [normalise(answer).lower() for answer in [item["meaning"], *alternatives]]
                 if len(set(answers)) != len(answers):
                     _error(report, line_number, entry_id, "invalid_vocabulary", "duplicate vocabulary answer")
                 lemma = item.get("lemma")

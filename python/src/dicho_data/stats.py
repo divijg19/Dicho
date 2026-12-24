@@ -13,6 +13,7 @@ import pandas as pd
 
 from .paths import data_path
 from .pipeline import write_json
+from .schema import SCHEMA_VERSION
 
 SURFACE_WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 COMPLETENESS_FIELDS = (
@@ -78,7 +79,7 @@ def describe(entries: list[dict[str, Any]], source_sha256: str) -> dict[str, Any
 
     if frame.empty:
         return {
-            "schema_version": 1,
+            "schema_version": SCHEMA_VERSION,
             "source_sha256": source_sha256,
             "entry_count": 0,
             "distributions": {
@@ -119,7 +120,7 @@ def describe(entries: list[dict[str, Any]], source_sha256: str) -> dict[str, Any
     ]
 
     return {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "source_sha256": source_sha256,
         "entry_count": len(entries),
         "distributions": {

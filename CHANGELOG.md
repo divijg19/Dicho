@@ -2,6 +2,8 @@
 
 Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
+> Status: v0.15.16. Daily lessons support eight modes, a configurable direction, and personal decks. Run `dicho --help` to get started. Translations are drafts awaiting review.
+
 ## v0.5.0: Daily read lesson
 
 - Start a daily read lesson from an interactive bare invocation or `dicho lesson`.
@@ -749,3 +751,10 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 - Handle uppercase accents in accent practice and print checksum verification before checking.
 - Stream history validation in `doctor` and share Python JSONL and folded-word helpers.
 - Record the Mojo experiment audit and update contributor dependency notes.
+
+## v0.15.16: Consolidate metadata and dependencies
+
+- Derive Python package metadata from `dicho_data.__version__`, check that Rust and Python versions agree, and remove hardcoded version expectations from tests.
+- Move the release status line from the README to the changelog.
+- Update Rust and Python dependencies, document locked verification commands, and use the shared schema version constant in Python statistics.
+- Remove the empty Mojo experiment placeholder and current Mojo references while preserving historical changelog entries.
