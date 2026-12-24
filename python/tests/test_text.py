@@ -3,7 +3,7 @@
 import unicodedata
 import unittest
 
-from dicho_data.text import fold_spanish, normalise
+from dicho_data.text import fold_spanish, folded_words, normalise
 
 # These cases are mirrored in the Rust search tests.
 CASES = [
@@ -26,6 +26,13 @@ class TextTest(unittest.TestCase):
 
     def test_normalise_trims_whitespace(self):
         self.assertEqual(normalise("  hola  "), "hola")
+
+    def test_folded_words_splits_and_folds(self):
+        self.assertEqual(
+            folded_words("¡Más vale, tarde que nunca!"),
+            ["mas", "vale", "tarde", "que", "nunca"],
+        )
+        self.assertEqual(folded_words("El niño lee."), ["el", "nino", "lee"])
 
 
 if __name__ == "__main__":

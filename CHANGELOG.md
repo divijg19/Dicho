@@ -742,3 +742,10 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Bump the Rust and Python package metadata and README status so the released binary reports the tagged version.
 - Derive the installer test version from the Cargo manifest to keep it aligned with releases.
+
+## v0.15.15: Polish installation and local tooling
+
+- Add curl installation to the README and move local build instructions to CONTRIBUTING.
+- Handle uppercase accents in accent practice and print checksum verification before checking.
+- Stream history validation in `doctor` and share Python JSONL and folded-word helpers.
+- Record the Mojo experiment audit and update contributor dependency notes.

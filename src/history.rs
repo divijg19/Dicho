@@ -1,7 +1,7 @@
 //! Append-only learning events and their filters.
 
-use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::fs::{self, File, OpenOptions};
+use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -60,22 +60,39 @@ fn path() -> Result<PathBuf> {
     Ok(data_dir()?.join("events.jsonl"))
 }
 
-fn read_events(path: &Path) -> Result<Vec<Event>> {
+fn for_each_event(path: &Path, mut visit: impl FnMut(Event)) -> Result<()> {
     if !path.exists() {
-        return Ok(Vec::new());
+        return Ok(());
     }
-    let text =
-        fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
-    let mut events = Vec::new();
-    for (index, line) in text.lines().enumerate() {
+    let file = File::open(path).with_context(|| format!("cannot read {}", path.display()))?;
+    for (index, line) in BufReader::new(file).lines().enumerate() {
+        let line = line.with_context(|| format!("cannot read {}", path.display()))?;
         if line.trim().is_empty() {
             continue;
         }
-        let event: Event = serde_json::from_str(line)
+        let event: Event = serde_json::from_str(&line)
             .with_context(|| format!("invalid history event on line {}", index + 1))?;
-        events.push(event);
+        visit(event);
     }
+    Ok(())
+}
+
+fn read_events(path: &Path) -> Result<Vec<Event>> {
+    let mut events = Vec::new();
+    for_each_event(path, |event| events.push(event))?;
     Ok(events)
+}
+
+/// Validate and count history events without retaining them.
+pub fn count() -> Result<usize> {
+    let path = path()?;
+    if !path.exists() {
+        return Ok(0);
+    }
+    let _lock = lock_state(&path)?;
+    let mut count = 0;
+    for_each_event(&path, |_| count += 1)?;
+    Ok(count)
 }
 
 fn append_event(

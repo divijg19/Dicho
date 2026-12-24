@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .text import folded_words
+
 SCHEMA_VERSION = 1
 
 VALID_CATEGORIES = frozenset(
@@ -103,13 +105,6 @@ class Report:
 def _has_control(value: str) -> bool:
     """Whether text contains bytes that terminals would interpret."""
     return any(ord(character) < 32 or ord(character) == 127 for character in value)
-
-
-def _words(text: str) -> list[str]:
-    """Lowercase words without accents or punctuation, for loose comparison."""
-    decomposed = unicodedata.normalize("NFD", text.lower())
-    plain = "".join(character for character in decomposed if not unicodedata.combining(character))
-    return re.findall(r"[a-z0-9ñ]+", plain)
 
 
 def _error(report: Report, line: int, entry_id: str, kind: str, message: str) -> None:
@@ -249,12 +244,12 @@ def validate_text(text: str, source: str = "<text>") -> Report:
         elif any(_has_control(tag) for tag in tags):
             _error(report, line_number, entry_id, "control_character", "tags contain control characters")
 
-        spanish = _words(entry["es"]) if isinstance(entry.get("es"), str) else []
+        spanish = folded_words(entry["es"]) if isinstance(entry.get("es"), str) else []
         for item in vocabulary if isinstance(vocabulary, list) else []:
             term = item.get("term") if isinstance(item, dict) else None
             if not isinstance(term, str) or not term.strip():
                 continue
-            wanted = _words(term)
+            wanted = folded_words(term)
             if wanted and not any(spanish[i : i + len(wanted)] == wanted for i in range(len(spanish))):
                 report.findings.append(
                     Finding(line_number, entry_id, "vocabulary_term_missing", f"term {term!r} does not appear in the Spanish text")
@@ -262,7 +257,7 @@ def validate_text(text: str, source: str = "<text>") -> Report:
         if (
             isinstance(entry.get("es"), str)
             and isinstance(entry.get("en"), str)
-            and _words(entry["es"]) == _words(entry["en"])
+            and folded_words(entry["es"]) == folded_words(entry["en"])
         ):
             report.findings.append(
                 Finding(line_number, entry_id, "translation_matches_source", "translation repeats the Spanish text")

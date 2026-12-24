@@ -75,6 +75,35 @@ fn accent_practice_accepts_and_hints_answers() {
 }
 
 #[test]
+fn accent_practice_handles_uppercase_accents() {
+    let dir = temp_data_dir("accent-uppercase");
+    let source = dir.join("collection.jsonl");
+    let entry = serde_json::json!({
+        "id": "uppercase-accent-entry",
+        "es": "Árbol alto.",
+        "en": "Tall tree.",
+        "category": "useful_sentence",
+        "source": "Test source",
+        "license": "Public domain",
+        "translation_status": "draft",
+        "vocabulary": [{"term": "árbol", "meaning": "tree"}]
+    });
+    fs::write(&source, format!("{entry}\n")).expect("source should be written");
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .args(["accent", "--limit", "1", "--source"])
+        .arg(&source)
+        .write_stdin("arbol\n")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Write \"Arbol\" with its accents"))
+        .stdout(predicate::str::contains(
+            "Reference: Árbol · accent required: llana ending in l",
+        ));
+    fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn analyze_and_show_display_grammar() {
     let dir = temp_data_dir("analysis-grammar");
     let source = dir.join("collection.jsonl");

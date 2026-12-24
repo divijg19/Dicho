@@ -134,7 +134,7 @@ fn hint(word: Option<&spanish::Word>, level: usize) -> String {
 }
 
 fn accented(c: char) -> bool {
-    matches!(c, 'á' | 'é' | 'í' | 'ó' | 'ú')
+    matches!(c, 'á' | 'é' | 'í' | 'ó' | 'ú' | 'Á' | 'É' | 'Í' | 'Ó' | 'Ú')
 }
 
 /// Byte span of the first word that carries a stress accent.
@@ -165,6 +165,11 @@ fn strip_accents(text: &str) -> String {
             'í' => 'i',
             'ó' => 'o',
             'ú' => 'u',
+            'Á' => 'A',
+            'É' => 'E',
+            'Í' => 'I',
+            'Ó' => 'O',
+            'Ú' => 'U',
             other => other,
         })
         .collect()
@@ -192,5 +197,7 @@ mod tests {
         assert_eq!(strip_accents("pingüino"), "pingüino");
         assert!(same_text("MÁS", "más"));
         assert!(!same_text("mas", "más"));
+        assert_eq!(accented_span("Árbol alto"), Some((0, "Árbol".len())));
+        assert_eq!(strip_accents("ÁRBOL"), "ARBOL");
     }
 }

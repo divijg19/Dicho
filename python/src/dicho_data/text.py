@@ -21,3 +21,10 @@ def fold_spanish(text: str) -> str:
             continue
         folded.append(IGNORED.get(character, character))
     return "".join(folded)
+
+
+def folded_words(text: str) -> list[str]:
+    """Split folded Spanish text into lowercase surface word tokens."""
+    return "".join(
+        character if character.isalnum() else " " for character in fold_spanish(text)
+    ).split()
