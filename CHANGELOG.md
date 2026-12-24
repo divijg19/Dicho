@@ -697,3 +697,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Parse and validate embedded entries and scenarios once per process with OnceLock, returning clones on later loads.
 - Keep all load signatures and behaviour unchanged; repeated loads in lessons and tests avoid 50 KB of JSON parsing each time.
+
+## v0.15.5: Fix analyzer accuracy
+
+- Make syllable and stress analysis case-insensitive, handle qu/gu/gü digraphs, and split the guión hiatus.
+- Add regression tests for uppercase words, digraphs and hiatus without changing the analyzer interface.

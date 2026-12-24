@@ -50,6 +50,7 @@ pub fn analyze(word: &str) -> Option<Word> {
     }
     let syllables = split(&letters);
     let accented = letters.iter().any(|c| has_accent(*c));
+    let ending = fold(letters.last().copied().unwrap_or(' '));
     let position = letters
         .iter()
         .position(|c| has_accent(*c))
@@ -87,7 +88,6 @@ pub fn analyze(word: &str) -> Option<Word> {
         })
         .collect::<Vec<String>>()
         .join("-");
-    let ending = letters.last().copied().unwrap_or(' ');
     let vowel_like = matches!(ending, 'n' | 's' | 'y') || is_vowel_base(ending);
     let rule = if count == 1 {
         if accented {
@@ -135,38 +135,67 @@ fn by_distance(remaining: usize) -> Stress {
     }
 }
 
+/// Lowercase one Unicode letter for spelling checks; syllables keep original case.
+fn fold(c: char) -> char {
+    c.to_lowercase().next().unwrap_or(c)
+}
+
 fn has_accent(c: char) -> bool {
-    matches!(c, 'á' | 'é' | 'í' | 'ó' | 'ú')
+    matches!(fold(c), 'á' | 'é' | 'í' | 'ó' | 'ú')
 }
 
 fn is_vowel_base(c: char) -> bool {
     matches!(
-        c,
+        fold(c),
         'a' | 'e' | 'i' | 'o' | 'u' | 'á' | 'é' | 'í' | 'ó' | 'ú' | 'ü'
     )
 }
 
+/// Whether `u` at `index` is silent in a `qu`/`gu` digraph before e or i.
+fn is_digraph_u(letters: &[char], index: usize) -> bool {
+    if fold(letters[index]) != 'u' || index == 0 {
+        return false;
+    }
+    match fold(letters[index - 1]) {
+        'q' => true,
+        'g' => matches!(
+            letters.get(index + 1).map(|c| fold(*c)),
+            Some('e' | 'i' | 'é' | 'í')
+        ),
+        _ => false,
+    }
+}
+
 /// Whether the character is a vowel here. `y` only sounds as one at the end
-/// of a word after a vowel, as in `hoy`.
+/// of a word after a vowel, as in `hoy`; `u` in `qu`/`gu` and `ü` in `gü` are
+/// part of the consonant sound.
 fn is_vowel(letters: &[char], index: usize) -> bool {
-    let c = letters[index];
+    let c = fold(letters[index]);
     if c == 'y' {
         return index + 1 == letters.len() && index > 0 && is_vowel_base(letters[index - 1]);
+    }
+    if c == 'ü' || (c == 'u' && is_digraph_u(letters, index)) {
+        return false;
     }
     is_vowel_base(c)
 }
 
 fn is_strong(c: char) -> bool {
-    matches!(c, 'a' | 'e' | 'o' | 'á' | 'é' | 'ó')
+    matches!(fold(c), 'a' | 'e' | 'o' | 'á' | 'é' | 'ó')
 }
 
 /// Words where neighbouring vowels form a hiatus in careful speech, against
 /// the general diphthong rule. Kept short and explicit rather than guessed.
-const HIATUS: [&str; 5] = ["cruel", "fluir", "huir", "incluir", "instruir"];
+const HIATUS: [&str; 6] = ["cruel", "fluir", "huir", "incluir", "instruir", "guion"];
 
 /// Split letters into syllables, keeping their original characters.
 fn split(letters: &[char]) -> Vec<String> {
-    let folded: String = letters.iter().flat_map(|c| c.to_lowercase()).collect();
+    let folded: String = letters
+        .iter()
+        .flat_map(|c| c.to_lowercase())
+        .nfd()
+        .filter(|c| !unicode_normalization::char::is_combining_mark(*c))
+        .collect();
     let hiatus = HIATUS.contains(&folded.as_str());
     // Vowel groups, split where two vowels belong to different syllables.
     let mut nuclei: Vec<(usize, usize)> = Vec::new();
@@ -225,16 +254,19 @@ fn split(letters: &[char]) -> Vec<String> {
         .collect()
 }
 
-/// Consonant units of a cluster, merging ch, ll and rr.
+/// Consonant units of a cluster, merging Spanish digraphs.
 fn units(cluster: &[char]) -> Vec<(usize, usize)> {
     let mut units = Vec::new();
     let mut index = 0;
     while index < cluster.len() {
         let pair = [
-            cluster[index],
-            cluster.get(index + 1).copied().unwrap_or(' '),
+            fold(cluster[index]),
+            cluster.get(index + 1).copied().map_or(' ', fold),
         ];
-        let length = if matches!(pair, ['c', 'h'] | ['l', 'l'] | ['r', 'r']) {
+        let length = if matches!(
+            pair,
+            ['c', 'h'] | ['l', 'l'] | ['r', 'r'] | ['q' | 'g', 'u'] | ['g', 'ü']
+        ) {
             2
         } else {
             1
@@ -247,9 +279,9 @@ fn units(cluster: &[char]) -> Vec<(usize, usize)> {
 
 /// Whether two consonants can begin a Spanish syllable together.
 fn onset(first: char, second: char) -> bool {
-    match second {
-        'l' => matches!(first, 'b' | 'c' | 'f' | 'g' | 'p'),
-        'r' => matches!(first, 'b' | 'c' | 'd' | 'f' | 'g' | 'p' | 't'),
+    match fold(second) {
+        'l' => matches!(fold(first), 'b' | 'c' | 'f' | 'g' | 'p'),
+        'r' => matches!(fold(first), 'b' | 'c' | 'd' | 'f' | 'g' | 'p' | 't'),
         _ => false,
     }
 }
@@ -349,6 +381,34 @@ mod tests {
             assert!(stressed.is_some(), "{token}");
         }
         assert!(checked > 500, "checked {checked} words");
+    }
+
+    #[test]
+    fn case_digraphs_and_hiatus_are_handled() {
+        for (word, expected, syllables, stress) in [
+            ("HOLA", "HO-LA", 2, Stress::Llana),
+            ("Canción", "Can-CIÓN", 2, Stress::Aguda),
+            ("AQUÍ", "A-QUÍ", 2, Stress::Aguda),
+            ("aquí", "a-QUÍ", 2, Stress::Aguda),
+            ("guía", "GUÍ-a", 2, Stress::Llana),
+            ("querer", "que-RER", 2, Stress::Aguda),
+            ("guerra", "GUE-rra", 2, Stress::Llana),
+            ("guiso", "GUI-so", 2, Stress::Llana),
+            ("guión", "gui-ÓN", 2, Stress::Aguda),
+            ("guiones", "GUIO-nes", 2, Stress::Llana),
+            ("lingüística", "lin-GÜÍS-ti-ca", 4, Stress::Esdrujula),
+            ("pingüino", "pin-GÜI-no", 3, Stress::Llana),
+        ] {
+            assert_eq!(
+                marked(word),
+                (expected.to_owned(), syllables, stress),
+                "{word}"
+            );
+        }
+        assert_eq!(
+            analyze("guión").unwrap().rule,
+            "accent required: aguda ending in n"
+        );
     }
 
     #[test]
