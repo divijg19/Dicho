@@ -712,3 +712,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Add `dicho-data drills` to build deterministic vocabulary and conversation drills from the curated corpus.
 - Only vocabulary terms that appear in their entry text become recall drills; results are sorted by difficulty and exposed as text or JSON.
+
+## v0.15.8: Run ci on two arches
+
+- Matrix the Rust verification job and Linux release build across amd64 and arm64 with native GitHub-hosted runners.
+- Publish both version-named tarballs and a shared checksums.txt; add scenario and drill checks to Python CI.

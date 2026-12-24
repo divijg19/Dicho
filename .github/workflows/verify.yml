@@ -18,8 +18,17 @@ env:
 
 jobs:
   rust:
-    runs-on: ubuntu-latest
+    name: Rust (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
 
@@ -56,7 +65,8 @@ jobs:
         run: python3 tests/examples.py
 
   python:
-    runs-on: ubuntu-latest
+    name: Python (amd64)
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -77,6 +87,12 @@ jobs:
 
       - name: Validate corpus
         run: uv run --project python python -m dicho_data validate
+
+      - name: Validate scenarios
+        run: uv run --project python python -m dicho_data scenarios
+
+      - name: Calibrate drills
+        run: uv run --project python python -m dicho_data drills --limit 5
 
       - name: Regenerate derived data
         run: uv run --project python python -m dicho_data regenerate
