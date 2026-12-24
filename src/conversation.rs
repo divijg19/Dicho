@@ -1,5 +1,7 @@
 //! Conversational scenarios played from the terminal.
 
+use std::sync::OnceLock;
+
 use anyhow::{Result, anyhow, bail};
 use serde::Deserialize;
 
@@ -28,6 +30,15 @@ pub struct Turn {
 
 /// Load and check the embedded scenarios.
 pub fn load() -> Result<Vec<Scenario>> {
+    static SCENARIOS: OnceLock<Vec<Scenario>> = OnceLock::new();
+    if let Some(scenarios) = SCENARIOS.get() {
+        return Ok(scenarios.clone());
+    }
+    let parsed = parse()?;
+    Ok(SCENARIOS.get_or_init(|| parsed).clone())
+}
+
+fn parse() -> Result<Vec<Scenario>> {
     let mut scenarios = Vec::new();
     for (number, line) in RAW.lines().enumerate() {
         if line.trim().is_empty() {

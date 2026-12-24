@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use anyhow::{Context, Result, anyhow, bail};
 use std::fmt::Write as _;
@@ -295,7 +296,12 @@ pub struct Entry {
 /// Sorting here keeps daily selection stable even if the source lines are
 /// reordered.
 pub fn load() -> Result<Vec<Entry>> {
-    parse(RAW_ENTRIES)
+    static EMBEDDED: OnceLock<Vec<Entry>> = OnceLock::new();
+    if let Some(entries) = EMBEDDED.get() {
+        return Ok(entries.clone());
+    }
+    let parsed = parse(RAW_ENTRIES)?;
+    Ok(EMBEDDED.get_or_init(|| parsed).clone())
 }
 
 /// Load a curated collection from a file supplied as a content source.

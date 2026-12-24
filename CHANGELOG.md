@@ -692,3 +692,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Group lesson activity inputs in one context so session and review run the same path with less argument plumbing.
 - Keep lesson, practice and review behaviour unchanged while making the engine easier to extend.
+
+## v0.15.4: Cache embedded data
+
+- Parse and validate embedded entries and scenarios once per process with OnceLock, returning clones on later loads.
+- Keep all load signatures and behaviour unchanged; repeated loads in lessons and tests avoid 50 KB of JSON parsing each time.
