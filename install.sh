@@ -98,7 +98,7 @@ trap cleanup EXIT INT TERM
 cd "$WORKDIR" || die "cannot enter temporary directory"
 
 ARCHIVE="dicho_${VERSION}_${OS}_${ARCH}.tar.gz"
-EXTRACTED="dicho_${VERSION#v}_${OS}_${ARCH}"
+EXTRACTED="dicho_${VERSION}_${OS}_${ARCH}"
 BASE_URL="https://github.com/${REPO}/releases/download/${VERSION}"
 
 echo "Downloading dicho ${VERSION} (${OS}/${ARCH})..." >&2

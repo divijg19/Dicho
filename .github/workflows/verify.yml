@@ -64,6 +64,11 @@ jobs:
       - name: Documented examples
         run: python3 tests/examples.py
 
+      - name: Installer checks
+        run: |
+          sh -n install.sh
+          python3 tests/installer.py
+
   python:
     name: Python (amd64)
     runs-on: ubuntu-24.04
