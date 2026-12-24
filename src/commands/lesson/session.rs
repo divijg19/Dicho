@@ -38,14 +38,22 @@ pub(super) fn run_session(
             theme.unwrap_or_default(),
         )?;
         let direction = direction.unwrap_or_default();
-        let finished = run_practice(&plan, entry, entries, pool, &date, direction, terminal)?;
+        let mut ctx = Context {
+            entry,
+            entries,
+            pool,
+            date: &date,
+            direction,
+            terminal,
+        };
+        let finished = run_practice(&plan, &mut ctx)?;
         if finished == plan.len() {
-            terminal.paragraph(&format!(
+            ctx.terminal.paragraph(&format!(
                 "Practice complete. {finished}/{} activities finished.",
                 plan.len()
             ))?;
         } else {
-            terminal.paragraph(&format!(
+            ctx.terminal.paragraph(&format!(
                 "Practice ended after {finished}/{} activities. Run 'dicho lesson --practice' to try again.",
                 plan.len()
             ))?;
@@ -112,44 +120,43 @@ pub(super) fn run_session(
     }
 
     let plan = lesson.plan();
+    let mut ctx = Context {
+        entry,
+        entries,
+        pool,
+        date: &date,
+        direction,
+        terminal,
+    };
     while lesson.position() < plan.len() {
         let index = lesson.position();
-        let outcome = run_activity(
-            plan[index],
-            index,
-            plan.len(),
-            entry,
-            entries,
-            pool,
-            &date,
-            direction,
-            terminal,
-        )?;
+        let outcome = run_activity(plan[index], index, plan.len(), &mut ctx)?;
         match outcome {
             Some(outcome) => {
                 lesson = store.record(&lesson, outcome)?;
-                terminal.blank()?;
+                ctx.terminal.blank()?;
             }
-            None => return incomplete(&lesson, &plan, terminal),
+            None => return incomplete(&lesson, &plan, ctx.terminal),
         }
     }
 
     let missed = lesson.missed();
     if !lesson.replayed() && !missed.is_empty() {
         if lesson.replay_outcomes().is_empty() {
-            terminal.heading("Repaso")?;
-            terminal.blank()?;
+            ctx.terminal.heading("Repaso")?;
+            ctx.terminal.blank()?;
         }
         let finished = lesson.replay_outcomes().len();
         for (index, activity) in missed.iter().enumerate().skip(finished) {
             let review = repaso(*activity);
-            terminal.line(&format!("Review {}/{}", index + 1, missed.len()))?;
-            terminal.blank()?;
-            match play(review, entry, entries, pool, &date, direction, terminal)? {
+            ctx.terminal
+                .line(&format!("Review {}/{}", index + 1, missed.len()))?;
+            ctx.terminal.blank()?;
+            match play(review, &mut ctx)? {
                 Some(outcome) => lesson = store.record_replay(&lesson, outcome)?,
-                None => return incomplete(&lesson, &plan, terminal),
+                None => return incomplete(&lesson, &plan, ctx.terminal),
             }
-            terminal.blank()?;
+            ctx.terminal.blank()?;
         }
         lesson = store.mark_replayed(&lesson)?;
     }
@@ -159,32 +166,37 @@ pub(super) fn run_session(
         && let Err(error) =
             history::append(history::EventKind::Lesson, &lesson.entry_id, source, None)
     {
-        terminal.line(&format!("History was not updated: {error}"))?;
+        ctx.terminal
+            .line(&format!("History was not updated: {error}"))?;
     }
     let streak = store.streak()?;
     for line in summary(entry, &lesson, &plan, replayed, streak) {
-        terminal.line(&line)?;
+        ctx.terminal.line(&line)?;
     }
-    print_review(source, &date, terminal)?;
+    print_review(source, &date, ctx.terminal)?;
     Ok(())
 }
 
+/// Shared context for running lesson activities.
+pub(super) struct Context<'a> {
+    pub entry: &'a Entry,
+    pub entries: &'a [Entry],
+    pub pool: &'a [Entry],
+    pub date: &'a str,
+    pub direction: Direction,
+    pub terminal: &'a mut Terminal,
+}
+
 /// Run one activity with its progress in the heading.
-#[allow(clippy::too_many_arguments)]
 pub(super) fn run_activity(
     activity: LessonMode,
     index: usize,
     total: usize,
-    entry: &Entry,
-    entries: &[Entry],
-    pool: &[Entry],
-    date: &str,
-    direction: Direction,
-    terminal: &mut Terminal,
+    ctx: &mut Context<'_>,
 ) -> Result<Option<Outcome>> {
-    terminal.set_progress(Some((index, total)));
-    let outcome = play(activity, entry, entries, pool, date, direction, terminal);
-    terminal.set_progress(None);
+    ctx.terminal.set_progress(Some((index, total)));
+    let outcome = play(activity, ctx);
+    ctx.terminal.set_progress(None);
     outcome
 }
 
@@ -370,17 +382,15 @@ fn review_inner(
     let mut outcomes: Vec<Outcome> = Vec::new();
     let mut recorded: Vec<String> = Vec::new();
     for (index, (item, _, entry)) in chosen.iter().enumerate() {
-        let outcome = run_activity(
-            item.activity,
-            index,
-            total,
+        let mut ctx = Context {
             entry,
             entries,
             pool,
-            &item.date,
-            item.direction,
+            date: &item.date,
+            direction: item.direction,
             terminal,
-        )?;
+        };
+        let outcome = run_activity(item.activity, index, total, &mut ctx)?;
         let Some(outcome) = outcome else {
             break;
         };
@@ -392,7 +402,7 @@ fn review_inner(
             item.direction,
             &date,
         )?;
-        terminal.line(&format!(
+        ctx.terminal.line(&format!(
             "  Next review: {}  level {}",
             card.due, card.level
         ))?;
@@ -405,10 +415,11 @@ fn review_inner(
                 source,
                 Some(&detail),
             ) {
-                terminal.line(&format!("History was not updated: {error}"))?;
+                ctx.terminal
+                    .line(&format!("History was not updated: {error}"))?;
             }
         }
-        terminal.blank()?;
+        ctx.terminal.blank()?;
     }
     terminal.line(&review_summary(&outcomes))?;
     let remaining = available.saturating_sub(outcomes.len());
@@ -465,32 +476,12 @@ pub(super) fn plan_for(
     })
 }
 
-pub(super) fn run_practice(
-    plan: &[LessonMode],
-    entry: &Entry,
-    entries: &[Entry],
-    pool: &[Entry],
-    date: &str,
-    direction: Direction,
-    terminal: &mut Terminal,
-) -> Result<usize> {
+pub(super) fn run_practice(plan: &[LessonMode], ctx: &mut Context<'_>) -> Result<usize> {
     for (index, activity) in plan.iter().enumerate() {
-        if run_activity(
-            *activity,
-            index,
-            plan.len(),
-            entry,
-            entries,
-            pool,
-            date,
-            direction,
-            terminal,
-        )?
-        .is_none()
-        {
+        if run_activity(*activity, index, plan.len(), ctx)?.is_none() {
             return Ok(index);
         }
-        terminal.blank()?;
+        ctx.terminal.blank()?;
     }
     Ok(plan.len())
 }
@@ -564,24 +555,18 @@ pub(super) fn summary(
     lines
 }
 
-pub(super) fn play(
-    mode: LessonMode,
-    entry: &Entry,
-    entries: &[Entry],
-    pool: &[Entry],
-    date: &str,
-    direction: Direction,
-    terminal: &mut Terminal,
-) -> Result<Option<Outcome>> {
+pub(super) fn play(mode: LessonMode, ctx: &mut Context<'_>) -> Result<Option<Outcome>> {
     match mode {
-        LessonMode::Read => Ok(read::read(entry, terminal)?.then_some(Outcome::Done)),
-        LessonMode::Recall => recall::recall(entry, date, direction, terminal),
-        LessonMode::Vocabulary => vocabulary::vocabulary(entry, terminal),
-        LessonMode::Choice => choice::choice(entry, entries, date, terminal),
-        LessonMode::Cloze => cloze::cloze(entry, date, direction, terminal),
-        LessonMode::Matching => matching::matching(entry, entries, pool, date, terminal),
-        LessonMode::Order => order::order(entry, date, direction, terminal),
-        LessonMode::Guess => guess::guess(entry, terminal),
+        LessonMode::Read => Ok(read::read(ctx.entry, ctx.terminal)?.then_some(Outcome::Done)),
+        LessonMode::Recall => recall::recall(ctx.entry, ctx.date, ctx.direction, ctx.terminal),
+        LessonMode::Vocabulary => vocabulary::vocabulary(ctx.entry, ctx.terminal),
+        LessonMode::Choice => choice::choice(ctx.entry, ctx.entries, ctx.date, ctx.terminal),
+        LessonMode::Cloze => cloze::cloze(ctx.entry, ctx.date, ctx.direction, ctx.terminal),
+        LessonMode::Matching => {
+            matching::matching(ctx.entry, ctx.entries, ctx.pool, ctx.date, ctx.terminal)
+        }
+        LessonMode::Order => order::order(ctx.entry, ctx.date, ctx.direction, ctx.terminal),
+        LessonMode::Guess => guess::guess(ctx.entry, ctx.terminal),
         LessonMode::Mixed => unreachable!("mixed lessons run a plan of activities"),
     }
 }
