@@ -115,6 +115,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     regenerate_command.add_argument("--root", type=str, help="repository root")
 
+    drills_command = commands.add_parser(
+        "drills",
+        help="calibrate vocabulary and conversation drills from the corpus",
+    )
+    drills_command.add_argument("--limit", type=int, default=10, help="drills per kind")
+    drills_command.add_argument("--json", action="store_true", help="emit drills as JSON")
+
     return parser
 
 
@@ -209,6 +216,23 @@ def main(argv: list[str] | None = None) -> int:
                 print(problem)
             return 1
         print(f"Scenarios OK: {path}")
+        return 0
+
+    if args.command == "drills":
+        from .drills import calibrate
+
+        result = calibrate(
+            data_path("curated") / "entries.jsonl",
+            repo_root() / "data" / "scenarios" / "conversations.jsonl",
+            args.limit,
+        )
+        if args.json:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            for drill in result["vocabulary"]:
+                print(f"{drill['id']}: {', '.join(drill['terms'])}")
+            for drill in result["conversations"]:
+                print(f"{drill['id']} ({drill['title']}): {len(drill['prompts'])} prompts")
         return 0
 
     if args.command == "regenerate":
