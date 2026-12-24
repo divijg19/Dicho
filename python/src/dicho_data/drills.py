@@ -2,29 +2,24 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
-from .text import fold_spanish
-
-
-def _words(text: str) -> set[str]:
-    separated = "".join(char if char.isalnum() else " " for char in fold_spanish(text))
-    return set(separated.split())
+from .pipeline import read_jsonl
+from .text import folded_words
 
 
 def vocabulary_drills(entries: list[dict[str, Any]], limit: int = 10) -> list[dict[str, Any]]:
     """Build vocabulary recall drills for terms that occur in the entry text."""
     drills: list[dict[str, Any]] = []
     for entry in entries:
-        text_words = _words(str(entry.get("es", "")))
+        text_words = set(folded_words(str(entry.get("es", ""))))
         terms = [
             str(item["term"])
             for item in entry.get("vocabulary", [])
             if isinstance(item, dict)
             and isinstance(item.get("term"), str)
-            and any(word in text_words for word in _words(item["term"]))
+            and any(word in text_words for word in folded_words(item["term"]))
         ]
         if not terms:
             continue
@@ -55,14 +50,6 @@ def conversation_drills(
     ]
     drills.sort(key=lambda drill: drill["id"])
     return drills[: max(0, limit)]
-
-
-def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [
-        json.loads(line)
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
 
 
 def calibrate(

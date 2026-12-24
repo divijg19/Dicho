@@ -3,7 +3,7 @@
 # canonical `dicho` executable.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/divijg19/Dicho/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/divijg19/Dicho/main/install.sh | sh
 #   VERSION=v0.15.8 sh install.sh   # pin a release tag; omit to install the latest
 #   INSTALL_DIR=/usr/local/bin sh install.sh
 #
@@ -108,6 +108,8 @@ curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "$ARCHIVE" \
 curl -fsSL "${BASE_URL}/checksums.txt" -o checksums.txt \
     || die "download failed: checksums.txt"
 
+echo "Verifying checksum..." >&2
+
 EXPECTED="$(awk -v archive="$ARCHIVE" '{ name=$2; sub(/^\.\//, "", name); if (name == archive) print $1 }' checksums.txt)"
 [ -n "$EXPECTED" ] || die "checksum entry not found for ${ARCHIVE}"
 ACTUAL="$(sha256_of "$ARCHIVE")"
@@ -115,8 +117,6 @@ ACTUAL="$(sha256_of "$ARCHIVE")"
 if [ "$EXPECTED" != "$ACTUAL" ]; then
     die "checksum mismatch for ${ARCHIVE} (expected ${EXPECTED}, got ${ACTUAL})"
 fi
-
-echo "Verifying checksum..." >&2
 
 # --- extract + install -------------------------------------------------------
 

@@ -316,3 +316,19 @@ fn doctor_reports_state_problems() {
         .stderr(predicate::str::contains("need attention"));
     fs::remove_dir_all(dir).ok();
 }
+
+#[test]
+fn doctor_reports_malformed_history() {
+    let dir = temp_data_dir("doctor-history");
+    fs::write(dir.join("events.jsonl"), "{not json}\n").expect("history should be written");
+    dicho()
+        .env("DICHO_DATA_DIR", &dir)
+        .env("DICHO_CONFIG_DIR", &dir)
+        .arg("doctor")
+        .assert()
+        .failure()
+        .stdout(predicate::str::contains(
+            "History      error: invalid history event on line 1",
+        ));
+    fs::remove_dir_all(dir).ok();
+}

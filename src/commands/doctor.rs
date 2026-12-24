@@ -78,12 +78,8 @@ pub(super) fn run(
     if !report(terminal, "Daily", rotation)? {
         failed += 1;
     }
-    let events = history::recent(usize::MAX, None, None, None, None);
-    if !report(
-        terminal,
-        "History",
-        events.map(|events| format!("{} events", events.len())),
-    )? {
+    let events = history::count().map(|count| format!("{count} events"));
+    if !report(terminal, "History", events)? {
         failed += 1;
     }
 

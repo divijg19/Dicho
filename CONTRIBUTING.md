@@ -1,5 +1,15 @@
 # Development workflow
 
+## Quick start
+
+```sh
+cargo build --release
+./target/release/dicho          # today's lesson, then rotating encounters
+./target/release/dicho --help   # every command
+```
+
+Redirecting input or output turns the bare command into a single entry, so it is safe in scripts.
+
 ## Branches
 
 `main` is the release branch: every merged release lands there. Development happens on `dev`, which receives one release commit at a time and is fast-forwarded to `main` after each merge. Older version side branches (`v0.0.x` through `v0.6.x`) are retired; the release tags preserve their history.
@@ -28,12 +38,13 @@ Keep the runtime small and offline. The direct Rust dependencies are:
 | Crate | Purpose |
 | --- | --- |
 | `anyhow` | Error context |
-| `clap` | Command parsing and help |
+| `clap`, `clap_complete` | Command parsing, help and shell completions |
+| `rustix` | Unix terminal raw mode |
 | `serde`, `serde_json` | Configuration and local state |
 | `terminal_size` | Terminal width and height |
 | `unicode-normalization` | Composed and decomposed Spanish letters |
 
-`assert_cmd` and `predicates` are test-only. `terminal_size` has the largest transitive tree (it uses `rustix` on Unix) because the standard library cannot report a terminal size. Add a dependency only when the standard library cannot do the job, and record why here. GitHub Actions are referenced by release tag rather than commit, and `Cargo.lock` is committed so CI installs exactly what was tested.
+`assert_cmd` and `predicates` are test-only. Add a dependency only when the standard library cannot do the job, and record why here. GitHub Actions use floating major tags where published; `astral-sh/setup-uv` stays on its latest release tag because it does not publish a floating major tag. `Cargo.lock` is committed so CI installs exactly what was tested.
 
 ## Principles
 
