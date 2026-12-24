@@ -702,3 +702,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Make syllable and stress analysis case-insensitive, handle qu/gu/gü digraphs, and split the guión hiatus.
 - Add regression tests for uppercase words, digraphs and hiatus without changing the analyzer interface.
+
+## v0.15.6: Split lesson tests
+
+- Divide the large lesson integration test module into activities, session and review files with shared helpers.
+- Keep all 102 integration tests and their behaviour unchanged while making the suite easier to navigate.
