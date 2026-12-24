@@ -717,3 +717,9 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Matrix the Rust verification job and Linux release build across amd64 and arm64 with native GitHub-hosted runners.
 - Publish both version-named tarballs and a shared checksums.txt; add scenario and drill checks to Python CI.
+
+## v0.15.9: Add curl installer
+
+- Add repo-root install.sh to download and verify a versioned Linux release archive, and document curl installation in the README.
+- Support amd64 and arm64, XDG_BIN_HOME and INSTALL_DIR overrides, VERSION pinning, and SHA-256 verification before extraction.
+- Check out the repository in the release publish job so gh can attach both architecture archives and checksums.
