@@ -728,3 +728,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Align the user guide, architecture notes and roadmap with conversations, chat, Python drills and two-architecture releases.
 - Record the curl installer and the v0.15 increment; note that the Mojo experiment stays gated on a real toolchain.
+
+## v0.15.12: Fix curl installer
+
+- Match the extracted executable name to the versioned payload inside release archives.
+- Add a mock-install regression test covering checksum verification and rejection, and run it in CI.
