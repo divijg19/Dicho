@@ -707,3 +707,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Divide the large lesson integration test module into activities, session and review files with shared helpers.
 - Keep all 102 integration tests and their behaviour unchanged while making the suite easier to navigate.
+
+## v0.15.7: Calibrate python drills
+
+- Add `dicho-data drills` to build deterministic vocabulary and conversation drills from the curated corpus.
+- Only vocabulary terms that appear in their entry text become recall drills; results are sorted by difficulty and exposed as text or JSON.
