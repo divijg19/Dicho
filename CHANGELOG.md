@@ -723,3 +723,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 - Add repo-root install.sh to download and verify a versioned Linux release archive, and document curl installation in the README.
 - Support amd64 and arm64, XDG_BIN_HOME and INSTALL_DIR overrides, VERSION pinning, and SHA-256 verification before extraction.
 - Check out the repository in the release publish job so gh can attach both architecture archives and checksums.
+
+## v0.15.11: Close the v0.15 milestone
+
+- Align the user guide, architecture notes and roadmap with conversations, chat, Python drills and two-architecture releases.
+- Record the curl installer and the v0.15 increment; note that the Mojo experiment stays gated on a real toolchain.

@@ -17,5 +17,8 @@ Milestones describe completed project increments, not promises about exact featu
 | v0.10 | Terminal experience: interactive browsing, shell completions, and the foundations for the optional TUI and Mojo experiments |
 | v0.11 | Hardening and diagnostics: corpus-wide analyzer invariants, generated-input checks, full vocabulary in reading, and `dicho doctor` |
 | v0.12 | Full-screen browser, user guide and architecture docs, changelog archive, and a check that every documented example runs |
+| v0.15 | Conversations, eight everyday scenarios, optional chat bridge, lesson context and analyzer accuracy, cached embedded data, split tests, Python drills, two-architecture CI and release assets, and a curl installer |
 
 Areas beyond the initial roadmap are recorded in the project specification and are not commitments for a particular release.
+
+The Mojo experiment in the v0.15 series stays gated on a real Mojo toolchain; no placeholder code or pip-based install was shipped.
