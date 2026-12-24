@@ -67,6 +67,8 @@ Every store writes through `storage::save_state`, which serialises plain JSON to
 
 ```sh
 uv run --project python python -m dicho_data validate
+uv run --project python python -m dicho_data scenarios
+uv run --project python python -m dicho_data drills
 uv run --project python python -m dicho_data regenerate
 uv run --project python python -m dicho_data stats
 ```

@@ -88,7 +88,7 @@ dicho converse --list
 dicho converse --scenario restaurante
 ```
 
-The app plays one side of a short everyday conversation and asks you to reply in Spanish. Answers ignore case and accents and count when they contain the words of an accepted reply. `?` gives a hint, `q` ends the session, and finished conversations are recorded in history.
+Eight everyday scenarios are included: restaurant, introductions, directions, market shopping, pharmacy, hotel, small talk and train station. The app plays one side of a short everyday conversation and asks you to reply in Spanish. Answers ignore case and accents and count when they contain the words of an accepted reply. `?` gives a hint, `q` ends the session, and finished conversations are recorded in history.
 
 For free conversation, point chat at a model command you already have:
 
@@ -223,6 +223,7 @@ Everything lives under the XDG data directory (`DICHO_DATA_DIR` overrides it):
 | `dicho review` | Revisit activities you missed in recent lessons (`--days`, `--limit`) |
 | `dicho next` | One suggestion for what to do next, with the reason |
 | `dicho converse` | Practise a short conversation in Spanish |
+| `dicho chat [--entry <id>]` | Chat freely through your configured model command |
 | `dicho lesson --status` | Show today's lesson state without changing it |
 | `dicho lesson --restart [--mode <mode>]` | Discard today's lesson and start again |
 | `dicho lesson --practice [--mode <mode>]` | Try a lesson without affecting today's progress |
