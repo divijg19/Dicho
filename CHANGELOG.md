@@ -687,3 +687,8 @@ Older releases are in [the changelog archive](docs/CHANGELOG_ARCHIVE.md).
 
 - Add `dicho chat [--entry <id>]`, driving a model command from `DICHO_CHAT_COMMAND` for free conversation with context.
 - Name release assets after the version (`dicho_v<version>_linux_amd64.tar.gz`) and publish `checksums.txt`.
+
+## v0.15.3: Share lesson context
+
+- Group lesson activity inputs in one context so session and review run the same path with less argument plumbing.
+- Keep lesson, practice and review behaviour unchanged while making the engine easier to extend.
